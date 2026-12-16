@@ -1,0 +1,48 @@
+工科技藝競賽 電腦軟體設計 IC10803  簡易密碼解密
+
+難度：中等
+
+== 題目 ==
+（108 學年度術科第 3 題）
+加密演算法把長度 5 的字串編成 5 個 32 位元十六進制數，所有變數為 32 位元無號整數：
+h0=0xabcd, h1=0xcdef, h2=0x2266, h3=0xceed, h4=0xaccd
+a=h0, b=h1, c=h2, d=h3, e=h4
+for i = 0 到 4:
+    word[i] = M[i] - ' '        (字元碼減空白字元碼)
+    f = b + c;  k = 0x5a82
+    temp = 4*a + f + e + k + word[i]
+    e = d; d = c; c = b; b = a; a = temp
+輸出 h0+a, h1+b, h2+c, h3+d, h4+e
+給你輸出的 5 個十六進制數，請解出原字串。
+
+輸入說明：多行，每行 5 個十六進制數。
+輸出說明：每行輸出解出的 5 個字元。
+
+== 參考解法 (Python) ==
+import sys
+
+M = 0xffffffff
+h = [0xabcd, 0xcdef, 0x2266, 0xceed, 0xaccd]
+for line in sys.stdin.read().splitlines():
+    out = [int(v, 16) for v in line.split()]
+    temps = [(out[i] - h[i]) & M for i in range(5)][::-1]
+    a, b, c, d, e = h
+    s = ""
+    for t in temps:
+        s += chr(((t - 4 * a - b - c - e - 0x5a82) & M) + 32)
+        a, b, c, d, e = t, a, b, c, d
+    print(s)
+
+== 範例 1 輸入 ==
+068afa4e 01871c0c 005af200 00160ecc 000553e6
+068b0621 01871ecd 005af2a6 00160ef5 000553ef
+068b0bfc 01872028 005af2f4 00160f07 000553f5
+== 範例 1 輸出 ==
+apple
+juice
+point
+
+== 範例 2 輸入 ==
+068afa4e 01871c0c 005af200 00160ecc 000553e6
+== 範例 2 輸出 ==
+apple

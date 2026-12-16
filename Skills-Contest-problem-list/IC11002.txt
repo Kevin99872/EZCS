@@ -1,0 +1,50 @@
+工科技藝競賽 電腦軟體設計 IC11002  密碼強度分析器
+
+難度：簡單
+
+== 題目 ==
+（110 學年度術科第 2 題）
+密碼只含小寫字母與數字。「strong」需同時符合：長度至少 12、同時有字母與數字、字母數多於數字數。
+其餘皆為「weak」。
+
+輸入說明：多行，每行一個密碼。
+輸出說明：長度不在 8~20 時輸出「請重新輸入」；否則輸出「字母數,數字數 strong」或「字母數,數字數 weak」。
+
+== 參考解法 (Python) ==
+import sys
+
+for s in sys.stdin.read().split():
+    if not 8 <= len(s) <= 20:
+        print("請重新輸入")
+        continue
+    a = sum(c.isalpha() for c in s)
+    d = len(s) - a
+    print(f"{a},{d}", "strong" if len(s) >= 12 and a > d > 0 else "weak")
+
+== 範例 1 輸入 ==
+gofor78home91
+12win793
+== 範例 1 輸出 ==
+9,4 strong
+3,5 weak
+
+== 範例 2 輸入 ==
+abcdefghijkl
+123456789012
+== 範例 2 輸出 ==
+12,0 weak
+0,12 weak
+
+== 範例 3 輸入 ==
+abc123
+abcdefg123456
+abcdefghij1234567890x
+== 範例 3 輸出 ==
+請重新輸入
+7,6 strong
+請重新輸入
+
+== 範例 4 輸入 ==
+abcdef123456
+== 範例 4 輸出 ==
+6,6 weak

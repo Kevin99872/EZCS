@@ -1,0 +1,82 @@
+工科技藝競賽 電腦軟體設計 IC10401  4x4 數獨
+
+難度：中等
+
+== 題目 ==
+（104 學年度術科第 1 題）
+在 4x4 方格填入 1~4，使每一橫列、每一直行、四個 2x2 區塊都包含 1 到 4。
+
+輸入說明：四行，每行四個整數，0 代表空格。
+輸出說明：輸出填滿後的四行 (空格分隔)；題目本身矛盾或無法完成時輸出「無解」。測資保證有解時答案唯一。
+
+== 參考解法 (Python) ==
+g = [list(map(int, input().split())) for _ in range(4)]
+
+
+def ok(r, c, v):
+    cells = [(r, j) for j in range(4)] + [(i, c) for i in range(4)]
+    cells += [(r // 2 * 2 + i, c // 2 * 2 + j) for i in range(2) for j in range(2)]
+    return all((i, j) == (r, c) or g[i][j] != v for i, j in cells)
+
+
+def solve(k=0):
+    if k == 16:
+        return True
+    r, c = divmod(k, 4)
+    if g[r][c]:
+        return ok(r, c, g[r][c]) and solve(k + 1)
+    for v in range(1, 5):
+        if ok(r, c, v):
+            g[r][c] = v
+            if solve(k + 1):
+                return True
+            g[r][c] = 0
+    return False
+
+
+if solve():
+    for row in g:
+        print(*row)
+else:
+    print("無解")
+
+== 範例 1 輸入 ==
+0 0 3 4
+3 4 0 0
+0 0 4 3
+4 3 0 0
+== 範例 1 輸出 ==
+1 2 3 4
+3 4 1 2
+2 1 4 3
+4 3 2 1
+
+== 範例 2 輸入 ==
+1 0 0 0
+0 0 3 0
+0 4 0 0
+0 0 0 2
+== 範例 2 輸出 ==
+1 3 2 4
+4 2 3 1
+2 4 1 3
+3 1 4 2
+
+== 範例 3 輸入 ==
+1 1 0 0
+0 0 0 0
+0 0 0 0
+0 0 0 0
+== 範例 3 輸出 ==
+無解
+
+== 範例 4 輸入 ==
+1 2 3 4
+3 4 1 2
+2 1 4 3
+4 3 2 1
+== 範例 4 輸出 ==
+1 2 3 4
+3 4 1 2
+2 1 4 3
+4 3 2 1

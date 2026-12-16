@@ -1,0 +1,67 @@
+工科技藝競賽 電腦軟體設計 IC10302  身高體重分堆 (K-means)
+
+難度：困難
+
+== 題目 ==
+（103 學年度術科第 2 題）
+把 N 個人依體重、身高分成三堆。
+1. 正規化：(值 - 平均) / 標準差 (標準差除以 N)。
+2. 初始分堆：第 i 個人 (由 0 起算) 放在第 i % 3 堆。
+3. 重複最多 200 次：計算每堆的平均點 (空堆沿用上次的平均點)，再把每個人改分到歐式距離最近的堆 (距離相同取堆號小者)；沒有任何異動就結束。
+
+(原競賽題的初始分堆使用亂數，本題改為固定規則以便自動判題。)
+
+輸入說明：第一行 N 與資料欄數 2；接著 N 行，每行「體重 身高」。N >= 3。
+輸出說明：三行，格式為「第j堆: 成員編號...」(編號由 0 起算、由小到大；空堆只輸出「第j堆:」)。
+
+== 參考解法 (Python) ==
+n = int(input().split()[0])
+d = [tuple(map(float, input().split())) for _ in range(n)]
+cols = []
+for col in zip(*d):
+    m = sum(col) / n
+    s = (sum((v - m) ** 2 for v in col) / n) ** 0.5 or 1
+    cols.append([(v - m) / s for v in col])
+pts = list(zip(*cols))
+g = [i % 3 for i in range(n)]
+cen = [(0.0, 0.0)] * 3
+for _ in range(200):
+    for j in range(3):
+        mem = [pts[i] for i in range(n) if g[i] == j]
+        if mem:
+            cen[j] = tuple(sum(c) / len(mem) for c in zip(*mem))
+    new = [min(range(3), key=lambda j: sum((a - b) ** 2 for a, b in zip(p, cen[j]))) for p in pts]
+    if new == g:
+        break
+    g = new
+for j in range(3):
+    print(f"第{j}堆:", *[i for i in range(n) if g[i] == j])
+
+== 範例 1 輸入 ==
+6 2
+50 150
+70 170
+90 190
+52 152
+71 171
+92 188
+== 範例 1 輸出 ==
+第0堆: 0 3
+第1堆: 1 4
+第2堆: 2 5
+
+== 範例 2 輸入 ==
+9 2
+45 155
+46 157
+44 154
+65 168
+66 170
+64 169
+85 180
+88 183
+86 181
+== 範例 2 輸出 ==
+第0堆: 0 1 2
+第1堆: 6 7 8
+第2堆: 3 4 5

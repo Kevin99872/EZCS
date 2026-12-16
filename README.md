@@ -100,6 +100,7 @@ Right-click a CSV link and choose **Save link as**, then upload the file on the 
 | APCS Implementation | 52 | [APCS-implementation-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/APCS-implementation-problem-list/APCS-implementation-problems.csv) | [Browse](APCS-implementation-problem-list) |
 | Software Design, Class C | 55 | [SWD-C-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-C-problem-list/SWD-C-problems.csv) | [Browse](SWD-C-problem-list) |
 | Software Design, Class B | 20 | [SWD-B-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-B-problem-list/SWD-B-problems.csv) | [Browse](SWD-B-problem-list) |
+| Skills Competition, Software Design | 53 | [Skills-Contest-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/Skills-Contest-problem-list/Skills-Contest-problems.csv) | [Browse](Skills-Contest-problem-list) |
 
 ---
 

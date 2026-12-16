@@ -1,0 +1,73 @@
+工科技藝競賽 電腦軟體設計 IC11204  多台無人機操控
+
+難度：中等
+
+== 題目 ==
+（112 學年度術科第 4 題）
+飛行空間左下角為 (0,0)，右上角給定。命令：L 左轉 90 度、R 右轉 90 度、F 向前一步 (北為 y+1)。
+飛出邊界即被摧毀，並在最後位置留下記號；之後的無人機在有記號的位置時，忽略會讓它飛出邊界的命令。
+無人機依序飛行。
+
+輸入說明：第一行無人機數量；第二行右上角座標；之後每兩行一組：「x y 方向(NSEW)」與命令字串。
+輸出說明：每台輸出「x y 方向」，被摧毀者在後面加上 Destroyed (座標為摧毀前位置)。
+
+== 參考解法 (Python) ==
+n = int(input())
+W, H = map(int, input().split())
+dirs = "NESW"
+step = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+marks = set()
+for _ in range(n):
+    x, y, d = input().split()
+    x, y, d = int(x), int(y), dirs.index(d)
+    lost = False
+    for c in input().strip():
+        if c == "L":
+            d = (d - 1) % 4
+        elif c == "R":
+            d = (d + 1) % 4
+        else:
+            nx, ny = x + step[d][0], y + step[d][1]
+            if 0 <= nx <= W and 0 <= ny <= H:
+                x, y = nx, ny
+            elif (x, y) not in marks:
+                marks.add((x, y))
+                lost = True
+                break
+    print(x, y, dirs[d], *(["Destroyed"] if lost else []))
+
+== 範例 1 輸入 ==
+2
+5 3
+1 1 E
+RFRFRFRF
+3 2 N
+FRRFLLFFRRFLL
+== 範例 1 輸出 ==
+1 1 E
+3 3 N Destroyed
+
+== 範例 2 輸入 ==
+3
+5 3
+1 1 E
+RFRFRFRF
+3 2 N
+FRRFLLFFRRFLL
+0 3 W
+LLFFFLFLFL
+== 範例 2 輸出 ==
+1 1 E
+3 3 N Destroyed
+2 3 S
+
+== 範例 3 輸入 ==
+2
+0 0
+0 0 N
+F
+0 0 N
+FFRF
+== 範例 3 輸出 ==
+0 0 N Destroyed
+0 0 E

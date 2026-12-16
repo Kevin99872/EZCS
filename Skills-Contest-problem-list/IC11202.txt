@@ -1,0 +1,49 @@
+工科技藝競賽 電腦軟體設計 IC11202  最小編輯距離
+
+難度：中等
+
+== 題目 ==
+（112 學年度術科第 2 題）
+把第一個英文字轉成第二個英文字，插入與刪除字母成本為 1，取代成本為 2，求最小總成本。
+
+輸入說明：兩行，各一個英文字 (不超過 20 個字母)。
+輸出說明：最小編輯距離。
+
+== 參考解法 (Python) ==
+a, b = input().strip(), input().strip()
+d = list(range(len(b) + 1))
+for i, x in enumerate(a, 1):
+    prev, d[0] = d[0], i
+    for j, y in enumerate(b, 1):
+        prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (0 if x == y else 2))
+print(d[-1])
+
+== 範例 1 輸入 ==
+idea
+deal
+== 範例 1 輸出 ==
+2
+
+== 範例 2 輸入 ==
+but
+bait
+== 範例 2 輸出 ==
+3
+
+== 範例 3 輸入 ==
+kitten
+sitting
+== 範例 3 輸出 ==
+5
+
+== 範例 4 輸入 ==
+algorithm
+algorithm
+== 範例 4 輸出 ==
+0
+
+== 範例 5 輸入 ==
+intention
+execution
+== 範例 5 輸出 ==
+8

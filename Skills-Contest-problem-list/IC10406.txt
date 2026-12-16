@@ -1,0 +1,53 @@
+工科技藝競賽 電腦軟體設計 IC10406  搜尋字串並標示
+
+難度：簡單
+
+== 題目 ==
+（104 學年度術科第 6 題）
+在一段文字中搜尋指定字串，標示所有出現的位置並統計個數 (由左至右比對，不重疊，區分大小寫)。
+(原競賽以黃色背景標示，本題改用【】括起。)
+
+輸入說明：第一行為欲搜尋的字串；其後每行為文字內容，直到輸入結束。
+輸出說明：先輸出標示後的文字，最後一行輸出「找到 N 個」。
+
+== 參考解法 (Python) ==
+import sys
+
+lines = sys.stdin.read().splitlines()
+key, total = lines[0], 0
+for line in lines[1:]:
+    total += line.count(key)
+    print(line.replace(key, f"【{key}】"))
+print(f"找到 {total} 個")
+
+== 範例 1 輸入 ==
+the
+the quick brown fox jumps over the lazy dog
+The other one
+== 範例 1 輸出 ==
+【the】 quick brown fox jumps over 【the】 lazy dog
+The o【the】r one
+找到 3 個
+
+== 範例 2 輸入 ==
+aa
+aaaaa
+== 範例 2 輸出 ==
+【aa】【aa】a
+找到 2 個
+
+== 範例 3 輸入 ==
+電腦
+電腦軟體設計
+個人電腦與電腦網路
+== 範例 3 輸出 ==
+【電腦】軟體設計
+個人【電腦】與【電腦】網路
+找到 3 個
+
+== 範例 4 輸入 ==
+xyz
+nothing here
+== 範例 4 輸出 ==
+nothing here
+找到 0 個

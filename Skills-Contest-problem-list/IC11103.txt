@@ -1,0 +1,73 @@
+工科技藝競賽 電腦軟體設計 IC11103  圖形翻轉與旋轉
+
+難度：簡單
+
+== 題目 ==
+（111 學年度術科第 3 題）
+4x4 方塊圖形 (每格以一個代表顏色的字元表示)，依序執行指定操作：
+H 水平翻轉 (左右互換)、V 垂直翻轉 (上下互換)、CW 順時針轉 90 度、CCW 逆時針轉 90 度。
+
+輸入說明：前四行各四個字元 (空格分隔)；第五行為操作序列 (空格分隔)。
+輸出說明：最後的圖形，四行。
+
+== 參考解法 (Python) ==
+g = [input().split() for _ in range(4)]
+for op in input().split():
+    if op == "H":
+        g = [row[::-1] for row in g]
+    elif op == "V":
+        g = g[::-1]
+    elif op == "CW":
+        g = [list(r) for r in zip(*g[::-1])]
+    elif op == "CCW":
+        g = [list(r) for r in zip(*g)][::-1]
+for row in g:
+    print(*row)
+
+== 範例 1 輸入 ==
+R G B Y
+Y R G B
+B Y R G
+G B Y R
+H
+== 範例 1 輸出 ==
+Y B G R
+B G R Y
+G R Y B
+R Y B G
+
+== 範例 2 輸入 ==
+1 2 3 4
+5 6 7 8
+9 A B C
+D E F G
+CW
+== 範例 2 輸出 ==
+D 9 5 1
+E A 6 2
+F B 7 3
+G C 8 4
+
+== 範例 3 輸入 ==
+1 2 3 4
+5 6 7 8
+9 A B C
+D E F G
+CCW V
+== 範例 3 輸出 ==
+1 5 9 D
+2 6 A E
+3 7 B F
+4 8 C G
+
+== 範例 4 輸入 ==
+1 2 3 4
+5 6 7 8
+9 A B C
+D E F G
+CW CW H V
+== 範例 4 輸出 ==
+1 2 3 4
+5 6 7 8
+9 A B C
+D E F G

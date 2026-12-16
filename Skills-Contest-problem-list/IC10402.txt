@@ -1,0 +1,62 @@
+工科技藝競賽 電腦軟體設計 IC10402  名字 Soundex 編碼
+
+難度：中等
+
+== 題目 ==
+（104 學年度術科第 2 題）
+Soundex 把發音相近的名字編成「一個字母 + 三位數字」。
+1. 第一個字母直接保留。
+2. 之後的字母依下表編碼：B P F V = 1；C S K G J Q X Z = 2；D T = 3；L = 4；M N = 5；R = 6。
+3. A E I O U Y W H 不編碼，但可以隔開兩個相同的編碼。
+4. 緊跟在相同編碼字母 (含第一個字母) 之後的字母不重複編碼。
+5. 不足三位數補 0，超過三位捨去。
+
+輸入說明：每行一個大寫英文名字 (1~20 個字母)，直到輸入結束。
+輸出說明：每個名字輸出一行 Soundex 碼。
+
+== 參考解法 (Python) ==
+import sys
+
+table = {c: str(i) for i, g in enumerate(["BPFV", "CSKGJQXZ", "DT", "L", "MN", "R"], 1) for c in g}
+for name in sys.stdin.read().split():
+    out = name[0]
+    prev = table.get(name[0])
+    for ch in name[1:]:
+        code = table.get(ch)
+        if code and code != prev:
+            out += code
+        prev = code
+    print((out + "000")[:4])
+
+== 範例 1 輸入 ==
+LEE
+KUHNE
+EBELL
+EBELSON
+SCHAEFER
+== 範例 1 輸出 ==
+L000
+K500
+E140
+E142
+S160
+
+== 範例 2 輸入 ==
+SAK
+SACK
+A
+== 範例 2 輸出 ==
+S200
+S200
+A000
+
+== 範例 3 輸入 ==
+WASHINGTON
+PFISTER
+ROBERT
+TYMCZAK
+== 範例 3 輸出 ==
+W252
+P236
+R163
+T522

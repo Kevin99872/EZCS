@@ -1,0 +1,87 @@
+工科技藝競賽 電腦軟體設計 IC10602  Round-Robin 排程
+
+難度：中等
+
+== 題目 ==
+（106 學年度術科第 2 題）
+分時系統依 P1、P2... 的順序輪流執行行程，每次最多執行一個時間配額 (time quantum)；
+沒做完的排到隊伍最後面。所有行程在時間 0 同時就緒。
+
+輸入說明：第一行行程數量 n；第二行 n 個執行時間；第三行時間配額。
+輸出說明：n 大於 5 時只輸出「行程數量需小於等於5」。否則每個執行片段輸出一行「起始時間 P編號」，
+接著每個行程輸出一行「P編號 等待時間」。
+
+== 參考解法 (Python) ==
+from collections import deque
+
+n = int(input())
+burst = list(map(int, input().split()))
+tq = int(input())
+if n > 5:
+    print("行程數量需小於等於5")
+else:
+    q = deque((i, b) for i, b in enumerate(burst))
+    t, done = 0, [0] * n
+    while q:
+        i, rest = q.popleft()
+        print(t, f"P{i + 1}")
+        run = min(rest, tq)
+        t += run
+        if rest > run:
+            q.append((i, rest - run))
+        else:
+            done[i] = t
+    for i in range(n):
+        print(f"P{i + 1}", done[i] - burst[i])
+
+== 範例 1 輸入 ==
+5
+10 5 15 5 10
+5
+== 範例 1 輸出 ==
+0 P1
+5 P2
+10 P3
+15 P4
+20 P5
+25 P1
+30 P3
+35 P5
+40 P3
+P1 20
+P2 5
+P3 30
+P4 15
+P5 30
+
+== 範例 2 輸入 ==
+3
+10 3 8
+4
+== 範例 2 輸出 ==
+0 P1
+4 P2
+7 P3
+11 P1
+15 P3
+19 P1
+P1 11
+P2 4
+P3 11
+
+== 範例 3 輸入 ==
+1
+7
+3
+== 範例 3 輸出 ==
+0 P1
+3 P1
+6 P1
+P1 0
+
+== 範例 4 輸入 ==
+6
+1 2 3 4 5 6
+2
+== 範例 4 輸出 ==
+行程數量需小於等於5

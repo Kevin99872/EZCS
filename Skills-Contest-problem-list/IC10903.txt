@@ -1,0 +1,67 @@
+工科技藝競賽 電腦軟體設計 IC10903  這不是河內塔 (色環順序判斷)
+
+難度：中等
+
+== 題目 ==
+（109 學年度術科第 3 題）
+A 柱上有 n 個色環，由上而下為 1..n。每個色環都必須先經過 B 柱再到 C 柱，
+每次只能移動柱子最上面的色環 (只能 A→B 或 B→C)。
+判斷給定的 C 柱由上而下順序是否可能出現。
+
+例如全部先搬到 B 再全部搬到 C，C 由上而下為 1 2 3 4 5；一次搬一個到底，則為 5 4 3 2 1。
+
+輸入說明：多組測資。每組第一行 n (3<=n<=20)，接著多行各 n 個整數 (C 由上而下)，以單獨一個 0 結束該組。最後以另一個 0 結束輸入。
+輸出說明：每個順序輸出 YES! 或 NO!，每組結束後空一行。
+
+== 參考解法 (Python) ==
+while True:
+    n = int(input())
+    if n == 0:
+        break
+    while True:
+        a = list(map(int, input().split()))
+        if a == [0]:
+            break
+        stack, nxt, ok = [], 1, True
+        for x in reversed(a):
+            while nxt <= x:
+                stack.append(nxt)
+                nxt += 1
+            if stack.pop() != x:
+                ok = False
+                break
+        print("YES!" if ok else "NO!")
+    print()
+
+== 範例 1 輸入 ==
+5
+1 2 3 4 5
+5 4 3 2 1
+4 3 5 2 1
+3 2 1 4 5
+0
+0
+== 範例 1 輸出 ==
+YES!
+YES!
+NO!
+NO!
+
+== 範例 2 輸入 ==
+3
+1 2 3
+2 3 1
+3 1 2
+0
+7
+5 6 7 1 2 3 4
+4 3 2 1 7 6 5
+0
+0
+== 範例 2 輸出 ==
+YES!
+YES!
+YES!
+
+YES!
+NO!

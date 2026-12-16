@@ -1,0 +1,4893 @@
+ProblemCode,ExamType,Title,Description,Difficulty,Status,SolutionLanguage,SolutionCode,OrderIndex,IsExample,TestInput,ExpectedOutput
+IC10102,工科賽,層級分析法一致性檢驗,"（101 學年度術科第 2 題）
+層級分析法 (AHP) 用兩兩比較決定三項指標 (專業能力、通識素養、合群性) 的權重。
+比值矩陣 A 為 3x3，aii = 1，aji = 1 / aij。
+權重 wi = 第 i 列「各元素除以所在行總和」後的平均。
+最大特徵值 λmax = Σ (wj × 第 j 行總和)，一致性比率 CR = (λmax - 3) / ((3 - 1) × 0.58)。
+CR < 0.1 代表問卷有效。
+
+輸入說明：第一行為專家人數 k；接著 k 行，每行三個比值 a12 a13 a23 (可能是分數，例如 1/2)。
+輸出說明：每位專家輸出兩行，第一行為三個權重 (小數三位，空格分隔)；第二行為「CR=值 有效」或「CR=值 無效」(CR 小數三位)。",2,Active,Python,"from fractions import Fraction
+
+for _ in range(int(input())):
+    a12, a13, a23 = [float(Fraction(v)) for v in input().split()]
+    A = [[1, a12, a13], [1 / a12, 1, a23], [1 / a13, 1 / a23, 1]]
+    col = [sum(A[i][j] for i in range(3)) for j in range(3)]
+    w = [sum(A[i][j] / col[j] for j in range(3)) / 3 for i in range(3)]
+    lam = sum(w[j] * col[j] for j in range(3))
+    cr = (lam - 3) / (2 * 0.58)
+    print("" "".join(f""{v:.3f}"" for v in w))
+    print(f""CR={abs(cr):.3f} {'有效' if cr < 0.1 else '無效'}"")",0,True,"1
+4 6 3","0.685 0.221 0.093
+CR=0.073 有效"
+IC10102,工科賽,層級分析法一致性檢驗,"（101 學年度術科第 2 題）
+層級分析法 (AHP) 用兩兩比較決定三項指標 (專業能力、通識素養、合群性) 的權重。
+比值矩陣 A 為 3x3，aii = 1，aji = 1 / aij。
+權重 wi = 第 i 列「各元素除以所在行總和」後的平均。
+最大特徵值 λmax = Σ (wj × 第 j 行總和)，一致性比率 CR = (λmax - 3) / ((3 - 1) × 0.58)。
+CR < 0.1 代表問卷有效。
+
+輸入說明：第一行為專家人數 k；接著 k 行，每行三個比值 a12 a13 a23 (可能是分數，例如 1/2)。
+輸出說明：每位專家輸出兩行，第一行為三個權重 (小數三位，空格分隔)；第二行為「CR=值 有效」或「CR=值 無效」(CR 小數三位)。",2,Active,Python,"from fractions import Fraction
+
+for _ in range(int(input())):
+    a12, a13, a23 = [float(Fraction(v)) for v in input().split()]
+    A = [[1, a12, a13], [1 / a12, 1, a23], [1 / a13, 1 / a23, 1]]
+    col = [sum(A[i][j] for i in range(3)) for j in range(3)]
+    w = [sum(A[i][j] / col[j] for j in range(3)) / 3 for i in range(3)]
+    lam = sum(w[j] * col[j] for j in range(3))
+    cr = (lam - 3) / (2 * 0.58)
+    print("" "".join(f""{v:.3f}"" for v in w))
+    print(f""CR={abs(cr):.3f} {'有效' if cr < 0.1 else '無效'}"")",1,True,"2
+1/2 4 6
+1 4 5","0.324 0.587 0.089
+CR=0.011 有效
+0.433 0.466 0.101
+CR=0.006 有效"
+IC10102,工科賽,層級分析法一致性檢驗,"（101 學年度術科第 2 題）
+層級分析法 (AHP) 用兩兩比較決定三項指標 (專業能力、通識素養、合群性) 的權重。
+比值矩陣 A 為 3x3，aii = 1，aji = 1 / aij。
+權重 wi = 第 i 列「各元素除以所在行總和」後的平均。
+最大特徵值 λmax = Σ (wj × 第 j 行總和)，一致性比率 CR = (λmax - 3) / ((3 - 1) × 0.58)。
+CR < 0.1 代表問卷有效。
+
+輸入說明：第一行為專家人數 k；接著 k 行，每行三個比值 a12 a13 a23 (可能是分數，例如 1/2)。
+輸出說明：每位專家輸出兩行，第一行為三個權重 (小數三位，空格分隔)；第二行為「CR=值 有效」或「CR=值 無效」(CR 小數三位)。",2,Active,Python,"from fractions import Fraction
+
+for _ in range(int(input())):
+    a12, a13, a23 = [float(Fraction(v)) for v in input().split()]
+    A = [[1, a12, a13], [1 / a12, 1, a23], [1 / a13, 1 / a23, 1]]
+    col = [sum(A[i][j] for i in range(3)) for j in range(3)]
+    w = [sum(A[i][j] / col[j] for j in range(3)) / 3 for i in range(3)]
+    lam = sum(w[j] * col[j] for j in range(3))
+    cr = (lam - 3) / (2 * 0.58)
+    print("" "".join(f""{v:.3f}"" for v in w))
+    print(f""CR={abs(cr):.3f} {'有效' if cr < 0.1 else '無效'}"")",2,True,"1
+9 1/9 9","0.333 0.333 0.333
+CR=6.130 無效"
+IC10103,工科賽,徑向多項式,"（101 學年度術科第 3 題）
+徑向多項式 (radial polynomial) 常用於 Zernike moments：
+R(n,m)(r) = Σ (s = 0 到 (n-|m|)/2) (-1)^s × (n-s)! / ( s! × ((n+|m|)/2 - s)! × ((n-|m|)/2 - s)! ) × r^(n-2s)
+其中 n 為非負整數，|m| <= n 且 n - |m| 為偶數。
+
+輸入說明：一行兩個數 r n (r 為徑向距離，n 為次數)。
+輸出說明：n 不是非負整數時輸出「輸入錯誤」；否則依 m 由小到大，每行輸出一個「R(n,m)=值」(小數四位)。",2,Active,Python,"from math import factorial
+
+r, n = input().split()
+r, n = float(r), float(n)
+if n < 0 or n != int(n):
+    print(""輸入錯誤"")
+else:
+    n = int(n)
+    for m in range(-n, n + 1, 2):
+        k = abs(m)
+        v = sum((-1) ** s * factorial(n - s)
+                / (factorial(s) * factorial((n + k) // 2 - s) * factorial((n - k) // 2 - s))
+                * r ** (n - 2 * s) for s in range((n - k) // 2 + 1))
+        print(f""R({n},{m})={v + 0.0:.4f}"")",0,True,0.5 1,"R(1,-1)=0.5000
+R(1,1)=0.5000"
+IC10103,工科賽,徑向多項式,"（101 學年度術科第 3 題）
+徑向多項式 (radial polynomial) 常用於 Zernike moments：
+R(n,m)(r) = Σ (s = 0 到 (n-|m|)/2) (-1)^s × (n-s)! / ( s! × ((n+|m|)/2 - s)! × ((n-|m|)/2 - s)! ) × r^(n-2s)
+其中 n 為非負整數，|m| <= n 且 n - |m| 為偶數。
+
+輸入說明：一行兩個數 r n (r 為徑向距離，n 為次數)。
+輸出說明：n 不是非負整數時輸出「輸入錯誤」；否則依 m 由小到大，每行輸出一個「R(n,m)=值」(小數四位)。",2,Active,Python,"from math import factorial
+
+r, n = input().split()
+r, n = float(r), float(n)
+if n < 0 or n != int(n):
+    print(""輸入錯誤"")
+else:
+    n = int(n)
+    for m in range(-n, n + 1, 2):
+        k = abs(m)
+        v = sum((-1) ** s * factorial(n - s)
+                / (factorial(s) * factorial((n + k) // 2 - s) * factorial((n - k) // 2 - s))
+                * r ** (n - 2 * s) for s in range((n - k) // 2 + 1))
+        print(f""R({n},{m})={v + 0.0:.4f}"")",1,True,0.5 6,"R(6,-6)=0.0156
+R(6,-4)=-0.2188
+R(6,-2)=0.4844
+R(6,0)=0.4375
+R(6,2)=0.4844
+R(6,4)=-0.2188
+R(6,6)=0.0156"
+IC10103,工科賽,徑向多項式,"（101 學年度術科第 3 題）
+徑向多項式 (radial polynomial) 常用於 Zernike moments：
+R(n,m)(r) = Σ (s = 0 到 (n-|m|)/2) (-1)^s × (n-s)! / ( s! × ((n+|m|)/2 - s)! × ((n-|m|)/2 - s)! ) × r^(n-2s)
+其中 n 為非負整數，|m| <= n 且 n - |m| 為偶數。
+
+輸入說明：一行兩個數 r n (r 為徑向距離，n 為次數)。
+輸出說明：n 不是非負整數時輸出「輸入錯誤」；否則依 m 由小到大，每行輸出一個「R(n,m)=值」(小數四位)。",2,Active,Python,"from math import factorial
+
+r, n = input().split()
+r, n = float(r), float(n)
+if n < 0 or n != int(n):
+    print(""輸入錯誤"")
+else:
+    n = int(n)
+    for m in range(-n, n + 1, 2):
+        k = abs(m)
+        v = sum((-1) ** s * factorial(n - s)
+                / (factorial(s) * factorial((n + k) // 2 - s) * factorial((n - k) // 2 - s))
+                * r ** (n - 2 * s) for s in range((n - k) // 2 + 1))
+        print(f""R({n},{m})={v + 0.0:.4f}"")",2,True,1 4,"R(4,-4)=1.0000
+R(4,-2)=1.0000
+R(4,0)=1.0000
+R(4,2)=1.0000
+R(4,4)=1.0000"
+IC10103,工科賽,徑向多項式,"（101 學年度術科第 3 題）
+徑向多項式 (radial polynomial) 常用於 Zernike moments：
+R(n,m)(r) = Σ (s = 0 到 (n-|m|)/2) (-1)^s × (n-s)! / ( s! × ((n+|m|)/2 - s)! × ((n-|m|)/2 - s)! ) × r^(n-2s)
+其中 n 為非負整數，|m| <= n 且 n - |m| 為偶數。
+
+輸入說明：一行兩個數 r n (r 為徑向距離，n 為次數)。
+輸出說明：n 不是非負整數時輸出「輸入錯誤」；否則依 m 由小到大，每行輸出一個「R(n,m)=值」(小數四位)。",2,Active,Python,"from math import factorial
+
+r, n = input().split()
+r, n = float(r), float(n)
+if n < 0 or n != int(n):
+    print(""輸入錯誤"")
+else:
+    n = int(n)
+    for m in range(-n, n + 1, 2):
+        k = abs(m)
+        v = sum((-1) ** s * factorial(n - s)
+                / (factorial(s) * factorial((n + k) // 2 - s) * factorial((n - k) // 2 - s))
+                * r ** (n - 2 * s) for s in range((n - k) // 2 + 1))
+        print(f""R({n},{m})={v + 0.0:.4f}"")",3,True,0.3 2.5,輸入錯誤
+IC10104,工科賽,判斷兩線段是否相交,"（101 學年度術科第 4 題）
+積體電路自動佈局中常需判斷兩條線段是否相交。請判斷兩線段是否相交，若相交求出交點。
+
+輸入說明：兩行，每行四個整數 x1 y1 x2 y2，代表一條線段的兩個端點 (兩線段不會重疊在同一直線上)。
+輸出說明：相交輸出「相交 (x, y)」(座標小數兩位)；否則輸出「不相交」。端點碰觸也算相交。",2,Active,Python,"x1, y1, x2, y2 = map(int, input().split())
+x3, y3, x4, y4 = map(int, input().split())
+d = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3)
+if d == 0:
+    print(""不相交"")
+else:
+    t = ((x3 - x1) * (y4 - y3) - (y3 - y1) * (x4 - x3)) / d
+    u = ((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) / d
+    if 0 <= t <= 1 and 0 <= u <= 1:
+        print(f""相交 ({x1 + t * (x2 - x1) + 0.0:.2f}, {y1 + t * (y2 - y1) + 0.0:.2f})"")
+    else:
+        print(""不相交"")",0,True,"0 0 10 10
+0 10 10 0","相交 (5.00, 5.00)"
+IC10104,工科賽,判斷兩線段是否相交,"（101 學年度術科第 4 題）
+積體電路自動佈局中常需判斷兩條線段是否相交。請判斷兩線段是否相交，若相交求出交點。
+
+輸入說明：兩行，每行四個整數 x1 y1 x2 y2，代表一條線段的兩個端點 (兩線段不會重疊在同一直線上)。
+輸出說明：相交輸出「相交 (x, y)」(座標小數兩位)；否則輸出「不相交」。端點碰觸也算相交。",2,Active,Python,"x1, y1, x2, y2 = map(int, input().split())
+x3, y3, x4, y4 = map(int, input().split())
+d = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3)
+if d == 0:
+    print(""不相交"")
+else:
+    t = ((x3 - x1) * (y4 - y3) - (y3 - y1) * (x4 - x3)) / d
+    u = ((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) / d
+    if 0 <= t <= 1 and 0 <= u <= 1:
+        print(f""相交 ({x1 + t * (x2 - x1) + 0.0:.2f}, {y1 + t * (y2 - y1) + 0.0:.2f})"")
+    else:
+        print(""不相交"")",1,True,"0 0 4 0
+5 -1 5 1",不相交
+IC10104,工科賽,判斷兩線段是否相交,"（101 學年度術科第 4 題）
+積體電路自動佈局中常需判斷兩條線段是否相交。請判斷兩線段是否相交，若相交求出交點。
+
+輸入說明：兩行，每行四個整數 x1 y1 x2 y2，代表一條線段的兩個端點 (兩線段不會重疊在同一直線上)。
+輸出說明：相交輸出「相交 (x, y)」(座標小數兩位)；否則輸出「不相交」。端點碰觸也算相交。",2,Active,Python,"x1, y1, x2, y2 = map(int, input().split())
+x3, y3, x4, y4 = map(int, input().split())
+d = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3)
+if d == 0:
+    print(""不相交"")
+else:
+    t = ((x3 - x1) * (y4 - y3) - (y3 - y1) * (x4 - x3)) / d
+    u = ((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) / d
+    if 0 <= t <= 1 and 0 <= u <= 1:
+        print(f""相交 ({x1 + t * (x2 - x1) + 0.0:.2f}, {y1 + t * (y2 - y1) + 0.0:.2f})"")
+    else:
+        print(""不相交"")",2,True,"1 1 5 3
+5 3 8 0","相交 (5.00, 3.00)"
+IC10104,工科賽,判斷兩線段是否相交,"（101 學年度術科第 4 題）
+積體電路自動佈局中常需判斷兩條線段是否相交。請判斷兩線段是否相交，若相交求出交點。
+
+輸入說明：兩行，每行四個整數 x1 y1 x2 y2，代表一條線段的兩個端點 (兩線段不會重疊在同一直線上)。
+輸出說明：相交輸出「相交 (x, y)」(座標小數兩位)；否則輸出「不相交」。端點碰觸也算相交。",2,Active,Python,"x1, y1, x2, y2 = map(int, input().split())
+x3, y3, x4, y4 = map(int, input().split())
+d = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3)
+if d == 0:
+    print(""不相交"")
+else:
+    t = ((x3 - x1) * (y4 - y3) - (y3 - y1) * (x4 - x3)) / d
+    u = ((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) / d
+    if 0 <= t <= 1 and 0 <= u <= 1:
+        print(f""相交 ({x1 + t * (x2 - x1) + 0.0:.2f}, {y1 + t * (y2 - y1) + 0.0:.2f})"")
+    else:
+        print(""不相交"")",3,True,"0 0 5 5
+1 0 6 5",不相交
+IC10104,工科賽,判斷兩線段是否相交,"（101 學年度術科第 4 題）
+積體電路自動佈局中常需判斷兩條線段是否相交。請判斷兩線段是否相交，若相交求出交點。
+
+輸入說明：兩行，每行四個整數 x1 y1 x2 y2，代表一條線段的兩個端點 (兩線段不會重疊在同一直線上)。
+輸出說明：相交輸出「相交 (x, y)」(座標小數兩位)；否則輸出「不相交」。端點碰觸也算相交。",2,Active,Python,"x1, y1, x2, y2 = map(int, input().split())
+x3, y3, x4, y4 = map(int, input().split())
+d = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3)
+if d == 0:
+    print(""不相交"")
+else:
+    t = ((x3 - x1) * (y4 - y3) - (y3 - y1) * (x4 - x3)) / d
+    u = ((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) / d
+    if 0 <= t <= 1 and 0 <= u <= 1:
+        print(f""相交 ({x1 + t * (x2 - x1) + 0.0:.2f}, {y1 + t * (y2 - y1) + 0.0:.2f})"")
+    else:
+        print(""不相交"")",4,True,"-3 2 4 -5
+-2 -2 3 3","相交 (-0.50, -0.50)"
+IC10105,工科賽,8-Puzzle 智慧盤最少步數,"（101 學年度術科第 5 題）
+3x3 智慧盤有 8 個數字方塊與 1 個空格 (以 0 表示)，每步可把空格相鄰的方塊移入空格。
+目標狀態是 1 到 8 排成環形：
+1 2 3
+8 0 4
+7 6 5
+
+輸入說明：三行，每行三個整數，代表初始狀態。
+輸出說明：達到目標的最少移動步數；若無法達到輸出「無解」。",3,Active,Python,"from collections import deque
+
+start = tuple(int(v) for _ in range(3) for v in input().split())
+goal = (1, 2, 3, 8, 0, 4, 7, 6, 5)
+dist = {goal: 0}
+q = deque([goal])
+while q:
+    s = q.popleft()
+    z = s.index(0)
+    r, c = divmod(z, 3)
+    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < 3 and 0 <= nc < 3:
+            t = list(s)
+            t[z], t[nr * 3 + nc] = t[nr * 3 + nc], t[z]
+            t = tuple(t)
+            if t not in dist:
+                dist[t] = dist[s] + 1
+                q.append(t)
+print(dist.get(start, ""無解""))",0,True,"1 2 3
+8 0 4
+7 6 5",0
+IC10105,工科賽,8-Puzzle 智慧盤最少步數,"（101 學年度術科第 5 題）
+3x3 智慧盤有 8 個數字方塊與 1 個空格 (以 0 表示)，每步可把空格相鄰的方塊移入空格。
+目標狀態是 1 到 8 排成環形：
+1 2 3
+8 0 4
+7 6 5
+
+輸入說明：三行，每行三個整數，代表初始狀態。
+輸出說明：達到目標的最少移動步數；若無法達到輸出「無解」。",3,Active,Python,"from collections import deque
+
+start = tuple(int(v) for _ in range(3) for v in input().split())
+goal = (1, 2, 3, 8, 0, 4, 7, 6, 5)
+dist = {goal: 0}
+q = deque([goal])
+while q:
+    s = q.popleft()
+    z = s.index(0)
+    r, c = divmod(z, 3)
+    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < 3 and 0 <= nc < 3:
+            t = list(s)
+            t[z], t[nr * 3 + nc] = t[nr * 3 + nc], t[z]
+            t = tuple(t)
+            if t not in dist:
+                dist[t] = dist[s] + 1
+                q.append(t)
+print(dist.get(start, ""無解""))",1,True,"1 2 3
+0 8 4
+7 6 5",1
+IC10105,工科賽,8-Puzzle 智慧盤最少步數,"（101 學年度術科第 5 題）
+3x3 智慧盤有 8 個數字方塊與 1 個空格 (以 0 表示)，每步可把空格相鄰的方塊移入空格。
+目標狀態是 1 到 8 排成環形：
+1 2 3
+8 0 4
+7 6 5
+
+輸入說明：三行，每行三個整數，代表初始狀態。
+輸出說明：達到目標的最少移動步數；若無法達到輸出「無解」。",3,Active,Python,"from collections import deque
+
+start = tuple(int(v) for _ in range(3) for v in input().split())
+goal = (1, 2, 3, 8, 0, 4, 7, 6, 5)
+dist = {goal: 0}
+q = deque([goal])
+while q:
+    s = q.popleft()
+    z = s.index(0)
+    r, c = divmod(z, 3)
+    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < 3 and 0 <= nc < 3:
+            t = list(s)
+            t[z], t[nr * 3 + nc] = t[nr * 3 + nc], t[z]
+            t = tuple(t)
+            if t not in dist:
+                dist[t] = dist[s] + 1
+                q.append(t)
+print(dist.get(start, ""無解""))",2,True,"2 8 3
+1 6 4
+7 0 5",5
+IC10105,工科賽,8-Puzzle 智慧盤最少步數,"（101 學年度術科第 5 題）
+3x3 智慧盤有 8 個數字方塊與 1 個空格 (以 0 表示)，每步可把空格相鄰的方塊移入空格。
+目標狀態是 1 到 8 排成環形：
+1 2 3
+8 0 4
+7 6 5
+
+輸入說明：三行，每行三個整數，代表初始狀態。
+輸出說明：達到目標的最少移動步數；若無法達到輸出「無解」。",3,Active,Python,"from collections import deque
+
+start = tuple(int(v) for _ in range(3) for v in input().split())
+goal = (1, 2, 3, 8, 0, 4, 7, 6, 5)
+dist = {goal: 0}
+q = deque([goal])
+while q:
+    s = q.popleft()
+    z = s.index(0)
+    r, c = divmod(z, 3)
+    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < 3 and 0 <= nc < 3:
+            t = list(s)
+            t[z], t[nr * 3 + nc] = t[nr * 3 + nc], t[z]
+            t = tuple(t)
+            if t not in dist:
+                dist[t] = dist[s] + 1
+                q.append(t)
+print(dist.get(start, ""無解""))",3,True,"5 6 7
+4 0 8
+3 2 1",30
+IC10105,工科賽,8-Puzzle 智慧盤最少步數,"（101 學年度術科第 5 題）
+3x3 智慧盤有 8 個數字方塊與 1 個空格 (以 0 表示)，每步可把空格相鄰的方塊移入空格。
+目標狀態是 1 到 8 排成環形：
+1 2 3
+8 0 4
+7 6 5
+
+輸入說明：三行，每行三個整數，代表初始狀態。
+輸出說明：達到目標的最少移動步數；若無法達到輸出「無解」。",3,Active,Python,"from collections import deque
+
+start = tuple(int(v) for _ in range(3) for v in input().split())
+goal = (1, 2, 3, 8, 0, 4, 7, 6, 5)
+dist = {goal: 0}
+q = deque([goal])
+while q:
+    s = q.popleft()
+    z = s.index(0)
+    r, c = divmod(z, 3)
+    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < 3 and 0 <= nc < 3:
+            t = list(s)
+            t[z], t[nr * 3 + nc] = t[nr * 3 + nc], t[z]
+            t = tuple(t)
+            if t not in dist:
+                dist[t] = dist[s] + 1
+                q.append(t)
+print(dist.get(start, ""無解""))",4,True,"2 1 3
+8 0 4
+7 6 5",無解
+IC10106,工科賽,老鼠走迷宮,"（101 學年度術科第 6 題）
+迷宮為 8x8，1 代表牆、0 代表通路。老鼠從左上角 (0,0) 出發，出口在右下角 (7,7)。
+老鼠一次走一格，依序嘗試北、東北、東、東南、南、西南、西、西北八個方向；
+走過的格子不能再走；無路可走時退回上一步 (回溯)。
+
+輸入說明：8 行，每行 8 個字元 (0 或 1)。起點與出口必為 0。
+輸出說明：找到出口時輸出 8 行地圖，最終路徑上的格子改為 *；找不到輸出「無路徑」。",2,Active,Python,"g = [list(input().strip()) for _ in range(8)]
+dirs = ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1))
+seen = {(0, 0)}
+path = [(0, 0)]
+while path and path[-1] != (7, 7):
+    r, c = path[-1]
+    for dr, dc in dirs:
+        n = (r + dr, c + dc)
+        if 0 <= n[0] < 8 and 0 <= n[1] < 8 and n not in seen and g[n[0]][n[1]] == ""0"":
+            seen.add(n)
+            path.append(n)
+            break
+    else:
+        path.pop()
+if not path:
+    print(""無路徑"")
+else:
+    for r, c in path:
+        g[r][c] = ""*""
+    for row in g:
+        print("""".join(row))",0,True,"01110110
+00010001
+01011011
+11000010
+10011010
+11001011
+11111010
+00111100","*1110110
+0**10001
+01*11*11
+110***10
+10011*10
+11001*11
+11111*1*
+001111**"
+IC10106,工科賽,老鼠走迷宮,"（101 學年度術科第 6 題）
+迷宮為 8x8，1 代表牆、0 代表通路。老鼠從左上角 (0,0) 出發，出口在右下角 (7,7)。
+老鼠一次走一格，依序嘗試北、東北、東、東南、南、西南、西、西北八個方向；
+走過的格子不能再走；無路可走時退回上一步 (回溯)。
+
+輸入說明：8 行，每行 8 個字元 (0 或 1)。起點與出口必為 0。
+輸出說明：找到出口時輸出 8 行地圖，最終路徑上的格子改為 *；找不到輸出「無路徑」。",2,Active,Python,"g = [list(input().strip()) for _ in range(8)]
+dirs = ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1))
+seen = {(0, 0)}
+path = [(0, 0)]
+while path and path[-1] != (7, 7):
+    r, c = path[-1]
+    for dr, dc in dirs:
+        n = (r + dr, c + dc)
+        if 0 <= n[0] < 8 and 0 <= n[1] < 8 and n not in seen and g[n[0]][n[1]] == ""0"":
+            seen.add(n)
+            path.append(n)
+            break
+    else:
+        path.pop()
+if not path:
+    print(""無路徑"")
+else:
+    for r, c in path:
+        g[r][c] = ""*""
+    for row in g:
+        print("""".join(row))",1,True,"00000000
+11111110
+00000000
+01111111
+00000000
+11111110
+00000000
+01111110","********
+1111111*
+0*******
+*1111111
+0*******
+1111111*
+0000000*
+0111111*"
+IC10106,工科賽,老鼠走迷宮,"（101 學年度術科第 6 題）
+迷宮為 8x8，1 代表牆、0 代表通路。老鼠從左上角 (0,0) 出發，出口在右下角 (7,7)。
+老鼠一次走一格，依序嘗試北、東北、東、東南、南、西南、西、西北八個方向；
+走過的格子不能再走；無路可走時退回上一步 (回溯)。
+
+輸入說明：8 行，每行 8 個字元 (0 或 1)。起點與出口必為 0。
+輸出說明：找到出口時輸出 8 行地圖，最終路徑上的格子改為 *；找不到輸出「無路徑」。",2,Active,Python,"g = [list(input().strip()) for _ in range(8)]
+dirs = ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1))
+seen = {(0, 0)}
+path = [(0, 0)]
+while path and path[-1] != (7, 7):
+    r, c = path[-1]
+    for dr, dc in dirs:
+        n = (r + dr, c + dc)
+        if 0 <= n[0] < 8 and 0 <= n[1] < 8 and n not in seen and g[n[0]][n[1]] == ""0"":
+            seen.add(n)
+            path.append(n)
+            break
+    else:
+        path.pop()
+if not path:
+    print(""無路徑"")
+else:
+    for r, c in path:
+        g[r][c] = ""*""
+    for row in g:
+        print("""".join(row))",2,True,"01000000
+11000000
+00000000
+00000000
+00000000
+00000000
+00000000
+00000000",無路徑
+IC10301,工科賽,上班遲到機率 (貝氏定理),"（103 學年度術科第 1 題）
+上班方式只有捷運、公車、開車三種，機率分別為 x、y、z (x + y + z = 1)，
+三種方式遲到的機率分別為 a、b、c。
+求 (1) 上班族遲到的機率；(2) 已知某人遲到，他是開車的機率。
+
+輸入說明：一行六個實數 x y z a b c。
+輸出說明：任一數值不在 [0,1] 或遲到機率為 0 時輸出「無解」；否則輸出兩行，依序為上述兩個機率 (小數四位)。",1,Active,Python,"v = list(map(float, input().split()))
+x, y, z, a, b, c = v
+late = x * a + y * b + z * c
+if any(t < 0 or t > 1 for t in v) or late == 0:
+    print(""無解"")
+else:
+    print(f""{late:.4f}"")
+    print(f""{z * c / late:.4f}"")",0,True,0.5 0.3 0.2 0.01 0.02 0.03,"0.0170
+0.3529"
+IC10301,工科賽,上班遲到機率 (貝氏定理),"（103 學年度術科第 1 題）
+上班方式只有捷運、公車、開車三種，機率分別為 x、y、z (x + y + z = 1)，
+三種方式遲到的機率分別為 a、b、c。
+求 (1) 上班族遲到的機率；(2) 已知某人遲到，他是開車的機率。
+
+輸入說明：一行六個實數 x y z a b c。
+輸出說明：任一數值不在 [0,1] 或遲到機率為 0 時輸出「無解」；否則輸出兩行，依序為上述兩個機率 (小數四位)。",1,Active,Python,"v = list(map(float, input().split()))
+x, y, z, a, b, c = v
+late = x * a + y * b + z * c
+if any(t < 0 or t > 1 for t in v) or late == 0:
+    print(""無解"")
+else:
+    print(f""{late:.4f}"")
+    print(f""{z * c / late:.4f}"")",1,True,0.6 0.3 0.1 0.02 0.05 0.3,"0.0570
+0.5263"
+IC10301,工科賽,上班遲到機率 (貝氏定理),"（103 學年度術科第 1 題）
+上班方式只有捷運、公車、開車三種，機率分別為 x、y、z (x + y + z = 1)，
+三種方式遲到的機率分別為 a、b、c。
+求 (1) 上班族遲到的機率；(2) 已知某人遲到，他是開車的機率。
+
+輸入說明：一行六個實數 x y z a b c。
+輸出說明：任一數值不在 [0,1] 或遲到機率為 0 時輸出「無解」；否則輸出兩行，依序為上述兩個機率 (小數四位)。",1,Active,Python,"v = list(map(float, input().split()))
+x, y, z, a, b, c = v
+late = x * a + y * b + z * c
+if any(t < 0 or t > 1 for t in v) or late == 0:
+    print(""無解"")
+else:
+    print(f""{late:.4f}"")
+    print(f""{z * c / late:.4f}"")",2,True,0.5 0.3 0.2 1.2 0.02 0.03,無解
+IC10301,工科賽,上班遲到機率 (貝氏定理),"（103 學年度術科第 1 題）
+上班方式只有捷運、公車、開車三種，機率分別為 x、y、z (x + y + z = 1)，
+三種方式遲到的機率分別為 a、b、c。
+求 (1) 上班族遲到的機率；(2) 已知某人遲到，他是開車的機率。
+
+輸入說明：一行六個實數 x y z a b c。
+輸出說明：任一數值不在 [0,1] 或遲到機率為 0 時輸出「無解」；否則輸出兩行，依序為上述兩個機率 (小數四位)。",1,Active,Python,"v = list(map(float, input().split()))
+x, y, z, a, b, c = v
+late = x * a + y * b + z * c
+if any(t < 0 or t > 1 for t in v) or late == 0:
+    print(""無解"")
+else:
+    print(f""{late:.4f}"")
+    print(f""{z * c / late:.4f}"")",3,True,1 0 0 0 0.5 0.5,無解
+IC10302,工科賽,身高體重分堆 (K-means),"（103 學年度術科第 2 題）
+把 N 個人依體重、身高分成三堆。
+1. 正規化：(值 - 平均) / 標準差 (標準差除以 N)。
+2. 初始分堆：第 i 個人 (由 0 起算) 放在第 i % 3 堆。
+3. 重複最多 200 次：計算每堆的平均點 (空堆沿用上次的平均點)，再把每個人改分到歐式距離最近的堆 (距離相同取堆號小者)；沒有任何異動就結束。
+
+(原競賽題的初始分堆使用亂數，本題改為固定規則以便自動判題。)
+
+輸入說明：第一行 N 與資料欄數 2；接著 N 行，每行「體重 身高」。N >= 3。
+輸出說明：三行，格式為「第j堆: 成員編號...」(編號由 0 起算、由小到大；空堆只輸出「第j堆:」)。",3,Active,Python,"n = int(input().split()[0])
+d = [tuple(map(float, input().split())) for _ in range(n)]
+cols = []
+for col in zip(*d):
+    m = sum(col) / n
+    s = (sum((v - m) ** 2 for v in col) / n) ** 0.5 or 1
+    cols.append([(v - m) / s for v in col])
+pts = list(zip(*cols))
+g = [i % 3 for i in range(n)]
+cen = [(0.0, 0.0)] * 3
+for _ in range(200):
+    for j in range(3):
+        mem = [pts[i] for i in range(n) if g[i] == j]
+        if mem:
+            cen[j] = tuple(sum(c) / len(mem) for c in zip(*mem))
+    new = [min(range(3), key=lambda j: sum((a - b) ** 2 for a, b in zip(p, cen[j]))) for p in pts]
+    if new == g:
+        break
+    g = new
+for j in range(3):
+    print(f""第{j}堆:"", *[i for i in range(n) if g[i] == j])",0,True,"6 2
+50 150
+70 170
+90 190
+52 152
+71 171
+92 188","第0堆: 0 3
+第1堆: 1 4
+第2堆: 2 5"
+IC10302,工科賽,身高體重分堆 (K-means),"（103 學年度術科第 2 題）
+把 N 個人依體重、身高分成三堆。
+1. 正規化：(值 - 平均) / 標準差 (標準差除以 N)。
+2. 初始分堆：第 i 個人 (由 0 起算) 放在第 i % 3 堆。
+3. 重複最多 200 次：計算每堆的平均點 (空堆沿用上次的平均點)，再把每個人改分到歐式距離最近的堆 (距離相同取堆號小者)；沒有任何異動就結束。
+
+(原競賽題的初始分堆使用亂數，本題改為固定規則以便自動判題。)
+
+輸入說明：第一行 N 與資料欄數 2；接著 N 行，每行「體重 身高」。N >= 3。
+輸出說明：三行，格式為「第j堆: 成員編號...」(編號由 0 起算、由小到大；空堆只輸出「第j堆:」)。",3,Active,Python,"n = int(input().split()[0])
+d = [tuple(map(float, input().split())) for _ in range(n)]
+cols = []
+for col in zip(*d):
+    m = sum(col) / n
+    s = (sum((v - m) ** 2 for v in col) / n) ** 0.5 or 1
+    cols.append([(v - m) / s for v in col])
+pts = list(zip(*cols))
+g = [i % 3 for i in range(n)]
+cen = [(0.0, 0.0)] * 3
+for _ in range(200):
+    for j in range(3):
+        mem = [pts[i] for i in range(n) if g[i] == j]
+        if mem:
+            cen[j] = tuple(sum(c) / len(mem) for c in zip(*mem))
+    new = [min(range(3), key=lambda j: sum((a - b) ** 2 for a, b in zip(p, cen[j]))) for p in pts]
+    if new == g:
+        break
+    g = new
+for j in range(3):
+    print(f""第{j}堆:"", *[i for i in range(n) if g[i] == j])",1,True,"9 2
+45 155
+46 157
+44 154
+65 168
+66 170
+64 169
+85 180
+88 183
+86 181","第0堆: 0 1 2
+第1堆: 6 7 8
+第2堆: 3 4 5"
+IC10303,工科賽,8 位元 2 的補數相加與驗證,"（103 學年度術科第 3 題）
+兩個 8 位元 2 的補數相加，超過 8 位元的進位忽略。
+兩數皆為負而和為正稱為 underflow；兩數皆為正而和為負稱為 overflow。
+
+輸入說明：兩行，各為一個 8 位元二進制字串 A、B。
+輸出說明：第一行輸出 Sum (8 位元)；第二行輸出 A、B、Sum 的十進制值 (空格分隔)；第三行輸出 overflow、underflow 或 OK。",2,Active,Python,"def val(s):
+    v = int(s, 2)
+    return v - 256 if v >= 128 else v
+
+
+a, b = input().strip(), input().strip()
+s = format((int(a, 2) + int(b, 2)) & 255, ""08b"")
+print(s)
+print(val(a), val(b), val(s))
+if val(a) < 0 and val(b) < 0 and val(s) >= 0:
+    print(""underflow"")
+elif val(a) >= 0 and val(b) >= 0 and val(s) < 0:
+    print(""overflow"")
+else:
+    print(""OK"")",0,True,"01001010
+11001010","00010100
+74 -54 20
+OK"
+IC10303,工科賽,8 位元 2 的補數相加與驗證,"（103 學年度術科第 3 題）
+兩個 8 位元 2 的補數相加，超過 8 位元的進位忽略。
+兩數皆為負而和為正稱為 underflow；兩數皆為正而和為負稱為 overflow。
+
+輸入說明：兩行，各為一個 8 位元二進制字串 A、B。
+輸出說明：第一行輸出 Sum (8 位元)；第二行輸出 A、B、Sum 的十進制值 (空格分隔)；第三行輸出 overflow、underflow 或 OK。",2,Active,Python,"def val(s):
+    v = int(s, 2)
+    return v - 256 if v >= 128 else v
+
+
+a, b = input().strip(), input().strip()
+s = format((int(a, 2) + int(b, 2)) & 255, ""08b"")
+print(s)
+print(val(a), val(b), val(s))
+if val(a) < 0 and val(b) < 0 and val(s) >= 0:
+    print(""underflow"")
+elif val(a) >= 0 and val(b) >= 0 and val(s) < 0:
+    print(""overflow"")
+else:
+    print(""OK"")",1,True,"10101010
+11001010","01110100
+-86 -54 116
+underflow"
+IC10303,工科賽,8 位元 2 的補數相加與驗證,"（103 學年度術科第 3 題）
+兩個 8 位元 2 的補數相加，超過 8 位元的進位忽略。
+兩數皆為負而和為正稱為 underflow；兩數皆為正而和為負稱為 overflow。
+
+輸入說明：兩行，各為一個 8 位元二進制字串 A、B。
+輸出說明：第一行輸出 Sum (8 位元)；第二行輸出 A、B、Sum 的十進制值 (空格分隔)；第三行輸出 overflow、underflow 或 OK。",2,Active,Python,"def val(s):
+    v = int(s, 2)
+    return v - 256 if v >= 128 else v
+
+
+a, b = input().strip(), input().strip()
+s = format((int(a, 2) + int(b, 2)) & 255, ""08b"")
+print(s)
+print(val(a), val(b), val(s))
+if val(a) < 0 and val(b) < 0 and val(s) >= 0:
+    print(""underflow"")
+elif val(a) >= 0 and val(b) >= 0 and val(s) < 0:
+    print(""overflow"")
+else:
+    print(""OK"")",2,True,"01111111
+00000001","10000000
+127 1 -128
+overflow"
+IC10303,工科賽,8 位元 2 的補數相加與驗證,"（103 學年度術科第 3 題）
+兩個 8 位元 2 的補數相加，超過 8 位元的進位忽略。
+兩數皆為負而和為正稱為 underflow；兩數皆為正而和為負稱為 overflow。
+
+輸入說明：兩行，各為一個 8 位元二進制字串 A、B。
+輸出說明：第一行輸出 Sum (8 位元)；第二行輸出 A、B、Sum 的十進制值 (空格分隔)；第三行輸出 overflow、underflow 或 OK。",2,Active,Python,"def val(s):
+    v = int(s, 2)
+    return v - 256 if v >= 128 else v
+
+
+a, b = input().strip(), input().strip()
+s = format((int(a, 2) + int(b, 2)) & 255, ""08b"")
+print(s)
+print(val(a), val(b), val(s))
+if val(a) < 0 and val(b) < 0 and val(s) >= 0:
+    print(""underflow"")
+elif val(a) >= 0 and val(b) >= 0 and val(s) < 0:
+    print(""overflow"")
+else:
+    print(""OK"")",3,True,"11111111
+11111111","11111110
+-1 -1 -2
+OK"
+IC10304,工科賽,運動會報名管理,"（103 學年度術科第 4 題）
+學校運動會的項目：
+- 大隊接力：不受任何報名限制，但每多一位男生總成績加 2 秒。
+- 趣味團體賽：一顆球的距離、天旋地轉、滾大球袋鼠跳、牽手同心。
+- 個人賽：100公尺、400公尺接力、800公尺、跳高。
+限制：趣味團體賽每人至多 2 項；個人賽每人至多 2 項；報名了趣味團體賽就不能報個人賽，反之亦然。
+
+依序處理每筆報名資料 (以學號識別選手)，不合規定的不予受理。
+
+輸入說明：第一行為筆數 N；接著 N 行，每行「班級 學號 姓名 性別 項目」。
+輸出說明：每筆輸出一行「接受」、「拒絕:重複報名」、「拒絕:超過上限」或「拒絕:團體與個人不可兼報」(依此順序檢查)；
+最後輸出一行「大隊接力加秒: X」。",3,Active,Python,"team = {""一顆球的距離"", ""天旋地轉"", ""滾大球袋鼠跳"", ""牽手同心""}
+solo = {""100公尺"", ""400公尺接力"", ""800公尺"", ""跳高""}
+reg = {}
+boys = 0
+for _ in range(int(input())):
+    cls, sid, name, sex, ev = input().split()
+    got = reg.setdefault(sid, set())
+    same, other = (team, solo) if ev in team else (solo, team)
+    if ev in got:
+        print(""拒絕:重複報名"")
+        continue
+    if ev != ""大隊接力"":
+        if len(got & same) >= 2:
+            print(""拒絕:超過上限"")
+            continue
+        if got & other:
+            print(""拒絕:團體與個人不可兼報"")
+            continue
+    elif sex == ""男"":
+        boys += 1
+    got.add(ev)
+    print(""接受"")
+print(f""大隊接力加秒: {boys * 2}"")",0,True,"6
+機一甲 s1030101 徐強 男 跳高
+機一甲 s1030101 徐強 男 400公尺接力
+機一甲 s1030101 徐強 男 大隊接力
+機一甲 s1030102 李濠 男 滾大球袋鼠跳
+機一甲 s1030102 李濠 男 天旋地轉
+機一甲 s1030102 李濠 男 大隊接力","接受
+接受
+接受
+接受
+接受
+接受
+大隊接力加秒: 4"
+IC10304,工科賽,運動會報名管理,"（103 學年度術科第 4 題）
+學校運動會的項目：
+- 大隊接力：不受任何報名限制，但每多一位男生總成績加 2 秒。
+- 趣味團體賽：一顆球的距離、天旋地轉、滾大球袋鼠跳、牽手同心。
+- 個人賽：100公尺、400公尺接力、800公尺、跳高。
+限制：趣味團體賽每人至多 2 項；個人賽每人至多 2 項；報名了趣味團體賽就不能報個人賽，反之亦然。
+
+依序處理每筆報名資料 (以學號識別選手)，不合規定的不予受理。
+
+輸入說明：第一行為筆數 N；接著 N 行，每行「班級 學號 姓名 性別 項目」。
+輸出說明：每筆輸出一行「接受」、「拒絕:重複報名」、「拒絕:超過上限」或「拒絕:團體與個人不可兼報」(依此順序檢查)；
+最後輸出一行「大隊接力加秒: X」。",3,Active,Python,"team = {""一顆球的距離"", ""天旋地轉"", ""滾大球袋鼠跳"", ""牽手同心""}
+solo = {""100公尺"", ""400公尺接力"", ""800公尺"", ""跳高""}
+reg = {}
+boys = 0
+for _ in range(int(input())):
+    cls, sid, name, sex, ev = input().split()
+    got = reg.setdefault(sid, set())
+    same, other = (team, solo) if ev in team else (solo, team)
+    if ev in got:
+        print(""拒絕:重複報名"")
+        continue
+    if ev != ""大隊接力"":
+        if len(got & same) >= 2:
+            print(""拒絕:超過上限"")
+            continue
+        if got & other:
+            print(""拒絕:團體與個人不可兼報"")
+            continue
+    elif sex == ""男"":
+        boys += 1
+    got.add(ev)
+    print(""接受"")
+print(f""大隊接力加秒: {boys * 2}"")",1,True,"6
+機一甲 s1 王明 女 跳高
+機一甲 s1 王明 女 天旋地轉
+機一甲 s1 王明 女 800公尺
+機一甲 s1 王明 女 100公尺
+機一甲 s1 王明 女 跳高
+機一甲 s1 王明 女 大隊接力","接受
+拒絕:團體與個人不可兼報
+接受
+拒絕:超過上限
+拒絕:重複報名
+接受
+大隊接力加秒: 0"
+IC10305,工科賽,Email 組合程式,"（103 學年度術科第 5 題）
+學號為 9 碼：8 碼數字加 1 碼檢查碼。把 8 碼數字由左至右分別乘以 1~8 後加總，取 10 的餘數，再查表：
+餘數   0 1 2 3 4 5 6 7 8 9
+檢查碼 0 7 4 1 8 5 2 9 6 3
+每個學號加上 @antu.edu.tw 成為 Email，全部以「; 」串接 (最後一個後面不加)。
+
+輸入說明：一行，以逗號或空白分隔的多個項目；每個項目是一個 8 碼數字，或以 - 表示的連續範圍 (例如 44030015-44030018)。
+輸出說明：一行 Email 組合字串。",2,Active,Python,"def mail(s):
+    r = sum(int(c) * i for i, c in enumerate(s, 1)) % 10
+    return f""{s}{'0741852963'[r]}@antu.edu.tw""
+
+
+out = []
+for item in input().replace("","", "" "").split():
+    a, _, b = item.partition(""-"")
+    out += [mail(str(n).zfill(8)) for n in range(int(a), int(b or a) + 1)]
+print(""; "".join(out))",0,True,44030015,440300157@antu.edu.tw
+IC10305,工科賽,Email 組合程式,"（103 學年度術科第 5 題）
+學號為 9 碼：8 碼數字加 1 碼檢查碼。把 8 碼數字由左至右分別乘以 1~8 後加總，取 10 的餘數，再查表：
+餘數   0 1 2 3 4 5 6 7 8 9
+檢查碼 0 7 4 1 8 5 2 9 6 3
+每個學號加上 @antu.edu.tw 成為 Email，全部以「; 」串接 (最後一個後面不加)。
+
+輸入說明：一行，以逗號或空白分隔的多個項目；每個項目是一個 8 碼數字，或以 - 表示的連續範圍 (例如 44030015-44030018)。
+輸出說明：一行 Email 組合字串。",2,Active,Python,"def mail(s):
+    r = sum(int(c) * i for i, c in enumerate(s, 1)) % 10
+    return f""{s}{'0741852963'[r]}@antu.edu.tw""
+
+
+out = []
+for item in input().replace("","", "" "").split():
+    a, _, b = item.partition(""-"")
+    out += [mail(str(n).zfill(8)) for n in range(int(a), int(b or a) + 1)]
+print(""; "".join(out))",1,True,44030015-44030018,440300157@antu.edu.tw; 440300163@antu.edu.tw; 440300179@antu.edu.tw; 440300185@antu.edu.tw
+IC10305,工科賽,Email 組合程式,"（103 學年度術科第 5 題）
+學號為 9 碼：8 碼數字加 1 碼檢查碼。把 8 碼數字由左至右分別乘以 1~8 後加總，取 10 的餘數，再查表：
+餘數   0 1 2 3 4 5 6 7 8 9
+檢查碼 0 7 4 1 8 5 2 9 6 3
+每個學號加上 @antu.edu.tw 成為 Email，全部以「; 」串接 (最後一個後面不加)。
+
+輸入說明：一行，以逗號或空白分隔的多個項目；每個項目是一個 8 碼數字，或以 - 表示的連續範圍 (例如 44030015-44030018)。
+輸出說明：一行 Email 組合字串。",2,Active,Python,"def mail(s):
+    r = sum(int(c) * i for i, c in enumerate(s, 1)) % 10
+    return f""{s}{'0741852963'[r]}@antu.edu.tw""
+
+
+out = []
+for item in input().replace("","", "" "").split():
+    a, _, b = item.partition(""-"")
+    out += [mail(str(n).zfill(8)) for n in range(int(a), int(b or a) + 1)]
+print(""; "".join(out))",2,True,"44030001, 44030009 44030020",440300014@antu.edu.tw; 440300092@antu.edu.tw; 440300206@antu.edu.tw
+IC10305,工科賽,Email 組合程式,"（103 學年度術科第 5 題）
+學號為 9 碼：8 碼數字加 1 碼檢查碼。把 8 碼數字由左至右分別乘以 1~8 後加總，取 10 的餘數，再查表：
+餘數   0 1 2 3 4 5 6 7 8 9
+檢查碼 0 7 4 1 8 5 2 9 6 3
+每個學號加上 @antu.edu.tw 成為 Email，全部以「; 」串接 (最後一個後面不加)。
+
+輸入說明：一行，以逗號或空白分隔的多個項目；每個項目是一個 8 碼數字，或以 - 表示的連續範圍 (例如 44030015-44030018)。
+輸出說明：一行 Email 組合字串。",2,Active,Python,"def mail(s):
+    r = sum(int(c) * i for i, c in enumerate(s, 1)) % 10
+    return f""{s}{'0741852963'[r]}@antu.edu.tw""
+
+
+out = []
+for item in input().replace("","", "" "").split():
+    a, _, b = item.partition(""-"")
+    out += [mail(str(n).zfill(8)) for n in range(int(a), int(b or a) + 1)]
+print(""; "".join(out))",3,True,"10000000,99999998-99999999",100000007@antu.edu.tw; 999999982@antu.edu.tw; 999999998@antu.edu.tw
+IC10306,工科賽,模指數運算,"（103 學年度術科第 6 題）
+計算 X 的 P 次方除以 N 的餘數。直接計算數值太大，請利用同餘性質降冪。
+
+輸入說明：一行三個整數 X P N (2<=X<=100，0<=P<=3000，0<N<=200)。
+輸出說明：X^P mod N。",1,Active,Python,"x, p, n = map(int, input().split())
+r = 1 % n
+x %= n
+while p:
+    if p & 1:
+        r = r * x % n
+    x = x * x % n
+    p >>= 1
+print(r)",0,True,4 2551 5,4
+IC10306,工科賽,模指數運算,"（103 學年度術科第 6 題）
+計算 X 的 P 次方除以 N 的餘數。直接計算數值太大，請利用同餘性質降冪。
+
+輸入說明：一行三個整數 X P N (2<=X<=100，0<=P<=3000，0<N<=200)。
+輸出說明：X^P mod N。",1,Active,Python,"x, p, n = map(int, input().split())
+r = 1 % n
+x %= n
+while p:
+    if p & 1:
+        r = r * x % n
+    x = x * x % n
+    p >>= 1
+print(r)",1,True,62 65 133,6
+IC10306,工科賽,模指數運算,"（103 學年度術科第 6 題）
+計算 X 的 P 次方除以 N 的餘數。直接計算數值太大，請利用同餘性質降冪。
+
+輸入說明：一行三個整數 X P N (2<=X<=100，0<=P<=3000，0<N<=200)。
+輸出說明：X^P mod N。",1,Active,Python,"x, p, n = map(int, input().split())
+r = 1 % n
+x %= n
+while p:
+    if p & 1:
+        r = r * x % n
+    x = x * x % n
+    p >>= 1
+print(r)",2,True,100 3000 199,52
+IC10306,工科賽,模指數運算,"（103 學年度術科第 6 題）
+計算 X 的 P 次方除以 N 的餘數。直接計算數值太大，請利用同餘性質降冪。
+
+輸入說明：一行三個整數 X P N (2<=X<=100，0<=P<=3000，0<N<=200)。
+輸出說明：X^P mod N。",1,Active,Python,"x, p, n = map(int, input().split())
+r = 1 % n
+x %= n
+while p:
+    if p & 1:
+        r = r * x % n
+    x = x * x % n
+    p >>= 1
+print(r)",3,True,7 0 1,0
+IC10306,工科賽,模指數運算,"（103 學年度術科第 6 題）
+計算 X 的 P 次方除以 N 的餘數。直接計算數值太大，請利用同餘性質降冪。
+
+輸入說明：一行三個整數 X P N (2<=X<=100，0<=P<=3000，0<N<=200)。
+輸出說明：X^P mod N。",1,Active,Python,"x, p, n = map(int, input().split())
+r = 1 % n
+x %= n
+while p:
+    if p & 1:
+        r = r * x % n
+    x = x * x % n
+    p >>= 1
+print(r)",4,True,2 10 200,24
+IC10401,工科賽,4x4 數獨,"（104 學年度術科第 1 題）
+在 4x4 方格填入 1~4，使每一橫列、每一直行、四個 2x2 區塊都包含 1 到 4。
+
+輸入說明：四行，每行四個整數，0 代表空格。
+輸出說明：輸出填滿後的四行 (空格分隔)；題目本身矛盾或無法完成時輸出「無解」。測資保證有解時答案唯一。",2,Active,Python,"g = [list(map(int, input().split())) for _ in range(4)]
+
+
+def ok(r, c, v):
+    cells = [(r, j) for j in range(4)] + [(i, c) for i in range(4)]
+    cells += [(r // 2 * 2 + i, c // 2 * 2 + j) for i in range(2) for j in range(2)]
+    return all((i, j) == (r, c) or g[i][j] != v for i, j in cells)
+
+
+def solve(k=0):
+    if k == 16:
+        return True
+    r, c = divmod(k, 4)
+    if g[r][c]:
+        return ok(r, c, g[r][c]) and solve(k + 1)
+    for v in range(1, 5):
+        if ok(r, c, v):
+            g[r][c] = v
+            if solve(k + 1):
+                return True
+            g[r][c] = 0
+    return False
+
+
+if solve():
+    for row in g:
+        print(*row)
+else:
+    print(""無解"")",0,True,"0 0 3 4
+3 4 0 0
+0 0 4 3
+4 3 0 0","1 2 3 4
+3 4 1 2
+2 1 4 3
+4 3 2 1"
+IC10401,工科賽,4x4 數獨,"（104 學年度術科第 1 題）
+在 4x4 方格填入 1~4，使每一橫列、每一直行、四個 2x2 區塊都包含 1 到 4。
+
+輸入說明：四行，每行四個整數，0 代表空格。
+輸出說明：輸出填滿後的四行 (空格分隔)；題目本身矛盾或無法完成時輸出「無解」。測資保證有解時答案唯一。",2,Active,Python,"g = [list(map(int, input().split())) for _ in range(4)]
+
+
+def ok(r, c, v):
+    cells = [(r, j) for j in range(4)] + [(i, c) for i in range(4)]
+    cells += [(r // 2 * 2 + i, c // 2 * 2 + j) for i in range(2) for j in range(2)]
+    return all((i, j) == (r, c) or g[i][j] != v for i, j in cells)
+
+
+def solve(k=0):
+    if k == 16:
+        return True
+    r, c = divmod(k, 4)
+    if g[r][c]:
+        return ok(r, c, g[r][c]) and solve(k + 1)
+    for v in range(1, 5):
+        if ok(r, c, v):
+            g[r][c] = v
+            if solve(k + 1):
+                return True
+            g[r][c] = 0
+    return False
+
+
+if solve():
+    for row in g:
+        print(*row)
+else:
+    print(""無解"")",1,True,"1 0 0 0
+0 0 3 0
+0 4 0 0
+0 0 0 2","1 3 2 4
+4 2 3 1
+2 4 1 3
+3 1 4 2"
+IC10401,工科賽,4x4 數獨,"（104 學年度術科第 1 題）
+在 4x4 方格填入 1~4，使每一橫列、每一直行、四個 2x2 區塊都包含 1 到 4。
+
+輸入說明：四行，每行四個整數，0 代表空格。
+輸出說明：輸出填滿後的四行 (空格分隔)；題目本身矛盾或無法完成時輸出「無解」。測資保證有解時答案唯一。",2,Active,Python,"g = [list(map(int, input().split())) for _ in range(4)]
+
+
+def ok(r, c, v):
+    cells = [(r, j) for j in range(4)] + [(i, c) for i in range(4)]
+    cells += [(r // 2 * 2 + i, c // 2 * 2 + j) for i in range(2) for j in range(2)]
+    return all((i, j) == (r, c) or g[i][j] != v for i, j in cells)
+
+
+def solve(k=0):
+    if k == 16:
+        return True
+    r, c = divmod(k, 4)
+    if g[r][c]:
+        return ok(r, c, g[r][c]) and solve(k + 1)
+    for v in range(1, 5):
+        if ok(r, c, v):
+            g[r][c] = v
+            if solve(k + 1):
+                return True
+            g[r][c] = 0
+    return False
+
+
+if solve():
+    for row in g:
+        print(*row)
+else:
+    print(""無解"")",2,True,"1 1 0 0
+0 0 0 0
+0 0 0 0
+0 0 0 0",無解
+IC10401,工科賽,4x4 數獨,"（104 學年度術科第 1 題）
+在 4x4 方格填入 1~4，使每一橫列、每一直行、四個 2x2 區塊都包含 1 到 4。
+
+輸入說明：四行，每行四個整數，0 代表空格。
+輸出說明：輸出填滿後的四行 (空格分隔)；題目本身矛盾或無法完成時輸出「無解」。測資保證有解時答案唯一。",2,Active,Python,"g = [list(map(int, input().split())) for _ in range(4)]
+
+
+def ok(r, c, v):
+    cells = [(r, j) for j in range(4)] + [(i, c) for i in range(4)]
+    cells += [(r // 2 * 2 + i, c // 2 * 2 + j) for i in range(2) for j in range(2)]
+    return all((i, j) == (r, c) or g[i][j] != v for i, j in cells)
+
+
+def solve(k=0):
+    if k == 16:
+        return True
+    r, c = divmod(k, 4)
+    if g[r][c]:
+        return ok(r, c, g[r][c]) and solve(k + 1)
+    for v in range(1, 5):
+        if ok(r, c, v):
+            g[r][c] = v
+            if solve(k + 1):
+                return True
+            g[r][c] = 0
+    return False
+
+
+if solve():
+    for row in g:
+        print(*row)
+else:
+    print(""無解"")",3,True,"1 2 3 4
+3 4 1 2
+2 1 4 3
+4 3 2 1","1 2 3 4
+3 4 1 2
+2 1 4 3
+4 3 2 1"
+IC10402,工科賽,名字 Soundex 編碼,"（104 學年度術科第 2 題）
+Soundex 把發音相近的名字編成「一個字母 + 三位數字」。
+1. 第一個字母直接保留。
+2. 之後的字母依下表編碼：B P F V = 1；C S K G J Q X Z = 2；D T = 3；L = 4；M N = 5；R = 6。
+3. A E I O U Y W H 不編碼，但可以隔開兩個相同的編碼。
+4. 緊跟在相同編碼字母 (含第一個字母) 之後的字母不重複編碼。
+5. 不足三位數補 0，超過三位捨去。
+
+輸入說明：每行一個大寫英文名字 (1~20 個字母)，直到輸入結束。
+輸出說明：每個名字輸出一行 Soundex 碼。",2,Active,Python,"import sys
+
+table = {c: str(i) for i, g in enumerate([""BPFV"", ""CSKGJQXZ"", ""DT"", ""L"", ""MN"", ""R""], 1) for c in g}
+for name in sys.stdin.read().split():
+    out = name[0]
+    prev = table.get(name[0])
+    for ch in name[1:]:
+        code = table.get(ch)
+        if code and code != prev:
+            out += code
+        prev = code
+    print((out + ""000"")[:4])",0,True,"LEE
+KUHNE
+EBELL
+EBELSON
+SCHAEFER","L000
+K500
+E140
+E142
+S160"
+IC10402,工科賽,名字 Soundex 編碼,"（104 學年度術科第 2 題）
+Soundex 把發音相近的名字編成「一個字母 + 三位數字」。
+1. 第一個字母直接保留。
+2. 之後的字母依下表編碼：B P F V = 1；C S K G J Q X Z = 2；D T = 3；L = 4；M N = 5；R = 6。
+3. A E I O U Y W H 不編碼，但可以隔開兩個相同的編碼。
+4. 緊跟在相同編碼字母 (含第一個字母) 之後的字母不重複編碼。
+5. 不足三位數補 0，超過三位捨去。
+
+輸入說明：每行一個大寫英文名字 (1~20 個字母)，直到輸入結束。
+輸出說明：每個名字輸出一行 Soundex 碼。",2,Active,Python,"import sys
+
+table = {c: str(i) for i, g in enumerate([""BPFV"", ""CSKGJQXZ"", ""DT"", ""L"", ""MN"", ""R""], 1) for c in g}
+for name in sys.stdin.read().split():
+    out = name[0]
+    prev = table.get(name[0])
+    for ch in name[1:]:
+        code = table.get(ch)
+        if code and code != prev:
+            out += code
+        prev = code
+    print((out + ""000"")[:4])",1,True,"SAK
+SACK
+A","S200
+S200
+A000"
+IC10402,工科賽,名字 Soundex 編碼,"（104 學年度術科第 2 題）
+Soundex 把發音相近的名字編成「一個字母 + 三位數字」。
+1. 第一個字母直接保留。
+2. 之後的字母依下表編碼：B P F V = 1；C S K G J Q X Z = 2；D T = 3；L = 4；M N = 5；R = 6。
+3. A E I O U Y W H 不編碼，但可以隔開兩個相同的編碼。
+4. 緊跟在相同編碼字母 (含第一個字母) 之後的字母不重複編碼。
+5. 不足三位數補 0，超過三位捨去。
+
+輸入說明：每行一個大寫英文名字 (1~20 個字母)，直到輸入結束。
+輸出說明：每個名字輸出一行 Soundex 碼。",2,Active,Python,"import sys
+
+table = {c: str(i) for i, g in enumerate([""BPFV"", ""CSKGJQXZ"", ""DT"", ""L"", ""MN"", ""R""], 1) for c in g}
+for name in sys.stdin.read().split():
+    out = name[0]
+    prev = table.get(name[0])
+    for ch in name[1:]:
+        code = table.get(ch)
+        if code and code != prev:
+            out += code
+        prev = code
+    print((out + ""000"")[:4])",2,True,"WASHINGTON
+PFISTER
+ROBERT
+TYMCZAK","W252
+P236
+R163
+T522"
+IC10403,工科賽,IEEE 754 單精確度轉十進制,"（104 學年度術科第 3 題）
+32 位元單精確度浮點數：bit31 為符號 S，bit30~23 為超 127 指數 E，bit22~0 為尾數 M。
+數值 = (-1)^S × 1.M × 2^(E-127)。測資只使用一般的正規化數值。
+
+輸入說明：一行 32 個 0/1 (中間可能有空格)。
+輸出說明：十進制實數值，小數最多十位，去掉多餘的 0 與小數點。",2,Active,Python,"s = input().replace("" "", """")
+v = (-1) ** int(s[0]) * (1 + int(s[9:], 2) / 2 ** 23) * 2.0 ** (int(s[1:9], 2) - 127)
+print(f""{v:.10f}"".rstrip(""0"").rstrip("".""))",0,True,1 10000110 01000011110000000000000,-161.875
+IC10403,工科賽,IEEE 754 單精確度轉十進制,"（104 學年度術科第 3 題）
+32 位元單精確度浮點數：bit31 為符號 S，bit30~23 為超 127 指數 E，bit22~0 為尾數 M。
+數值 = (-1)^S × 1.M × 2^(E-127)。測資只使用一般的正規化數值。
+
+輸入說明：一行 32 個 0/1 (中間可能有空格)。
+輸出說明：十進制實數值，小數最多十位，去掉多餘的 0 與小數點。",2,Active,Python,"s = input().replace("" "", """")
+v = (-1) ** int(s[0]) * (1 + int(s[9:], 2) / 2 ** 23) * 2.0 ** (int(s[1:9], 2) - 127)
+print(f""{v:.10f}"".rstrip(""0"").rstrip("".""))",1,True,0 01111111 00000000000000000000000,1
+IC10403,工科賽,IEEE 754 單精確度轉十進制,"（104 學年度術科第 3 題）
+32 位元單精確度浮點數：bit31 為符號 S，bit30~23 為超 127 指數 E，bit22~0 為尾數 M。
+數值 = (-1)^S × 1.M × 2^(E-127)。測資只使用一般的正規化數值。
+
+輸入說明：一行 32 個 0/1 (中間可能有空格)。
+輸出說明：十進制實數值，小數最多十位，去掉多餘的 0 與小數點。",2,Active,Python,"s = input().replace("" "", """")
+v = (-1) ** int(s[0]) * (1 + int(s[9:], 2) / 2 ** 23) * 2.0 ** (int(s[1:9], 2) - 127)
+print(f""{v:.10f}"".rstrip(""0"").rstrip("".""))",2,True,0 01111100 01000000000000000000000,0.15625
+IC10403,工科賽,IEEE 754 單精確度轉十進制,"（104 學年度術科第 3 題）
+32 位元單精確度浮點數：bit31 為符號 S，bit30~23 為超 127 指數 E，bit22~0 為尾數 M。
+數值 = (-1)^S × 1.M × 2^(E-127)。測資只使用一般的正規化數值。
+
+輸入說明：一行 32 個 0/1 (中間可能有空格)。
+輸出說明：十進制實數值，小數最多十位，去掉多餘的 0 與小數點。",2,Active,Python,"s = input().replace("" "", """")
+v = (-1) ** int(s[0]) * (1 + int(s[9:], 2) / 2 ** 23) * 2.0 ** (int(s[1:9], 2) - 127)
+print(f""{v:.10f}"".rstrip(""0"").rstrip("".""))",3,True,11000000101000000000000000000000,-5
+IC10403,工科賽,IEEE 754 單精確度轉十進制,"（104 學年度術科第 3 題）
+32 位元單精確度浮點數：bit31 為符號 S，bit30~23 為超 127 指數 E，bit22~0 為尾數 M。
+數值 = (-1)^S × 1.M × 2^(E-127)。測資只使用一般的正規化數值。
+
+輸入說明：一行 32 個 0/1 (中間可能有空格)。
+輸出說明：十進制實數值，小數最多十位，去掉多餘的 0 與小數點。",2,Active,Python,"s = input().replace("" "", """")
+v = (-1) ** int(s[0]) * (1 + int(s[9:], 2) / 2 ** 23) * 2.0 ** (int(s[1:9], 2) - 127)
+print(f""{v:.10f}"".rstrip(""0"").rstrip("".""))",4,True,0 10010110 00000000000000000000001,8388609
+IC10404,工科賽,資料序列相似度,"（104 學年度術科第 4 題）
+樣本模型由三個數值串列組成：下限串列、中心串列、上限串列。
+對未知串列的每個值 v (對應同位置的下限 L、中心 C、上限 U，L < C < U)：
+- v = C 時相似度 1
+- L < v < C 時為 (v - L) / (C - L)
+- C < v < U 時為 (U - v) / (U - C)
+- 其他為 0
+整個串列的相似度為各點相似度的平均。
+
+輸入說明：第一行 n；接著四行各 n 個整數，依序為下限、中心、上限、未知串列。
+輸出說明：平均相似度，小數六位。",2,Active,Python,"n = int(input())
+lo, mid, hi, x = [list(map(int, input().split())) for _ in range(4)]
+total = 0
+for L, C, U, v in zip(lo, mid, hi, x):
+    if v == C:
+        total += 1
+    elif L < v < C:
+        total += (v - L) / (C - L)
+    elif C < v < U:
+        total += (U - v) / (U - C)
+print(f""{total / n:.6f}"")",0,True,"3
+17 10 5
+19 13 8
+22 16 9
+19 13 8",1.000000
+IC10404,工科賽,資料序列相似度,"（104 學年度術科第 4 題）
+樣本模型由三個數值串列組成：下限串列、中心串列、上限串列。
+對未知串列的每個值 v (對應同位置的下限 L、中心 C、上限 U，L < C < U)：
+- v = C 時相似度 1
+- L < v < C 時為 (v - L) / (C - L)
+- C < v < U 時為 (U - v) / (U - C)
+- 其他為 0
+整個串列的相似度為各點相似度的平均。
+
+輸入說明：第一行 n；接著四行各 n 個整數，依序為下限、中心、上限、未知串列。
+輸出說明：平均相似度，小數六位。",2,Active,Python,"n = int(input())
+lo, mid, hi, x = [list(map(int, input().split())) for _ in range(4)]
+total = 0
+for L, C, U, v in zip(lo, mid, hi, x):
+    if v == C:
+        total += 1
+    elif L < v < C:
+        total += (v - L) / (C - L)
+    elif C < v < U:
+        total += (U - v) / (U - C)
+print(f""{total / n:.6f}"")",1,True,"3
+17 10 5
+19 13 8
+22 16 9
+18 15 7",0.500000
+IC10404,工科賽,資料序列相似度,"（104 學年度術科第 4 題）
+樣本模型由三個數值串列組成：下限串列、中心串列、上限串列。
+對未知串列的每個值 v (對應同位置的下限 L、中心 C、上限 U，L < C < U)：
+- v = C 時相似度 1
+- L < v < C 時為 (v - L) / (C - L)
+- C < v < U 時為 (U - v) / (U - C)
+- 其他為 0
+整個串列的相似度為各點相似度的平均。
+
+輸入說明：第一行 n；接著四行各 n 個整數，依序為下限、中心、上限、未知串列。
+輸出說明：平均相似度，小數六位。",2,Active,Python,"n = int(input())
+lo, mid, hi, x = [list(map(int, input().split())) for _ in range(4)]
+total = 0
+for L, C, U, v in zip(lo, mid, hi, x):
+    if v == C:
+        total += 1
+    elif L < v < C:
+        total += (v - L) / (C - L)
+    elif C < v < U:
+        total += (U - v) / (U - C)
+print(f""{total / n:.6f}"")",2,True,"5
+1 2 3 4 5
+5 6 7 8 9
+10 11 12 13 14
+0 11 9 6 9",0.420000
+IC10405,工科賽,2 維卷積與相似度,"（104 學年度術科第 5 題）
+把 7x7 輸入 I 與 3x3 核 K 做 2 維卷積得到 7x7 輸出 O。
+卷積時核要上下左右翻轉後再與輸入重疊相乘加總；超出 I 範圍的位置視為 0。
+再計算 I 與 O 的：
+MSE = 平均 (I - O)^2；MAE = 平均 |I - O|；PSNR = 10 × log10(255×255 / MSE)
+
+輸入說明：前 7 行為 I (每行 7 個 0~255 整數)，後 3 行為 K (每行 3 個整數)。
+輸出說明：先輸出 O 的 7 行 (空格分隔)，再輸出「MSE=值」「MAE=值」「PSNR=值」各一行 (小數四位；MSE 為 0 時 PSNR 輸出「無限大」)。",3,Active,Python,"from math import log10
+
+I = [list(map(int, input().split())) for _ in range(7)]
+K = [list(map(int, input().split())) for _ in range(3)]
+O = [[sum(I[y - dy][x - dx] * K[dy + 1][dx + 1]
+          for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+          if 0 <= y - dy < 7 and 0 <= x - dx < 7) for x in range(7)] for y in range(7)]
+for row in O:
+    print(*row)
+diff = [I[y][x] - O[y][x] for y in range(7) for x in range(7)]
+mse = sum(d * d for d in diff) / 49
+print(f""MSE={mse:.4f}"")
+print(f""MAE={sum(map(abs, diff)) / 49:.4f}"")
+print(f""PSNR={10 * log10(255 * 255 / mse):.4f}"" if mse else ""PSNR=無限大"")",0,True,"0 1 2 3 4 5 6
+7 8 9 10 11 12 13
+14 15 16 17 18 19 20
+21 22 23 24 25 26 27
+28 29 30 31 32 33 34
+35 36 37 38 39 40 41
+42 43 44 45 46 47 48
+0 0 0
+0 1 0
+0 0 0","0 1 2 3 4 5 6
+7 8 9 10 11 12 13
+14 15 16 17 18 19 20
+21 22 23 24 25 26 27
+28 29 30 31 32 33 34
+35 36 37 38 39 40 41
+42 43 44 45 46 47 48
+MSE=0.0000
+MAE=0.0000
+PSNR=無限大"
+IC10405,工科賽,2 維卷積與相似度,"（104 學年度術科第 5 題）
+把 7x7 輸入 I 與 3x3 核 K 做 2 維卷積得到 7x7 輸出 O。
+卷積時核要上下左右翻轉後再與輸入重疊相乘加總；超出 I 範圍的位置視為 0。
+再計算 I 與 O 的：
+MSE = 平均 (I - O)^2；MAE = 平均 |I - O|；PSNR = 10 × log10(255×255 / MSE)
+
+輸入說明：前 7 行為 I (每行 7 個 0~255 整數)，後 3 行為 K (每行 3 個整數)。
+輸出說明：先輸出 O 的 7 行 (空格分隔)，再輸出「MSE=值」「MAE=值」「PSNR=值」各一行 (小數四位；MSE 為 0 時 PSNR 輸出「無限大」)。",3,Active,Python,"from math import log10
+
+I = [list(map(int, input().split())) for _ in range(7)]
+K = [list(map(int, input().split())) for _ in range(3)]
+O = [[sum(I[y - dy][x - dx] * K[dy + 1][dx + 1]
+          for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+          if 0 <= y - dy < 7 and 0 <= x - dx < 7) for x in range(7)] for y in range(7)]
+for row in O:
+    print(*row)
+diff = [I[y][x] - O[y][x] for y in range(7) for x in range(7)]
+mse = sum(d * d for d in diff) / 49
+print(f""MSE={mse:.4f}"")
+print(f""MAE={sum(map(abs, diff)) / 49:.4f}"")
+print(f""PSNR={10 * log10(255 * 255 / mse):.4f}"" if mse else ""PSNR=無限大"")",1,True,"10 0 0 0 0 0 0
+0 10 0 0 0 0 0
+0 0 10 0 0 0 0
+0 0 0 10 0 0 0
+0 0 0 0 10 0 0
+0 0 0 0 0 10 0
+0 0 0 0 0 0 10
+1 2 3
+4 5 6
+7 8 9","60 80 30 0 0 0 0
+120 150 80 30 0 0 0
+70 120 150 80 30 0 0
+0 70 120 150 80 30 0
+0 0 70 120 150 80 30
+0 0 0 70 120 150 80
+0 0 0 0 70 120 140
+MSE=5534.6939
+MAE=52.6531
+PSNR=10.6999"
+IC10405,工科賽,2 維卷積與相似度,"（104 學年度術科第 5 題）
+把 7x7 輸入 I 與 3x3 核 K 做 2 維卷積得到 7x7 輸出 O。
+卷積時核要上下左右翻轉後再與輸入重疊相乘加總；超出 I 範圍的位置視為 0。
+再計算 I 與 O 的：
+MSE = 平均 (I - O)^2；MAE = 平均 |I - O|；PSNR = 10 × log10(255×255 / MSE)
+
+輸入說明：前 7 行為 I (每行 7 個 0~255 整數)，後 3 行為 K (每行 3 個整數)。
+輸出說明：先輸出 O 的 7 行 (空格分隔)，再輸出「MSE=值」「MAE=值」「PSNR=值」各一行 (小數四位；MSE 為 0 時 PSNR 輸出「無限大」)。",3,Active,Python,"from math import log10
+
+I = [list(map(int, input().split())) for _ in range(7)]
+K = [list(map(int, input().split())) for _ in range(3)]
+O = [[sum(I[y - dy][x - dx] * K[dy + 1][dx + 1]
+          for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+          if 0 <= y - dy < 7 and 0 <= x - dx < 7) for x in range(7)] for y in range(7)]
+for row in O:
+    print(*row)
+diff = [I[y][x] - O[y][x] for y in range(7) for x in range(7)]
+mse = sum(d * d for d in diff) / 49
+print(f""MSE={mse:.4f}"")
+print(f""MAE={sum(map(abs, diff)) / 49:.4f}"")
+print(f""PSNR={10 * log10(255 * 255 / mse):.4f}"" if mse else ""PSNR=無限大"")",2,True,"100 100 100 100 100 100 100
+100 100 100 100 100 100 100
+100 100 100 100 100 100 100
+100 100 100 100 100 100 100
+100 100 100 100 100 100 100
+100 100 100 100 100 100 100
+100 100 100 100 100 100 100
+0 -1 0
+-1 5 -1
+0 -1 0","300 200 200 200 200 200 300
+200 100 100 100 100 100 200
+200 100 100 100 100 100 200
+200 100 100 100 100 100 200
+200 100 100 100 100 100 200
+200 100 100 100 100 100 200
+300 200 200 200 200 200 300
+MSE=7346.9388
+MAE=57.1429
+PSNR=9.4697"
+IC10406,工科賽,搜尋字串並標示,"（104 學年度術科第 6 題）
+在一段文字中搜尋指定字串，標示所有出現的位置並統計個數 (由左至右比對，不重疊，區分大小寫)。
+(原競賽以黃色背景標示，本題改用【】括起。)
+
+輸入說明：第一行為欲搜尋的字串；其後每行為文字內容，直到輸入結束。
+輸出說明：先輸出標示後的文字，最後一行輸出「找到 N 個」。",1,Active,Python,"import sys
+
+lines = sys.stdin.read().splitlines()
+key, total = lines[0], 0
+for line in lines[1:]:
+    total += line.count(key)
+    print(line.replace(key, f""【{key}】""))
+print(f""找到 {total} 個"")",0,True,"the
+the quick brown fox jumps over the lazy dog
+The other one","【the】 quick brown fox jumps over 【the】 lazy dog
+The o【the】r one
+找到 3 個"
+IC10406,工科賽,搜尋字串並標示,"（104 學年度術科第 6 題）
+在一段文字中搜尋指定字串，標示所有出現的位置並統計個數 (由左至右比對，不重疊，區分大小寫)。
+(原競賽以黃色背景標示，本題改用【】括起。)
+
+輸入說明：第一行為欲搜尋的字串；其後每行為文字內容，直到輸入結束。
+輸出說明：先輸出標示後的文字，最後一行輸出「找到 N 個」。",1,Active,Python,"import sys
+
+lines = sys.stdin.read().splitlines()
+key, total = lines[0], 0
+for line in lines[1:]:
+    total += line.count(key)
+    print(line.replace(key, f""【{key}】""))
+print(f""找到 {total} 個"")",1,True,"aa
+aaaaa","【aa】【aa】a
+找到 2 個"
+IC10406,工科賽,搜尋字串並標示,"（104 學年度術科第 6 題）
+在一段文字中搜尋指定字串，標示所有出現的位置並統計個數 (由左至右比對，不重疊，區分大小寫)。
+(原競賽以黃色背景標示，本題改用【】括起。)
+
+輸入說明：第一行為欲搜尋的字串；其後每行為文字內容，直到輸入結束。
+輸出說明：先輸出標示後的文字，最後一行輸出「找到 N 個」。",1,Active,Python,"import sys
+
+lines = sys.stdin.read().splitlines()
+key, total = lines[0], 0
+for line in lines[1:]:
+    total += line.count(key)
+    print(line.replace(key, f""【{key}】""))
+print(f""找到 {total} 個"")",2,True,"電腦
+電腦軟體設計
+個人電腦與電腦網路","【電腦】軟體設計
+個人【電腦】與【電腦】網路
+找到 3 個"
+IC10406,工科賽,搜尋字串並標示,"（104 學年度術科第 6 題）
+在一段文字中搜尋指定字串，標示所有出現的位置並統計個數 (由左至右比對，不重疊，區分大小寫)。
+(原競賽以黃色背景標示，本題改用【】括起。)
+
+輸入說明：第一行為欲搜尋的字串；其後每行為文字內容，直到輸入結束。
+輸出說明：先輸出標示後的文字，最後一行輸出「找到 N 個」。",1,Active,Python,"import sys
+
+lines = sys.stdin.read().splitlines()
+key, total = lines[0], 0
+for line in lines[1:]:
+    total += line.count(key)
+    print(line.replace(key, f""【{key}】""))
+print(f""找到 {total} 個"")",3,True,"xyz
+nothing here","nothing here
+找到 0 個"
+IC10501,工科賽,正負基底數字系統轉換,"（105 學年度術科第 1 題）
+把十進位整數 n (0<n<32768) 轉成指定基底的表示法。基底為 2~20 或 -2~-20，
+10~19 以 A~J 表示。負基底時每一位數仍為 0 到 |基底|-1。
+
+輸入說明：一行兩個整數 n base。
+輸出說明：轉換結果。",2,Active,Python,"n, b = map(int, input().split())
+out = """"
+while n:
+    n, r = divmod(n, b)
+    if r < 0:
+        r -= b
+        n += 1
+    out = ""0123456789ABCDEFGHIJ""[r] + out
+print(out)",0,True,2748 20,6H8
+IC10501,工科賽,正負基底數字系統轉換,"（105 學年度術科第 1 題）
+把十進位整數 n (0<n<32768) 轉成指定基底的表示法。基底為 2~20 或 -2~-20，
+10~19 以 A~J 表示。負基底時每一位數仍為 0 到 |基底|-1。
+
+輸入說明：一行兩個整數 n base。
+輸出說明：轉換結果。",2,Active,Python,"n, b = map(int, input().split())
+out = """"
+while n:
+    n, r = divmod(n, b)
+    if r < 0:
+        r -= b
+        n += 1
+    out = ""0123456789ABCDEFGHIJ""[r] + out
+print(out)",1,True,2748 16,ABC
+IC10501,工科賽,正負基底數字系統轉換,"（105 學年度術科第 1 題）
+把十進位整數 n (0<n<32768) 轉成指定基底的表示法。基底為 2~20 或 -2~-20，
+10~19 以 A~J 表示。負基底時每一位數仍為 0 到 |基底|-1。
+
+輸入說明：一行兩個整數 n base。
+輸出說明：轉換結果。",2,Active,Python,"n, b = map(int, input().split())
+out = """"
+while n:
+    n, r = divmod(n, b)
+    if r < 0:
+        r -= b
+        n += 1
+    out = ""0123456789ABCDEFGHIJ""[r] + out
+print(out)",2,True,25 -2,1101001
+IC10501,工科賽,正負基底數字系統轉換,"（105 學年度術科第 1 題）
+把十進位整數 n (0<n<32768) 轉成指定基底的表示法。基底為 2~20 或 -2~-20，
+10~19 以 A~J 表示。負基底時每一位數仍為 0 到 |基底|-1。
+
+輸入說明：一行兩個整數 n base。
+輸出說明：轉換結果。",2,Active,Python,"n, b = map(int, input().split())
+out = """"
+while n:
+    n, r = divmod(n, b)
+    if r < 0:
+        r -= b
+        n += 1
+    out = ""0123456789ABCDEFGHIJ""[r] + out
+print(out)",3,True,32767 2,111111111111111
+IC10501,工科賽,正負基底數字系統轉換,"（105 學年度術科第 1 題）
+把十進位整數 n (0<n<32768) 轉成指定基底的表示法。基底為 2~20 或 -2~-20，
+10~19 以 A~J 表示。負基底時每一位數仍為 0 到 |基底|-1。
+
+輸入說明：一行兩個整數 n base。
+輸出說明：轉換結果。",2,Active,Python,"n, b = map(int, input().split())
+out = """"
+while n:
+    n, r = divmod(n, b)
+    if r < 0:
+        r -= b
+        n += 1
+    out = ""0123456789ABCDEFGHIJ""[r] + out
+print(out)",4,True,100 -10,100
+IC10501,工科賽,正負基底數字系統轉換,"（105 學年度術科第 1 題）
+把十進位整數 n (0<n<32768) 轉成指定基底的表示法。基底為 2~20 或 -2~-20，
+10~19 以 A~J 表示。負基底時每一位數仍為 0 到 |基底|-1。
+
+輸入說明：一行兩個整數 n base。
+輸出說明：轉換結果。",2,Active,Python,"n, b = map(int, input().split())
+out = """"
+while n:
+    n, r = divmod(n, b)
+    if r < 0:
+        r -= b
+        n += 1
+    out = ""0123456789ABCDEFGHIJ""[r] + out
+print(out)",5,True,12345 -20,1JB35
+IC10505,工科賽,簡易霍夫曼編碼壓縮,"（105 學年度術科第 5 題）
+四個文字的傳統編碼每個用 2 位元。霍夫曼編碼每次合併出現次數最小的兩個節點，直到剩一個，
+文字的編碼位元數即它到根節點的分支數。壓縮比 = 傳統編碼總位元 / 霍夫曼編碼總位元。
+
+輸入說明：四行，每行「文字 出現次數」(次數為 1~999 的不同整數)。
+輸出說明：三行，依序為傳統編碼總位元數、霍夫曼編碼總位元數 (皆加上 bits)、壓縮比 (小數四位)。",2,Active,Python,"import heapq
+
+f = [int(input().split()[1]) for _ in range(4)]
+h = f[:]
+heapq.heapify(h)
+huff = 0
+while len(h) > 1:
+    s = heapq.heappop(h) + heapq.heappop(h)
+    huff += s
+    heapq.heappush(h, s)
+print(f""{2 * sum(f)} bits"")
+print(f""{huff} bits"")
+print(f""{2 * sum(f) / huff:.4f}"")",0,True,"i 20
+n 550
+h 950
+u 80","3200 bits
+2350 bits
+1.3617"
+IC10505,工科賽,簡易霍夫曼編碼壓縮,"（105 學年度術科第 5 題）
+四個文字的傳統編碼每個用 2 位元。霍夫曼編碼每次合併出現次數最小的兩個節點，直到剩一個，
+文字的編碼位元數即它到根節點的分支數。壓縮比 = 傳統編碼總位元 / 霍夫曼編碼總位元。
+
+輸入說明：四行，每行「文字 出現次數」(次數為 1~999 的不同整數)。
+輸出說明：三行，依序為傳統編碼總位元數、霍夫曼編碼總位元數 (皆加上 bits)、壓縮比 (小數四位)。",2,Active,Python,"import heapq
+
+f = [int(input().split()[1]) for _ in range(4)]
+h = f[:]
+heapq.heapify(h)
+huff = 0
+while len(h) > 1:
+    s = heapq.heappop(h) + heapq.heappop(h)
+    huff += s
+    heapq.heappush(h, s)
+print(f""{2 * sum(f)} bits"")
+print(f""{huff} bits"")
+print(f""{2 * sum(f) / huff:.4f}"")",1,True,"k 654
+o 513
+r 273
+u 131","3142 bits
+2892 bits
+1.0864"
+IC10505,工科賽,簡易霍夫曼編碼壓縮,"（105 學年度術科第 5 題）
+四個文字的傳統編碼每個用 2 位元。霍夫曼編碼每次合併出現次數最小的兩個節點，直到剩一個，
+文字的編碼位元數即它到根節點的分支數。壓縮比 = 傳統編碼總位元 / 霍夫曼編碼總位元。
+
+輸入說明：四行，每行「文字 出現次數」(次數為 1~999 的不同整數)。
+輸出說明：三行，依序為傳統編碼總位元數、霍夫曼編碼總位元數 (皆加上 bits)、壓縮比 (小數四位)。",2,Active,Python,"import heapq
+
+f = [int(input().split()[1]) for _ in range(4)]
+h = f[:]
+heapq.heapify(h)
+huff = 0
+while len(h) > 1:
+    s = heapq.heappop(h) + heapq.heappop(h)
+    huff += s
+    heapq.heappush(h, s)
+print(f""{2 * sum(f)} bits"")
+print(f""{huff} bits"")
+print(f""{2 * sum(f) / huff:.4f}"")",2,True,"a 1
+b 2
+c 3
+d 4","20 bits
+19 bits
+1.0526"
+IC10505,工科賽,簡易霍夫曼編碼壓縮,"（105 學年度術科第 5 題）
+四個文字的傳統編碼每個用 2 位元。霍夫曼編碼每次合併出現次數最小的兩個節點，直到剩一個，
+文字的編碼位元數即它到根節點的分支數。壓縮比 = 傳統編碼總位元 / 霍夫曼編碼總位元。
+
+輸入說明：四行，每行「文字 出現次數」(次數為 1~999 的不同整數)。
+輸出說明：三行，依序為傳統編碼總位元數、霍夫曼編碼總位元數 (皆加上 bits)、壓縮比 (小數四位)。",2,Active,Python,"import heapq
+
+f = [int(input().split()[1]) for _ in range(4)]
+h = f[:]
+heapq.heapify(h)
+huff = 0
+while len(h) > 1:
+    s = heapq.heappop(h) + heapq.heappop(h)
+    huff += s
+    heapq.heappush(h, s)
+print(f""{2 * sum(f)} bits"")
+print(f""{huff} bits"")
+print(f""{2 * sum(f) / huff:.4f}"")",3,True,"w 100
+x 101
+y 102
+z 103","812 bits
+812 bits
+1.0000"
+IC10601,工科賽,成績分群 (K-means),"（106 學年度術科第 1 題）
+把全班學生依數學、英文成績分成兩群。
+初始群重心為第 1、第 2 位學生的成績。每次疊代：
+1. 每位學生分到歐式距離最近的群重心 (距離相同歸第 1 群)。
+2. 重新計算各群平均作為新重心 (空群沿用原重心)。
+3. 計算 MSE = 所有學生到所屬群重心距離平方的平均。
+共疊代 Q 次。
+
+(原競賽以亂數產生成績與初始重心，本題改為由輸入指定。)
+
+輸入說明：第一行 N Q；接著 N 行，每行「數學 英文」。
+輸出說明：前 Q 行輸出每次的 MSE (小數四位)；接著輸出「第1群: 學生編號...」與「第2群: 學生編號...」(編號由 1 起算)。",3,Active,Python,"n, q = map(int, input().split())
+d = [tuple(map(int, input().split())) for _ in range(n)]
+cen = [d[0], d[1]]
+
+
+def d2(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+
+for _ in range(q):
+    g = [0 if d2(s, cen[0]) <= d2(s, cen[1]) else 1 for s in d]
+    for j in (0, 1):
+        mem = [s for s, k in zip(d, g) if k == j]
+        if mem:
+            cen[j] = tuple(sum(c) / len(mem) for c in zip(*mem))
+    print(f""{sum(d2(s, cen[k]) for s, k in zip(d, g)) / n:.4f}"")
+for j in (0, 1):
+    print(f""第{j + 1}群:"", *[i + 1 for i in range(n) if g[i] == j])",0,True,"6 3
+90 85
+40 35
+88 92
+35 50
+95 80
+42 41","39.7778
+39.7778
+39.7778
+第1群: 1 3 5
+第2群: 2 4 6"
+IC10601,工科賽,成績分群 (K-means),"（106 學年度術科第 1 題）
+把全班學生依數學、英文成績分成兩群。
+初始群重心為第 1、第 2 位學生的成績。每次疊代：
+1. 每位學生分到歐式距離最近的群重心 (距離相同歸第 1 群)。
+2. 重新計算各群平均作為新重心 (空群沿用原重心)。
+3. 計算 MSE = 所有學生到所屬群重心距離平方的平均。
+共疊代 Q 次。
+
+(原競賽以亂數產生成績與初始重心，本題改為由輸入指定。)
+
+輸入說明：第一行 N Q；接著 N 行，每行「數學 英文」。
+輸出說明：前 Q 行輸出每次的 MSE (小數四位)；接著輸出「第1群: 學生編號...」與「第2群: 學生編號...」(編號由 1 起算)。",3,Active,Python,"n, q = map(int, input().split())
+d = [tuple(map(int, input().split())) for _ in range(n)]
+cen = [d[0], d[1]]
+
+
+def d2(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+
+for _ in range(q):
+    g = [0 if d2(s, cen[0]) <= d2(s, cen[1]) else 1 for s in d]
+    for j in (0, 1):
+        mem = [s for s, k in zip(d, g) if k == j]
+        if mem:
+            cen[j] = tuple(sum(c) / len(mem) for c in zip(*mem))
+    print(f""{sum(d2(s, cen[k]) for s, k in zip(d, g)) / n:.4f}"")
+for j in (0, 1):
+    print(f""第{j + 1}群:"", *[i + 1 for i in range(n) if g[i] == j])",1,True,"5 4
+10 10
+20 20
+30 30
+80 80
+90 90","1480.0000
+100.0000
+100.0000
+100.0000
+第1群: 1 2 3
+第2群: 4 5"
+IC10602,工科賽,Round-Robin 排程,"（106 學年度術科第 2 題）
+分時系統依 P1、P2... 的順序輪流執行行程，每次最多執行一個時間配額 (time quantum)；
+沒做完的排到隊伍最後面。所有行程在時間 0 同時就緒。
+
+輸入說明：第一行行程數量 n；第二行 n 個執行時間；第三行時間配額。
+輸出說明：n 大於 5 時只輸出「行程數量需小於等於5」。否則每個執行片段輸出一行「起始時間 P編號」，
+接著每個行程輸出一行「P編號 等待時間」。",2,Active,Python,"from collections import deque
+
+n = int(input())
+burst = list(map(int, input().split()))
+tq = int(input())
+if n > 5:
+    print(""行程數量需小於等於5"")
+else:
+    q = deque((i, b) for i, b in enumerate(burst))
+    t, done = 0, [0] * n
+    while q:
+        i, rest = q.popleft()
+        print(t, f""P{i + 1}"")
+        run = min(rest, tq)
+        t += run
+        if rest > run:
+            q.append((i, rest - run))
+        else:
+            done[i] = t
+    for i in range(n):
+        print(f""P{i + 1}"", done[i] - burst[i])",0,True,"5
+10 5 15 5 10
+5","0 P1
+5 P2
+10 P3
+15 P4
+20 P5
+25 P1
+30 P3
+35 P5
+40 P3
+P1 20
+P2 5
+P3 30
+P4 15
+P5 30"
+IC10602,工科賽,Round-Robin 排程,"（106 學年度術科第 2 題）
+分時系統依 P1、P2... 的順序輪流執行行程，每次最多執行一個時間配額 (time quantum)；
+沒做完的排到隊伍最後面。所有行程在時間 0 同時就緒。
+
+輸入說明：第一行行程數量 n；第二行 n 個執行時間；第三行時間配額。
+輸出說明：n 大於 5 時只輸出「行程數量需小於等於5」。否則每個執行片段輸出一行「起始時間 P編號」，
+接著每個行程輸出一行「P編號 等待時間」。",2,Active,Python,"from collections import deque
+
+n = int(input())
+burst = list(map(int, input().split()))
+tq = int(input())
+if n > 5:
+    print(""行程數量需小於等於5"")
+else:
+    q = deque((i, b) for i, b in enumerate(burst))
+    t, done = 0, [0] * n
+    while q:
+        i, rest = q.popleft()
+        print(t, f""P{i + 1}"")
+        run = min(rest, tq)
+        t += run
+        if rest > run:
+            q.append((i, rest - run))
+        else:
+            done[i] = t
+    for i in range(n):
+        print(f""P{i + 1}"", done[i] - burst[i])",1,True,"3
+10 3 8
+4","0 P1
+4 P2
+7 P3
+11 P1
+15 P3
+19 P1
+P1 11
+P2 4
+P3 11"
+IC10602,工科賽,Round-Robin 排程,"（106 學年度術科第 2 題）
+分時系統依 P1、P2... 的順序輪流執行行程，每次最多執行一個時間配額 (time quantum)；
+沒做完的排到隊伍最後面。所有行程在時間 0 同時就緒。
+
+輸入說明：第一行行程數量 n；第二行 n 個執行時間；第三行時間配額。
+輸出說明：n 大於 5 時只輸出「行程數量需小於等於5」。否則每個執行片段輸出一行「起始時間 P編號」，
+接著每個行程輸出一行「P編號 等待時間」。",2,Active,Python,"from collections import deque
+
+n = int(input())
+burst = list(map(int, input().split()))
+tq = int(input())
+if n > 5:
+    print(""行程數量需小於等於5"")
+else:
+    q = deque((i, b) for i, b in enumerate(burst))
+    t, done = 0, [0] * n
+    while q:
+        i, rest = q.popleft()
+        print(t, f""P{i + 1}"")
+        run = min(rest, tq)
+        t += run
+        if rest > run:
+            q.append((i, rest - run))
+        else:
+            done[i] = t
+    for i in range(n):
+        print(f""P{i + 1}"", done[i] - burst[i])",2,True,"1
+7
+3","0 P1
+3 P1
+6 P1
+P1 0"
+IC10602,工科賽,Round-Robin 排程,"（106 學年度術科第 2 題）
+分時系統依 P1、P2... 的順序輪流執行行程，每次最多執行一個時間配額 (time quantum)；
+沒做完的排到隊伍最後面。所有行程在時間 0 同時就緒。
+
+輸入說明：第一行行程數量 n；第二行 n 個執行時間；第三行時間配額。
+輸出說明：n 大於 5 時只輸出「行程數量需小於等於5」。否則每個執行片段輸出一行「起始時間 P編號」，
+接著每個行程輸出一行「P編號 等待時間」。",2,Active,Python,"from collections import deque
+
+n = int(input())
+burst = list(map(int, input().split()))
+tq = int(input())
+if n > 5:
+    print(""行程數量需小於等於5"")
+else:
+    q = deque((i, b) for i, b in enumerate(burst))
+    t, done = 0, [0] * n
+    while q:
+        i, rest = q.popleft()
+        print(t, f""P{i + 1}"")
+        run = min(rest, tq)
+        t += run
+        if rest > run:
+            q.append((i, rest - run))
+        else:
+            done[i] = t
+    for i in range(n):
+        print(f""P{i + 1}"", done[i] - burst[i])",3,True,"6
+1 2 3 4 5 6
+2",行程數量需小於等於5
+IC10603,工科賽,七段顯示器數字辨認,"（106 學年度術科第 3 題）
+七段顯示器由 a (上)、b (右上)、c (右下)、d (下)、e (左下)、f (左上)、g (中) 組成。
+辨認目前樣式是否為數字 0~9，其中 1 (右側或左側兩段)、6 (有無上橫)、9 (有無下橫) 各有兩種樣式。
+
+輸入說明：一行七個 0/1，依序代表 a b c d e f g。
+輸出說明：「數字為：N」或「數字為：非數字」。",1,Active,Python,"table = {""1111110"": 0, ""0110000"": 1, ""0000110"": 1, ""1101101"": 2, ""1111001"": 3, ""0110011"": 4,
+         ""1011011"": 5, ""0011111"": 6, ""1011111"": 6, ""1110000"": 7, ""1111111"": 8, ""1110011"": 9, ""1111011"": 9}
+s = input().replace("" "", """")
+print(f""數字為：{table.get(s, '非數字')}"")",0,True,1 1 1 1 1 1 1,數字為：8
+IC10603,工科賽,七段顯示器數字辨認,"（106 學年度術科第 3 題）
+七段顯示器由 a (上)、b (右上)、c (右下)、d (下)、e (左下)、f (左上)、g (中) 組成。
+辨認目前樣式是否為數字 0~9，其中 1 (右側或左側兩段)、6 (有無上橫)、9 (有無下橫) 各有兩種樣式。
+
+輸入說明：一行七個 0/1，依序代表 a b c d e f g。
+輸出說明：「數字為：N」或「數字為：非數字」。",1,Active,Python,"table = {""1111110"": 0, ""0110000"": 1, ""0000110"": 1, ""1101101"": 2, ""1111001"": 3, ""0110011"": 4,
+         ""1011011"": 5, ""0011111"": 6, ""1011111"": 6, ""1110000"": 7, ""1111111"": 8, ""1110011"": 9, ""1111011"": 9}
+s = input().replace("" "", """")
+print(f""數字為：{table.get(s, '非數字')}"")",1,True,1 0 1 1 1 1 1,數字為：6
+IC10603,工科賽,七段顯示器數字辨認,"（106 學年度術科第 3 題）
+七段顯示器由 a (上)、b (右上)、c (右下)、d (下)、e (左下)、f (左上)、g (中) 組成。
+辨認目前樣式是否為數字 0~9，其中 1 (右側或左側兩段)、6 (有無上橫)、9 (有無下橫) 各有兩種樣式。
+
+輸入說明：一行七個 0/1，依序代表 a b c d e f g。
+輸出說明：「數字為：N」或「數字為：非數字」。",1,Active,Python,"table = {""1111110"": 0, ""0110000"": 1, ""0000110"": 1, ""1101101"": 2, ""1111001"": 3, ""0110011"": 4,
+         ""1011011"": 5, ""0011111"": 6, ""1011111"": 6, ""1110000"": 7, ""1111111"": 8, ""1110011"": 9, ""1111011"": 9}
+s = input().replace("" "", """")
+print(f""數字為：{table.get(s, '非數字')}"")",2,True,0 0 0 0 1 1 0,數字為：1
+IC10603,工科賽,七段顯示器數字辨認,"（106 學年度術科第 3 題）
+七段顯示器由 a (上)、b (右上)、c (右下)、d (下)、e (左下)、f (左上)、g (中) 組成。
+辨認目前樣式是否為數字 0~9，其中 1 (右側或左側兩段)、6 (有無上橫)、9 (有無下橫) 各有兩種樣式。
+
+輸入說明：一行七個 0/1，依序代表 a b c d e f g。
+輸出說明：「數字為：N」或「數字為：非數字」。",1,Active,Python,"table = {""1111110"": 0, ""0110000"": 1, ""0000110"": 1, ""1101101"": 2, ""1111001"": 3, ""0110011"": 4,
+         ""1011011"": 5, ""0011111"": 6, ""1011111"": 6, ""1110000"": 7, ""1111111"": 8, ""1110011"": 9, ""1111011"": 9}
+s = input().replace("" "", """")
+print(f""數字為：{table.get(s, '非數字')}"")",3,True,1 1 1 0 0 1 1,數字為：9
+IC10603,工科賽,七段顯示器數字辨認,"（106 學年度術科第 3 題）
+七段顯示器由 a (上)、b (右上)、c (右下)、d (下)、e (左下)、f (左上)、g (中) 組成。
+辨認目前樣式是否為數字 0~9，其中 1 (右側或左側兩段)、6 (有無上橫)、9 (有無下橫) 各有兩種樣式。
+
+輸入說明：一行七個 0/1，依序代表 a b c d e f g。
+輸出說明：「數字為：N」或「數字為：非數字」。",1,Active,Python,"table = {""1111110"": 0, ""0110000"": 1, ""0000110"": 1, ""1101101"": 2, ""1111001"": 3, ""0110011"": 4,
+         ""1011011"": 5, ""0011111"": 6, ""1011111"": 6, ""1110000"": 7, ""1111111"": 8, ""1110011"": 9, ""1111011"": 9}
+s = input().replace("" "", """")
+print(f""數字為：{table.get(s, '非數字')}"")",4,True,1 0 0 0 0 0 1,數字為：非數字
+IC10603,工科賽,七段顯示器數字辨認,"（106 學年度術科第 3 題）
+七段顯示器由 a (上)、b (右上)、c (右下)、d (下)、e (左下)、f (左上)、g (中) 組成。
+辨認目前樣式是否為數字 0~9，其中 1 (右側或左側兩段)、6 (有無上橫)、9 (有無下橫) 各有兩種樣式。
+
+輸入說明：一行七個 0/1，依序代表 a b c d e f g。
+輸出說明：「數字為：N」或「數字為：非數字」。",1,Active,Python,"table = {""1111110"": 0, ""0110000"": 1, ""0000110"": 1, ""1101101"": 2, ""1111001"": 3, ""0110011"": 4,
+         ""1011011"": 5, ""0011111"": 6, ""1011111"": 6, ""1110000"": 7, ""1111111"": 8, ""1110011"": 9, ""1111011"": 9}
+s = input().replace("" "", """")
+print(f""數字為：{table.get(s, '非數字')}"")",5,True,0 0 0 0 0 0 0,數字為：非數字
+IC10604,工科賽,小明的機器人 (感知器訓練),"（106 學年度術科第 4 題）
+用訓練資料學習權重 w，使機器人能判斷向左 (1) 或向右 (-1)。
+輸出指令 o = sign(w · x)，w · x >= 0 時為 1，否則為 -1。
+依序訓練每筆資料：w = w + η (y - o) x，累積錯誤 E += 0.5 (y - o)^2。
+一輪結束後若 E > 0，E 歸零並重新開始下一輪；E = 0 時訓練結束。
+測資保證可收斂。建議用分數 (Fraction) 計算以避免浮點誤差。
+
+輸入說明：第一行學習率 η；第二行初始權重 (n 個)；第三行 K；接著 K 行各為 n 個輸入與 1 個輸出指令；最後一行為測試輸入 (n 個)。
+輸出說明：第一行訓練後權重 (小數兩位，空格分隔)；第二行「機器人向:1(左)」或「機器人向:-1(右)」。",3,Active,Python,"from fractions import Fraction as F
+
+eta = F(input())
+w = [F(v) for v in input().split()]
+data = []
+for _ in range(int(input())):
+    *x, y = [F(v) for v in input().split()]
+    data.append((x, y))
+
+
+def sign(x):
+    return 1 if sum(a * b for a, b in zip(w, x)) >= 0 else -1
+
+
+while True:
+    e = 0
+    for x, y in data:
+        o = sign(x)
+        w = [a + eta * (y - o) * b for a, b in zip(w, x)]
+        e += F(1, 2) * (y - o) ** 2
+    if e == 0:
+        break
+print("" "".join(f""{float(v):.2f}"" for v in w))
+o = sign([F(v) for v in input().split()])
+print(f""機器人向:{o}({'左' if o == 1 else '右'})"")",0,True,"0.1
+1 -1 0
+3
+1 0 1 -1
+0 -1 -1 1
+-1 -0.5 -1 1
+1 1 1","0.40 -1.10 -0.60
+機器人向:-1(右)"
+IC10604,工科賽,小明的機器人 (感知器訓練),"（106 學年度術科第 4 題）
+用訓練資料學習權重 w，使機器人能判斷向左 (1) 或向右 (-1)。
+輸出指令 o = sign(w · x)，w · x >= 0 時為 1，否則為 -1。
+依序訓練每筆資料：w = w + η (y - o) x，累積錯誤 E += 0.5 (y - o)^2。
+一輪結束後若 E > 0，E 歸零並重新開始下一輪；E = 0 時訓練結束。
+測資保證可收斂。建議用分數 (Fraction) 計算以避免浮點誤差。
+
+輸入說明：第一行學習率 η；第二行初始權重 (n 個)；第三行 K；接著 K 行各為 n 個輸入與 1 個輸出指令；最後一行為測試輸入 (n 個)。
+輸出說明：第一行訓練後權重 (小數兩位，空格分隔)；第二行「機器人向:1(左)」或「機器人向:-1(右)」。",3,Active,Python,"from fractions import Fraction as F
+
+eta = F(input())
+w = [F(v) for v in input().split()]
+data = []
+for _ in range(int(input())):
+    *x, y = [F(v) for v in input().split()]
+    data.append((x, y))
+
+
+def sign(x):
+    return 1 if sum(a * b for a, b in zip(w, x)) >= 0 else -1
+
+
+while True:
+    e = 0
+    for x, y in data:
+        o = sign(x)
+        w = [a + eta * (y - o) * b for a, b in zip(w, x)]
+        e += F(1, 2) * (y - o) ** 2
+    if e == 0:
+        break
+print("" "".join(f""{float(v):.2f}"" for v in w))
+o = sign([F(v) for v in input().split()])
+print(f""機器人向:{o}({'左' if o == 1 else '右'})"")",1,True,"0.5
+0 0
+4
+2 2 1
+1 3 1
+-2 -1 -1
+-1 -3 -1
+3 1","2.00 1.00
+機器人向:1(左)"
+IC10605,工科賽,交易價格預測 (線性迴歸),"（106 學年度術科第 5 題）
+用最近 n 天的交易價預測下一天的價格。把這 n 天的日期視為 x = 1..n，
+用最小平方法求直線 y = a + bx，預測值為 a + b × (n + 1)。
+視窗每次往後移一天。
+
+輸入說明：第一行週期 n；第二行為交易價序列 (至少 n 個整數)。
+輸出說明：每個視窗輸出一行預測值 (小數四位)。",2,Active,Python,"n = int(input())
+p = list(map(int, input().split()))
+xs = range(1, n + 1)
+mx = sum(xs) / n
+den = sum((x - mx) ** 2 for x in xs)
+for i in range(len(p) - n + 1):
+    ys = p[i:i + n]
+    my = sum(ys) / n
+    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den
+    print(f""{my - b * mx + b * (n + 1):.4f}"")",0,True,"10
+28 30 29 32 30 28 29 33 34 35 34 32 33 35 34","34.1333
+34.6667
+34.5333
+34.4000
+35.6000
+35.6667"
+IC10605,工科賽,交易價格預測 (線性迴歸),"（106 學年度術科第 5 題）
+用最近 n 天的交易價預測下一天的價格。把這 n 天的日期視為 x = 1..n，
+用最小平方法求直線 y = a + bx，預測值為 a + b × (n + 1)。
+視窗每次往後移一天。
+
+輸入說明：第一行週期 n；第二行為交易價序列 (至少 n 個整數)。
+輸出說明：每個視窗輸出一行預測值 (小數四位)。",2,Active,Python,"n = int(input())
+p = list(map(int, input().split()))
+xs = range(1, n + 1)
+mx = sum(xs) / n
+den = sum((x - mx) ** 2 for x in xs)
+for i in range(len(p) - n + 1):
+    ys = p[i:i + n]
+    my = sum(ys) / n
+    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den
+    print(f""{my - b * mx + b * (n + 1):.4f}"")",1,True,"3
+10 20 30 40 50","40.0000
+50.0000
+60.0000"
+IC10605,工科賽,交易價格預測 (線性迴歸),"（106 學年度術科第 5 題）
+用最近 n 天的交易價預測下一天的價格。把這 n 天的日期視為 x = 1..n，
+用最小平方法求直線 y = a + bx，預測值為 a + b × (n + 1)。
+視窗每次往後移一天。
+
+輸入說明：第一行週期 n；第二行為交易價序列 (至少 n 個整數)。
+輸出說明：每個視窗輸出一行預測值 (小數四位)。",2,Active,Python,"n = int(input())
+p = list(map(int, input().split()))
+xs = range(1, n + 1)
+mx = sum(xs) / n
+den = sum((x - mx) ** 2 for x in xs)
+for i in range(len(p) - n + 1):
+    ys = p[i:i + n]
+    my = sum(ys) / n
+    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den
+    print(f""{my - b * mx + b * (n + 1):.4f}"")",2,True,"5
+50 48 47 49 45 44 46","45.1000
+43.6000
+44.1000"
+IC10606,工科賽,n! 的三種資訊,"（106 學年度術科第 6 題）
+對每個 n 輸出三行：
+1. n! 的值
+2. n! 各位數字的總和
+3. n! 最多可拆成幾個大於 1 的整數相乘 (即質因數分解的指數總和)
+
+輸入說明：多行，每行一個整數 n (2<=n<=100)。
+輸出說明：每個 n 輸出上述三行。",2,Active,Python,"import sys
+from math import factorial
+
+for n in map(int, sys.stdin.read().split()):
+    f = factorial(n)
+    cnt = 0
+    for k in range(2, n + 1):
+        d = 2
+        while k > 1:
+            while k % d == 0:
+                k //= d
+                cnt += 1
+            d += 1
+    print(f)
+    print(sum(map(int, str(f))))
+    print(cnt)",0,True,"8
+12","40320
+9
+11
+479001600
+27
+19"
+IC10606,工科賽,n! 的三種資訊,"（106 學年度術科第 6 題）
+對每個 n 輸出三行：
+1. n! 的值
+2. n! 各位數字的總和
+3. n! 最多可拆成幾個大於 1 的整數相乘 (即質因數分解的指數總和)
+
+輸入說明：多行，每行一個整數 n (2<=n<=100)。
+輸出說明：每個 n 輸出上述三行。",2,Active,Python,"import sys
+from math import factorial
+
+for n in map(int, sys.stdin.read().split()):
+    f = factorial(n)
+    cnt = 0
+    for k in range(2, n + 1):
+        d = 2
+        while k > 1:
+            while k % d == 0:
+                k //= d
+                cnt += 1
+            d += 1
+    print(f)
+    print(sum(map(int, str(f))))
+    print(cnt)",1,True,20,"2432902008176640000
+54
+36"
+IC10606,工科賽,n! 的三種資訊,"（106 學年度術科第 6 題）
+對每個 n 輸出三行：
+1. n! 的值
+2. n! 各位數字的總和
+3. n! 最多可拆成幾個大於 1 的整數相乘 (即質因數分解的指數總和)
+
+輸入說明：多行，每行一個整數 n (2<=n<=100)。
+輸出說明：每個 n 輸出上述三行。",2,Active,Python,"import sys
+from math import factorial
+
+for n in map(int, sys.stdin.read().split()):
+    f = factorial(n)
+    cnt = 0
+    for k in range(2, n + 1):
+        d = 2
+        while k > 1:
+            while k % d == 0:
+                k //= d
+                cnt += 1
+            d += 1
+    print(f)
+    print(sum(map(int, str(f))))
+    print(cnt)",2,True,100,"93326215443944152681699238856266700490715968264381621468592963895217599993229915608941463976156518286253697920827223758251185210916864000000000000000000000000
+648
+239"
+IC10606,工科賽,n! 的三種資訊,"（106 學年度術科第 6 題）
+對每個 n 輸出三行：
+1. n! 的值
+2. n! 各位數字的總和
+3. n! 最多可拆成幾個大於 1 的整數相乘 (即質因數分解的指數總和)
+
+輸入說明：多行，每行一個整數 n (2<=n<=100)。
+輸出說明：每個 n 輸出上述三行。",2,Active,Python,"import sys
+from math import factorial
+
+for n in map(int, sys.stdin.read().split()):
+    f = factorial(n)
+    cnt = 0
+    for k in range(2, n + 1):
+        d = 2
+        while k > 1:
+            while k % d == 0:
+                k //= d
+                cnt += 1
+            d += 1
+    print(f)
+    print(sum(map(int, str(f))))
+    print(cnt)",3,True,"2
+3","2
+2
+1
+6
+6
+2"
+IC10801,工科賽,自動販賣機,"（108 學年度術科第 1 題）
+販賣機有四種飲料：Cola 35 元、PEPSO 30 元、Diet Cola 35 元、Diet PEPSO 30 元。
+每次投一枚硬幣 (5、10 或 50 元)。存款足夠時才能購買，不足時不做任何動作。
+
+輸入說明：每行一個指令，直到輸入結束：「投幣 金額」、「購買 飲料名稱」或「退款」。
+輸出說明：每個指令後輸出一行「存款 X」；唯獨「退款」指令輸出「送出 A, 送出 B, 退還 X 元」
+(依購買順序；沒買飲料時只輸出「退還 X 元」；沒有飲料也沒有存款時輸出「清除」)，退款後存款與紀錄歸零。",2,Active,Python,"import sys
+
+price = {""Cola"": 35, ""PEPSO"": 30, ""Diet Cola"": 35, ""Diet PEPSO"": 30}
+money, bought = 0, []
+for line in sys.stdin.read().splitlines():
+    cmd, _, arg = line.strip().partition("" "")
+    if cmd == ""退款"":
+        parts = [f""送出 {d}"" for d in bought]
+        if money:
+            parts.append(f""退還 {money} 元"")
+        print("", "".join(parts) or ""清除"")
+        money, bought = 0, []
+        continue
+    if cmd == ""投幣"":
+        money += int(arg)
+    elif cmd == ""購買"" and money >= price[arg]:
+        money -= price[arg]
+        bought.append(arg)
+    print(f""存款 {money}"")",0,True,"投幣 10
+投幣 10
+退款","存款 10
+存款 20
+退還 20 元"
+IC10801,工科賽,自動販賣機,"（108 學年度術科第 1 題）
+販賣機有四種飲料：Cola 35 元、PEPSO 30 元、Diet Cola 35 元、Diet PEPSO 30 元。
+每次投一枚硬幣 (5、10 或 50 元)。存款足夠時才能購買，不足時不做任何動作。
+
+輸入說明：每行一個指令，直到輸入結束：「投幣 金額」、「購買 飲料名稱」或「退款」。
+輸出說明：每個指令後輸出一行「存款 X」；唯獨「退款」指令輸出「送出 A, 送出 B, 退還 X 元」
+(依購買順序；沒買飲料時只輸出「退還 X 元」；沒有飲料也沒有存款時輸出「清除」)，退款後存款與紀錄歸零。",2,Active,Python,"import sys
+
+price = {""Cola"": 35, ""PEPSO"": 30, ""Diet Cola"": 35, ""Diet PEPSO"": 30}
+money, bought = 0, []
+for line in sys.stdin.read().splitlines():
+    cmd, _, arg = line.strip().partition("" "")
+    if cmd == ""退款"":
+        parts = [f""送出 {d}"" for d in bought]
+        if money:
+            parts.append(f""退還 {money} 元"")
+        print("", "".join(parts) or ""清除"")
+        money, bought = 0, []
+        continue
+    if cmd == ""投幣"":
+        money += int(arg)
+    elif cmd == ""購買"" and money >= price[arg]:
+        money -= price[arg]
+        bought.append(arg)
+    print(f""存款 {money}"")",1,True,"投幣 10
+投幣 10
+投幣 50
+購買 Cola
+購買 PEPSO
+購買 Diet Cola
+退款","存款 10
+存款 20
+存款 70
+存款 35
+存款 5
+存款 5
+送出 Cola, 送出 PEPSO, 退還 5 元"
+IC10801,工科賽,自動販賣機,"（108 學年度術科第 1 題）
+販賣機有四種飲料：Cola 35 元、PEPSO 30 元、Diet Cola 35 元、Diet PEPSO 30 元。
+每次投一枚硬幣 (5、10 或 50 元)。存款足夠時才能購買，不足時不做任何動作。
+
+輸入說明：每行一個指令，直到輸入結束：「投幣 金額」、「購買 飲料名稱」或「退款」。
+輸出說明：每個指令後輸出一行「存款 X」；唯獨「退款」指令輸出「送出 A, 送出 B, 退還 X 元」
+(依購買順序；沒買飲料時只輸出「退還 X 元」；沒有飲料也沒有存款時輸出「清除」)，退款後存款與紀錄歸零。",2,Active,Python,"import sys
+
+price = {""Cola"": 35, ""PEPSO"": 30, ""Diet Cola"": 35, ""Diet PEPSO"": 30}
+money, bought = 0, []
+for line in sys.stdin.read().splitlines():
+    cmd, _, arg = line.strip().partition("" "")
+    if cmd == ""退款"":
+        parts = [f""送出 {d}"" for d in bought]
+        if money:
+            parts.append(f""退還 {money} 元"")
+        print("", "".join(parts) or ""清除"")
+        money, bought = 0, []
+        continue
+    if cmd == ""投幣"":
+        money += int(arg)
+    elif cmd == ""購買"" and money >= price[arg]:
+        money -= price[arg]
+        bought.append(arg)
+    print(f""存款 {money}"")",2,True,"退款
+投幣 50
+購買 Diet PEPSO
+投幣 5
+投幣 10
+購買 Diet Cola
+退款","清除
+存款 50
+存款 20
+存款 25
+存款 35
+存款 0
+送出 Diet PEPSO, 送出 Diet Cola"
+IC10802,工科賽,股價分析,"（108 學年度術科第 2 題）
+漲跌價 = 收盤價 - 前交易日收盤價；漲跌幅 = 漲跌價 / 前交易日收盤價。
+漲停價與跌停價為前交易日收盤價加減「10% 價格中所含的整數個升降單位」。
+升降單位依前交易日收盤價決定：未滿 10 元 0.01；10~50 元 0.05；50~100 元 0.1；
+100~500 元 0.5；500~1000 元 1；1000 元以上 5 (各區間含下限、不含上限)。
+
+輸入說明：第一行股票數 N (>=3)；接著 N 行「代號 名稱 前收盤價 收盤價」。
+輸出說明：依序輸出六行：
+漲跌價最高3名: 名稱(+值) ...
+漲跌價最低3名: ...
+漲跌幅最高3名: 名稱(+值%) ...
+漲跌幅最低3名: ...
+漲停: 名稱(漲停價) ...   (沒有則輸出「漲停: 無」)
+跌停: 名稱(跌停價) ...   (沒有則輸出「跌停: 無」)
+數值皆為小數兩位，同值時依輸入順序。",3,Active,Python,"from decimal import Decimal as D
+
+rows = []
+for _ in range(int(input())):
+    code, name, prev, close = input().split()
+    rows.append((name, D(prev), D(close)))
+
+
+def limit(prev, sign):
+    for bound, tick in ((10, ""0.01""), (50, ""0.05""), (100, ""0.1""), (500, ""0.5""), (1000, ""1"")):
+        if prev < bound:
+            break
+    else:
+        tick = ""5""
+    tick = D(tick)
+    return prev + sign * int(prev / 10 / tick) * tick
+
+
+def top(label, key, rev, suffix=""""):
+    s = sorted(rows, key=key, reverse=rev)[:3]
+    print(label, *[f""{r[0]}({key(r):+.2f}{suffix})"" for r in s])
+
+
+diff = lambda r: r[2] - r[1]
+pct = lambda r: (r[2] - r[1]) / r[1] * 100
+top(""漲跌價最高3名:"", diff, True)
+top(""漲跌價最低3名:"", diff, False)
+top(""漲跌幅最高3名:"", pct, True, ""%"")
+top(""漲跌幅最低3名:"", pct, False, ""%"")
+for label, sign in ((""漲停:"", 1), (""跌停:"", -1)):
+    hit = [f""{n}({limit(p, sign):.2f})"" for n, p, c in rows if c == limit(p, sign)]
+    print(label, *(hit or [""無""]))",0,True,"5
+1101 台泥 16.35 17.95
+2330 台積 500 450
+2317 鴻海 100 105
+1301 台塑 80 79.5
+2002 中鋼 25 25.4","漲跌價最高3名: 鴻海(+5.00) 台泥(+1.60) 中鋼(+0.40)
+漲跌價最低3名: 台積(-50.00) 台塑(-0.50) 中鋼(+0.40)
+漲跌幅最高3名: 台泥(+9.79%) 鴻海(+5.00%) 中鋼(+1.60%)
+漲跌幅最低3名: 台積(-10.00%) 台塑(-0.62%) 中鋼(+1.60%)
+漲停: 台泥(17.95)
+跌停: 台積(450.00)"
+IC10802,工科賽,股價分析,"（108 學年度術科第 2 題）
+漲跌價 = 收盤價 - 前交易日收盤價；漲跌幅 = 漲跌價 / 前交易日收盤價。
+漲停價與跌停價為前交易日收盤價加減「10% 價格中所含的整數個升降單位」。
+升降單位依前交易日收盤價決定：未滿 10 元 0.01；10~50 元 0.05；50~100 元 0.1；
+100~500 元 0.5；500~1000 元 1；1000 元以上 5 (各區間含下限、不含上限)。
+
+輸入說明：第一行股票數 N (>=3)；接著 N 行「代號 名稱 前收盤價 收盤價」。
+輸出說明：依序輸出六行：
+漲跌價最高3名: 名稱(+值) ...
+漲跌價最低3名: ...
+漲跌幅最高3名: 名稱(+值%) ...
+漲跌幅最低3名: ...
+漲停: 名稱(漲停價) ...   (沒有則輸出「漲停: 無」)
+跌停: 名稱(跌停價) ...   (沒有則輸出「跌停: 無」)
+數值皆為小數兩位，同值時依輸入順序。",3,Active,Python,"from decimal import Decimal as D
+
+rows = []
+for _ in range(int(input())):
+    code, name, prev, close = input().split()
+    rows.append((name, D(prev), D(close)))
+
+
+def limit(prev, sign):
+    for bound, tick in ((10, ""0.01""), (50, ""0.05""), (100, ""0.1""), (500, ""0.5""), (1000, ""1"")):
+        if prev < bound:
+            break
+    else:
+        tick = ""5""
+    tick = D(tick)
+    return prev + sign * int(prev / 10 / tick) * tick
+
+
+def top(label, key, rev, suffix=""""):
+    s = sorted(rows, key=key, reverse=rev)[:3]
+    print(label, *[f""{r[0]}({key(r):+.2f}{suffix})"" for r in s])
+
+
+diff = lambda r: r[2] - r[1]
+pct = lambda r: (r[2] - r[1]) / r[1] * 100
+top(""漲跌價最高3名:"", diff, True)
+top(""漲跌價最低3名:"", diff, False)
+top(""漲跌幅最高3名:"", pct, True, ""%"")
+top(""漲跌幅最低3名:"", pct, False, ""%"")
+for label, sign in ((""漲停:"", 1), (""跌停:"", -1)):
+    hit = [f""{n}({limit(p, sign):.2f})"" for n, p, c in rows if c == limit(p, sign)]
+    print(label, *(hit or [""無""]))",1,True,"4
+1111 甲 9.99 9.01
+2222 乙 1000 1100
+3333 丙 50 55
+4444 丁 16.35 14.75","漲跌價最高3名: 乙(+100.00) 丙(+5.00) 甲(-0.98)
+漲跌價最低3名: 丁(-1.60) 甲(-0.98) 丙(+5.00)
+漲跌幅最高3名: 乙(+10.00%) 丙(+10.00%) 丁(-9.79%)
+漲跌幅最低3名: 甲(-9.81%) 丁(-9.79%) 乙(+10.00%)
+漲停: 乙(1100.00) 丙(55.00)
+跌停: 丁(14.75)"
+IC10803,工科賽,簡易密碼解密,"（108 學年度術科第 3 題）
+加密演算法把長度 5 的字串編成 5 個 32 位元十六進制數，所有變數為 32 位元無號整數：
+h0=0xabcd, h1=0xcdef, h2=0x2266, h3=0xceed, h4=0xaccd
+a=h0, b=h1, c=h2, d=h3, e=h4
+for i = 0 到 4:
+    word[i] = M[i] - ' '        (字元碼減空白字元碼)
+    f = b + c;  k = 0x5a82
+    temp = 4*a + f + e + k + word[i]
+    e = d; d = c; c = b; b = a; a = temp
+輸出 h0+a, h1+b, h2+c, h3+d, h4+e
+給你輸出的 5 個十六進制數，請解出原字串。
+
+輸入說明：多行，每行 5 個十六進制數。
+輸出說明：每行輸出解出的 5 個字元。",2,Active,Python,"import sys
+
+M = 0xffffffff
+h = [0xabcd, 0xcdef, 0x2266, 0xceed, 0xaccd]
+for line in sys.stdin.read().splitlines():
+    out = [int(v, 16) for v in line.split()]
+    temps = [(out[i] - h[i]) & M for i in range(5)][::-1]
+    a, b, c, d, e = h
+    s = """"
+    for t in temps:
+        s += chr(((t - 4 * a - b - c - e - 0x5a82) & M) + 32)
+        a, b, c, d, e = t, a, b, c, d
+    print(s)",0,True,"068afa4e 01871c0c 005af200 00160ecc 000553e6
+068b0621 01871ecd 005af2a6 00160ef5 000553ef
+068b0bfc 01872028 005af2f4 00160f07 000553f5","apple
+juice
+point"
+IC10803,工科賽,簡易密碼解密,"（108 學年度術科第 3 題）
+加密演算法把長度 5 的字串編成 5 個 32 位元十六進制數，所有變數為 32 位元無號整數：
+h0=0xabcd, h1=0xcdef, h2=0x2266, h3=0xceed, h4=0xaccd
+a=h0, b=h1, c=h2, d=h3, e=h4
+for i = 0 到 4:
+    word[i] = M[i] - ' '        (字元碼減空白字元碼)
+    f = b + c;  k = 0x5a82
+    temp = 4*a + f + e + k + word[i]
+    e = d; d = c; c = b; b = a; a = temp
+輸出 h0+a, h1+b, h2+c, h3+d, h4+e
+給你輸出的 5 個十六進制數，請解出原字串。
+
+輸入說明：多行，每行 5 個十六進制數。
+輸出說明：每行輸出解出的 5 個字元。",2,Active,Python,"import sys
+
+M = 0xffffffff
+h = [0xabcd, 0xcdef, 0x2266, 0xceed, 0xaccd]
+for line in sys.stdin.read().splitlines():
+    out = [int(v, 16) for v in line.split()]
+    temps = [(out[i] - h[i]) & M for i in range(5)][::-1]
+    a, b, c, d, e = h
+    s = """"
+    for t in temps:
+        s += chr(((t - 4 * a - b - c - e - 0x5a82) & M) + 32)
+        a, b, c, d, e = t, a, b, c, d
+    print(s)",1,True,068afa4e 01871c0c 005af200 00160ecc 000553e6,apple
+IC10804,工科賽,動態路線規劃,"（108 學年度術科第 4 題）
+11x11 網格中有路障、起點 S 與終點 T。每步只能往上下左右走一格且不可穿越路障，求最短路線長度。
+
+輸入說明：11 行，每行 11 個字元：. 空地、# 路障、S 起點、T 終點。
+輸出說明：可到達時輸出兩行「規劃路線成功」與最短步數；否則輸出「規劃路線失敗」。",2,Active,Python,"from collections import deque
+
+g = [input().strip() for _ in range(11)]
+s = next((r, c) for r in range(11) for c in range(11) if g[r][c] == ""S"")
+dist = {s: 0}
+q = deque([s])
+while q:
+    r, c = q.popleft()
+    if g[r][c] == ""T"":
+        print(""規劃路線成功"")
+        print(dist[r, c])
+        break
+    for n in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+        if 0 <= n[0] < 11 and 0 <= n[1] < 11 and n not in dist and g[n[0]][n[1]] != ""#"":
+            dist[n] = dist[r, c] + 1
+            q.append(n)
+else:
+    print(""規劃路線失敗"")",0,True,"S..........
+..#........
+..#........
+..#.....#..
+..######...
+...........
+......####.
+......#....
+......#..#.
+.........#.
+.........#T","規劃路線成功
+20"
+IC10804,工科賽,動態路線規劃,"（108 學年度術科第 4 題）
+11x11 網格中有路障、起點 S 與終點 T。每步只能往上下左右走一格且不可穿越路障，求最短路線長度。
+
+輸入說明：11 行，每行 11 個字元：. 空地、# 路障、S 起點、T 終點。
+輸出說明：可到達時輸出兩行「規劃路線成功」與最短步數；否則輸出「規劃路線失敗」。",2,Active,Python,"from collections import deque
+
+g = [input().strip() for _ in range(11)]
+s = next((r, c) for r in range(11) for c in range(11) if g[r][c] == ""S"")
+dist = {s: 0}
+q = deque([s])
+while q:
+    r, c = q.popleft()
+    if g[r][c] == ""T"":
+        print(""規劃路線成功"")
+        print(dist[r, c])
+        break
+    for n in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+        if 0 <= n[0] < 11 and 0 <= n[1] < 11 and n not in dist and g[n[0]][n[1]] != ""#"":
+            dist[n] = dist[r, c] + 1
+            q.append(n)
+else:
+    print(""規劃路線失敗"")",1,True,"S.#........
+###........
+...........
+...........
+...........
+...........
+...........
+...........
+...........
+...........
+..........T",規劃路線失敗
+IC10804,工科賽,動態路線規劃,"（108 學年度術科第 4 題）
+11x11 網格中有路障、起點 S 與終點 T。每步只能往上下左右走一格且不可穿越路障，求最短路線長度。
+
+輸入說明：11 行，每行 11 個字元：. 空地、# 路障、S 起點、T 終點。
+輸出說明：可到達時輸出兩行「規劃路線成功」與最短步數；否則輸出「規劃路線失敗」。",2,Active,Python,"from collections import deque
+
+g = [input().strip() for _ in range(11)]
+s = next((r, c) for r in range(11) for c in range(11) if g[r][c] == ""S"")
+dist = {s: 0}
+q = deque([s])
+while q:
+    r, c = q.popleft()
+    if g[r][c] == ""T"":
+        print(""規劃路線成功"")
+        print(dist[r, c])
+        break
+    for n in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+        if 0 <= n[0] < 11 and 0 <= n[1] < 11 and n not in dist and g[n[0]][n[1]] != ""#"":
+            dist[n] = dist[r, c] + 1
+            q.append(n)
+else:
+    print(""規劃路線失敗"")",2,True,"...........
+...........
+...........
+....S##....
+.....##....
+......T....
+...........
+...........
+...........
+...........
+...........","規劃路線成功
+4"
+IC10805,工科賽,大地遊戲闖關 (最短路徑),"（108 學年度術科第 5 題）
+大地遊戲有 X 個關卡，關卡間的路線有方向性，數值代表險峻程度 (0 代表沒有路線)。
+找出從起始關卡到終點關卡險峻程度總和最低的路線。
+
+輸入說明：第一行 X (1<X<30)；接著 X 行為 X*X 矩陣，第 m 列第 n 行是關卡 m 到 n 的險峻程度；最後一行為起點與終點。
+輸出說明：第一行路線 (例如 1->3->4)，第二行險峻程度 (小數一位)；沒有路線時輸出「無法闖關」。測資的最佳路線唯一。",2,Active,Python,"import heapq
+
+n = int(input())
+g = [[float(v) for v in input().split()] for _ in range(n)]
+s, t = map(int, input().split())
+q = [(0.0, [s - 1])]
+seen = set()
+while q:
+    d, path = heapq.heappop(q)
+    u = path[-1]
+    if u == t - 1:
+        print(""->"".join(str(v + 1) for v in path))
+        print(f""{d:.1f}"")
+        break
+    if u in seen:
+        continue
+    seen.add(u)
+    for v in range(n):
+        if g[u][v] > 0 and v not in seen:
+            heapq.heappush(q, (d + g[u][v], path + [v]))
+else:
+    print(""無法闖關"")",0,True,"7
+0.0 0.2 0.8 0.0 0.0 0.5 0.0
+0.0 0.0 0.0 0.0 0.7 0.6 0.0
+0.0 0.0 0.0 0.5 0.0 0.0 0.0
+0.0 0.0 0.0 0.0 0.9 0.0 0.4
+0.0 0.0 0.0 0.0 0.0 0.0 0.2
+0.0 0.9 0.0 0.0 0.0 0.0 0.5
+0.0 0.0 0.0 0.0 0.0 0.0 0.0
+1 4","1->3->4
+1.3"
+IC10805,工科賽,大地遊戲闖關 (最短路徑),"（108 學年度術科第 5 題）
+大地遊戲有 X 個關卡，關卡間的路線有方向性，數值代表險峻程度 (0 代表沒有路線)。
+找出從起始關卡到終點關卡險峻程度總和最低的路線。
+
+輸入說明：第一行 X (1<X<30)；接著 X 行為 X*X 矩陣，第 m 列第 n 行是關卡 m 到 n 的險峻程度；最後一行為起點與終點。
+輸出說明：第一行路線 (例如 1->3->4)，第二行險峻程度 (小數一位)；沒有路線時輸出「無法闖關」。測資的最佳路線唯一。",2,Active,Python,"import heapq
+
+n = int(input())
+g = [[float(v) for v in input().split()] for _ in range(n)]
+s, t = map(int, input().split())
+q = [(0.0, [s - 1])]
+seen = set()
+while q:
+    d, path = heapq.heappop(q)
+    u = path[-1]
+    if u == t - 1:
+        print(""->"".join(str(v + 1) for v in path))
+        print(f""{d:.1f}"")
+        break
+    if u in seen:
+        continue
+    seen.add(u)
+    for v in range(n):
+        if g[u][v] > 0 and v not in seen:
+            heapq.heappush(q, (d + g[u][v], path + [v]))
+else:
+    print(""無法闖關"")",1,True,"7
+0.0 0.2 0.8 0.0 0.0 0.5 0.0
+0.0 0.0 0.0 0.0 0.7 0.6 0.0
+0.0 0.0 0.0 0.5 0.0 0.0 0.0
+0.0 0.0 0.0 0.0 0.9 0.0 0.4
+0.0 0.0 0.0 0.0 0.0 0.0 0.2
+0.0 0.9 0.0 0.0 0.0 0.0 0.5
+0.0 0.0 0.0 0.0 0.0 0.0 0.0
+1 7","1->6->7
+1.0"
+IC10805,工科賽,大地遊戲闖關 (最短路徑),"（108 學年度術科第 5 題）
+大地遊戲有 X 個關卡，關卡間的路線有方向性，數值代表險峻程度 (0 代表沒有路線)。
+找出從起始關卡到終點關卡險峻程度總和最低的路線。
+
+輸入說明：第一行 X (1<X<30)；接著 X 行為 X*X 矩陣，第 m 列第 n 行是關卡 m 到 n 的險峻程度；最後一行為起點與終點。
+輸出說明：第一行路線 (例如 1->3->4)，第二行險峻程度 (小數一位)；沒有路線時輸出「無法闖關」。測資的最佳路線唯一。",2,Active,Python,"import heapq
+
+n = int(input())
+g = [[float(v) for v in input().split()] for _ in range(n)]
+s, t = map(int, input().split())
+q = [(0.0, [s - 1])]
+seen = set()
+while q:
+    d, path = heapq.heappop(q)
+    u = path[-1]
+    if u == t - 1:
+        print(""->"".join(str(v + 1) for v in path))
+        print(f""{d:.1f}"")
+        break
+    if u in seen:
+        continue
+    seen.add(u)
+    for v in range(n):
+        if g[u][v] > 0 and v not in seen:
+            heapq.heappush(q, (d + g[u][v], path + [v]))
+else:
+    print(""無法闖關"")",2,True,"3
+0 1.5 0
+0 0 2.0
+0 0 0
+3 1",無法闖關
+IC10806,工科賽,派屈網路模擬,"（108 學年度術科第 6 題）
+派屈網路由「圓盤」與「轉移棒」組成，每個圓盤最多放一個權杖。
+轉移棒有 1 或 2 個輸入圓盤、1 個輸出圓盤。當輸入圓盤都有權杖且輸出圓盤是空的，轉移棒可執行：
+移除輸入端權杖，並在輸出圓盤放入權杖。網路沒有迴圈。
+每次在一個輸入圓盤放權杖後，依轉移棒的給定順序逐一檢查並執行，重複整輪直到沒有任何轉移棒可執行。
+
+輸入說明：
+第一行：所有圓盤名稱 (空格分隔)
+第二行：轉移棒數量 T
+接著 T 行：「名稱 輸入圓盤... 輸出圓盤」(2 個或 3 個圓盤名稱)
+最後一行：依序放入權杖的輸入圓盤名稱
+輸出說明：每次放入並執行完後輸出一行，列出目前有權杖的圓盤 (依第一行順序)；沒有則輸出「無」。",3,Active,Python,"places = input().split()
+trans = [input().split()[1:] for _ in range(int(input()))]
+token = set()
+for x in input().split():
+    token.add(x)
+    moved = True
+    while moved:
+        moved = False
+        for *src, dst in trans:
+            if all(s in token for s in src) and dst not in token:
+                token -= set(src)
+                token.add(dst)
+                moved = True
+    print(*([p for p in places if p in token] or [""無""]))",0,True,"a b c d e f g h i
+5
+t1 c e
+t2 b a f
+t3 f d g
+t4 f e h
+t5 h g i
+a b c d a b","a
+f
+h
+d h
+a d h
+i"
+IC10806,工科賽,派屈網路模擬,"（108 學年度術科第 6 題）
+派屈網路由「圓盤」與「轉移棒」組成，每個圓盤最多放一個權杖。
+轉移棒有 1 或 2 個輸入圓盤、1 個輸出圓盤。當輸入圓盤都有權杖且輸出圓盤是空的，轉移棒可執行：
+移除輸入端權杖，並在輸出圓盤放入權杖。網路沒有迴圈。
+每次在一個輸入圓盤放權杖後，依轉移棒的給定順序逐一檢查並執行，重複整輪直到沒有任何轉移棒可執行。
+
+輸入說明：
+第一行：所有圓盤名稱 (空格分隔)
+第二行：轉移棒數量 T
+接著 T 行：「名稱 輸入圓盤... 輸出圓盤」(2 個或 3 個圓盤名稱)
+最後一行：依序放入權杖的輸入圓盤名稱
+輸出說明：每次放入並執行完後輸出一行，列出目前有權杖的圓盤 (依第一行順序)；沒有則輸出「無」。",3,Active,Python,"places = input().split()
+trans = [input().split()[1:] for _ in range(int(input()))]
+token = set()
+for x in input().split():
+    token.add(x)
+    moved = True
+    while moved:
+        moved = False
+        for *src, dst in trans:
+            if all(s in token for s in src) and dst not in token:
+                token -= set(src)
+                token.add(dst)
+                moved = True
+    print(*([p for p in places if p in token] or [""無""]))",1,True,"a b c
+1
+t1 a b c
+a a b a b","a
+a
+c
+a c
+a b c"
+IC10901,工科賽,阿拉伯數字轉國字大寫,"（109 學年度術科第 1 題）
+把金額轉為國字大寫：零壹貳參肆伍陸柒捌玖，單位拾、佰、仟、萬、億、兆。
+1. 個位以前的 0 要讀出來，但連續的 0 只讀一個「零」(20002 為 貳萬零貳)。
+2. 千位不為零而萬位為零 (或千萬位不為零而億位為零) 時不必補零 (406000 為 肆拾萬陸仟)。
+3. 整組萬進位數皆為零時需補零 (300006000 為 參億零陸仟)。
+
+輸入說明：多行，每行一個整數。
+輸出說明：位數超過 13 或為負數時輸出「超過範圍，請重新輸入」；否則輸出「三位分隔數字 國字大寫」。0 輸出「0 零」。",3,Active,Python,"import sys
+
+D = ""零壹貳參肆伍陸柒捌玖""
+
+
+def group(g):
+    out, zero = """", False
+    for base, unit in ((1000, ""仟""), (100, ""佰""), (10, ""拾""), (1, """")):
+        d = g // base % 10
+        if d:
+            if zero and out:
+                out += ""零""
+            out += D[d] + unit
+            zero = False
+        else:
+            zero = True
+    return out
+
+
+for s in sys.stdin.read().split():
+    n = int(s)
+    if n < 0 or len(s) > 13:
+        print(""超過範圍，請重新輸入"")
+        continue
+    out, gap = """", False
+    for i in range(3, -1, -1):
+        g = n // 10000 ** i % 10000
+        if not g:
+            gap = bool(out)
+            continue
+        if out and (gap or g < 1000):
+            out += ""零""
+        out += group(g) + ["""", ""萬"", ""億"", ""兆""][i]
+        gap = False
+    print(f""{n:,}"", out or ""零"")",0,True,"406000
+20002
+300006000","406,000 肆拾萬陸仟
+20,002 貳萬零貳
+300,006,000 參億零陸仟"
+IC10901,工科賽,阿拉伯數字轉國字大寫,"（109 學年度術科第 1 題）
+把金額轉為國字大寫：零壹貳參肆伍陸柒捌玖，單位拾、佰、仟、萬、億、兆。
+1. 個位以前的 0 要讀出來，但連續的 0 只讀一個「零」(20002 為 貳萬零貳)。
+2. 千位不為零而萬位為零 (或千萬位不為零而億位為零) 時不必補零 (406000 為 肆拾萬陸仟)。
+3. 整組萬進位數皆為零時需補零 (300006000 為 參億零陸仟)。
+
+輸入說明：多行，每行一個整數。
+輸出說明：位數超過 13 或為負數時輸出「超過範圍，請重新輸入」；否則輸出「三位分隔數字 國字大寫」。0 輸出「0 零」。",3,Active,Python,"import sys
+
+D = ""零壹貳參肆伍陸柒捌玖""
+
+
+def group(g):
+    out, zero = """", False
+    for base, unit in ((1000, ""仟""), (100, ""佰""), (10, ""拾""), (1, """")):
+        d = g // base % 10
+        if d:
+            if zero and out:
+                out += ""零""
+            out += D[d] + unit
+            zero = False
+        else:
+            zero = True
+    return out
+
+
+for s in sys.stdin.read().split():
+    n = int(s)
+    if n < 0 or len(s) > 13:
+        print(""超過範圍，請重新輸入"")
+        continue
+    out, gap = """", False
+    for i in range(3, -1, -1):
+        g = n // 10000 ** i % 10000
+        if not g:
+            gap = bool(out)
+            continue
+        if out and (gap or g < 1000):
+            out += ""零""
+        out += group(g) + ["""", ""萬"", ""億"", ""兆""][i]
+        gap = False
+    print(f""{n:,}"", out or ""零"")",1,True,"0
+10
+1005
+100000000","0 零
+10 壹拾
+1,005 壹仟零伍
+100,000,000 壹億"
+IC10901,工科賽,阿拉伯數字轉國字大寫,"（109 學年度術科第 1 題）
+把金額轉為國字大寫：零壹貳參肆伍陸柒捌玖，單位拾、佰、仟、萬、億、兆。
+1. 個位以前的 0 要讀出來，但連續的 0 只讀一個「零」(20002 為 貳萬零貳)。
+2. 千位不為零而萬位為零 (或千萬位不為零而億位為零) 時不必補零 (406000 為 肆拾萬陸仟)。
+3. 整組萬進位數皆為零時需補零 (300006000 為 參億零陸仟)。
+
+輸入說明：多行，每行一個整數。
+輸出說明：位數超過 13 或為負數時輸出「超過範圍，請重新輸入」；否則輸出「三位分隔數字 國字大寫」。0 輸出「0 零」。",3,Active,Python,"import sys
+
+D = ""零壹貳參肆伍陸柒捌玖""
+
+
+def group(g):
+    out, zero = """", False
+    for base, unit in ((1000, ""仟""), (100, ""佰""), (10, ""拾""), (1, """")):
+        d = g // base % 10
+        if d:
+            if zero and out:
+                out += ""零""
+            out += D[d] + unit
+            zero = False
+        else:
+            zero = True
+    return out
+
+
+for s in sys.stdin.read().split():
+    n = int(s)
+    if n < 0 or len(s) > 13:
+        print(""超過範圍，請重新輸入"")
+        continue
+    out, gap = """", False
+    for i in range(3, -1, -1):
+        g = n // 10000 ** i % 10000
+        if not g:
+            gap = bool(out)
+            continue
+        if out and (gap or g < 1000):
+            out += ""零""
+        out += group(g) + ["""", ""萬"", ""億"", ""兆""][i]
+        gap = False
+    print(f""{n:,}"", out or ""零"")",2,True,1234567890123,"1,234,567,890,123 壹兆貳仟參佰肆拾伍億陸仟柒佰捌拾玖萬零壹佰貳拾參"
+IC10901,工科賽,阿拉伯數字轉國字大寫,"（109 學年度術科第 1 題）
+把金額轉為國字大寫：零壹貳參肆伍陸柒捌玖，單位拾、佰、仟、萬、億、兆。
+1. 個位以前的 0 要讀出來，但連續的 0 只讀一個「零」(20002 為 貳萬零貳)。
+2. 千位不為零而萬位為零 (或千萬位不為零而億位為零) 時不必補零 (406000 為 肆拾萬陸仟)。
+3. 整組萬進位數皆為零時需補零 (300006000 為 參億零陸仟)。
+
+輸入說明：多行，每行一個整數。
+輸出說明：位數超過 13 或為負數時輸出「超過範圍，請重新輸入」；否則輸出「三位分隔數字 國字大寫」。0 輸出「0 零」。",3,Active,Python,"import sys
+
+D = ""零壹貳參肆伍陸柒捌玖""
+
+
+def group(g):
+    out, zero = """", False
+    for base, unit in ((1000, ""仟""), (100, ""佰""), (10, ""拾""), (1, """")):
+        d = g // base % 10
+        if d:
+            if zero and out:
+                out += ""零""
+            out += D[d] + unit
+            zero = False
+        else:
+            zero = True
+    return out
+
+
+for s in sys.stdin.read().split():
+    n = int(s)
+    if n < 0 or len(s) > 13:
+        print(""超過範圍，請重新輸入"")
+        continue
+    out, gap = """", False
+    for i in range(3, -1, -1):
+        g = n // 10000 ** i % 10000
+        if not g:
+            gap = bool(out)
+            continue
+        if out and (gap or g < 1000):
+            out += ""零""
+        out += group(g) + ["""", ""萬"", ""億"", ""兆""][i]
+        gap = False
+    print(f""{n:,}"", out or ""零"")",3,True,"-5
+12345678901234","超過範圍，請重新輸入
+超過範圍，請重新輸入"
+IC10903,工科賽,這不是河內塔 (色環順序判斷),"（109 學年度術科第 3 題）
+A 柱上有 n 個色環，由上而下為 1..n。每個色環都必須先經過 B 柱再到 C 柱，
+每次只能移動柱子最上面的色環 (只能 A→B 或 B→C)。
+判斷給定的 C 柱由上而下順序是否可能出現。
+
+例如全部先搬到 B 再全部搬到 C，C 由上而下為 1 2 3 4 5；一次搬一個到底，則為 5 4 3 2 1。
+
+輸入說明：多組測資。每組第一行 n (3<=n<=20)，接著多行各 n 個整數 (C 由上而下)，以單獨一個 0 結束該組。最後以另一個 0 結束輸入。
+輸出說明：每個順序輸出 YES! 或 NO!，每組結束後空一行。",2,Active,Python,"while True:
+    n = int(input())
+    if n == 0:
+        break
+    while True:
+        a = list(map(int, input().split()))
+        if a == [0]:
+            break
+        stack, nxt, ok = [], 1, True
+        for x in reversed(a):
+            while nxt <= x:
+                stack.append(nxt)
+                nxt += 1
+            if stack.pop() != x:
+                ok = False
+                break
+        print(""YES!"" if ok else ""NO!"")
+    print()",0,True,"5
+1 2 3 4 5
+5 4 3 2 1
+4 3 5 2 1
+3 2 1 4 5
+0
+0","YES!
+YES!
+NO!
+NO!"
+IC10903,工科賽,這不是河內塔 (色環順序判斷),"（109 學年度術科第 3 題）
+A 柱上有 n 個色環，由上而下為 1..n。每個色環都必須先經過 B 柱再到 C 柱，
+每次只能移動柱子最上面的色環 (只能 A→B 或 B→C)。
+判斷給定的 C 柱由上而下順序是否可能出現。
+
+例如全部先搬到 B 再全部搬到 C，C 由上而下為 1 2 3 4 5；一次搬一個到底，則為 5 4 3 2 1。
+
+輸入說明：多組測資。每組第一行 n (3<=n<=20)，接著多行各 n 個整數 (C 由上而下)，以單獨一個 0 結束該組。最後以另一個 0 結束輸入。
+輸出說明：每個順序輸出 YES! 或 NO!，每組結束後空一行。",2,Active,Python,"while True:
+    n = int(input())
+    if n == 0:
+        break
+    while True:
+        a = list(map(int, input().split()))
+        if a == [0]:
+            break
+        stack, nxt, ok = [], 1, True
+        for x in reversed(a):
+            while nxt <= x:
+                stack.append(nxt)
+                nxt += 1
+            if stack.pop() != x:
+                ok = False
+                break
+        print(""YES!"" if ok else ""NO!"")
+    print()",1,True,"3
+1 2 3
+2 3 1
+3 1 2
+0
+7
+5 6 7 1 2 3 4
+4 3 2 1 7 6 5
+0
+0","YES!
+YES!
+YES!
+
+YES!
+NO!"
+IC10904,工科賽,凸形直線環繞面積,"（109 學年度術科第 4 題）
+多個重疊矩形區塊的「凸形直線環繞」是包住它們、且任一水平線或垂直線穿過時都只有一段連續區間的
+最小直角多邊形 (不可有凹口)。請求出這個多邊形的面積。
+
+(原競賽要求繪圖，本題改為輸出面積。)
+
+輸入說明：第一行區塊數 k (3~4)；接著 k 行「x y 寬 高」(整數，(x,y) 為左下角)。區塊保證彼此重疊成一體。
+輸出說明：凸形直線環繞的面積。",3,Active,Python,"rects = []
+for _ in range(int(input())):
+    x, y, w, h = map(int, input().split())
+    rects.append((x, y, x + w, y + h))
+xs = sorted({v for r in rects for v in (r[0], r[2])})
+ys = sorted({v for r in rects for v in (r[1], r[3])})
+W, H = len(xs) - 1, len(ys) - 1
+g = [[any(r[0] <= xs[i] and xs[i + 1] <= r[2] and r[1] <= ys[j] and ys[j + 1] <= r[3] for r in rects)
+      for i in range(W)] for j in range(H)]
+changed = True
+while changed:
+    changed = False
+    lines = [[(j, i) for i in range(W)] for j in range(H)] + [[(j, i) for j in range(H)] for i in range(W)]
+    for line in lines:
+        on = [k for k, (j, i) in enumerate(line) if g[j][i]]
+        if on:
+            for j, i in line[on[0]:on[-1] + 1]:
+                if not g[j][i]:
+                    g[j][i] = changed = True
+print(sum((xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j]) for j in range(H) for i in range(W) if g[j][i]))",0,True,"3
+20 20 100 40
+20 20 40 100
+80 20 40 100",10000
+IC10904,工科賽,凸形直線環繞面積,"（109 學年度術科第 4 題）
+多個重疊矩形區塊的「凸形直線環繞」是包住它們、且任一水平線或垂直線穿過時都只有一段連續區間的
+最小直角多邊形 (不可有凹口)。請求出這個多邊形的面積。
+
+(原競賽要求繪圖，本題改為輸出面積。)
+
+輸入說明：第一行區塊數 k (3~4)；接著 k 行「x y 寬 高」(整數，(x,y) 為左下角)。區塊保證彼此重疊成一體。
+輸出說明：凸形直線環繞的面積。",3,Active,Python,"rects = []
+for _ in range(int(input())):
+    x, y, w, h = map(int, input().split())
+    rects.append((x, y, x + w, y + h))
+xs = sorted({v for r in rects for v in (r[0], r[2])})
+ys = sorted({v for r in rects for v in (r[1], r[3])})
+W, H = len(xs) - 1, len(ys) - 1
+g = [[any(r[0] <= xs[i] and xs[i + 1] <= r[2] and r[1] <= ys[j] and ys[j + 1] <= r[3] for r in rects)
+      for i in range(W)] for j in range(H)]
+changed = True
+while changed:
+    changed = False
+    lines = [[(j, i) for i in range(W)] for j in range(H)] + [[(j, i) for j in range(H)] for i in range(W)]
+    for line in lines:
+        on = [k for k, (j, i) in enumerate(line) if g[j][i]]
+        if on:
+            for j, i in line[on[0]:on[-1] + 1]:
+                if not g[j][i]:
+                    g[j][i] = changed = True
+print(sum((xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j]) for j in range(H) for i in range(W) if g[j][i]))",1,True,"3
+20 20 60 60
+50 50 60 60
+80 80 60 60",9000
+IC10904,工科賽,凸形直線環繞面積,"（109 學年度術科第 4 題）
+多個重疊矩形區塊的「凸形直線環繞」是包住它們、且任一水平線或垂直線穿過時都只有一段連續區間的
+最小直角多邊形 (不可有凹口)。請求出這個多邊形的面積。
+
+(原競賽要求繪圖，本題改為輸出面積。)
+
+輸入說明：第一行區塊數 k (3~4)；接著 k 行「x y 寬 高」(整數，(x,y) 為左下角)。區塊保證彼此重疊成一體。
+輸出說明：凸形直線環繞的面積。",3,Active,Python,"rects = []
+for _ in range(int(input())):
+    x, y, w, h = map(int, input().split())
+    rects.append((x, y, x + w, y + h))
+xs = sorted({v for r in rects for v in (r[0], r[2])})
+ys = sorted({v for r in rects for v in (r[1], r[3])})
+W, H = len(xs) - 1, len(ys) - 1
+g = [[any(r[0] <= xs[i] and xs[i + 1] <= r[2] and r[1] <= ys[j] and ys[j + 1] <= r[3] for r in rects)
+      for i in range(W)] for j in range(H)]
+changed = True
+while changed:
+    changed = False
+    lines = [[(j, i) for i in range(W)] for j in range(H)] + [[(j, i) for j in range(H)] for i in range(W)]
+    for line in lines:
+        on = [k for k, (j, i) in enumerate(line) if g[j][i]]
+        if on:
+            for j, i in line[on[0]:on[-1] + 1]:
+                if not g[j][i]:
+                    g[j][i] = changed = True
+print(sum((xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j]) for j in range(H) for i in range(W) if g[j][i]))",2,True,"4
+30 70 120 40
+70 30 40 120
+20 20 60 60
+100 100 60 60",13400
+IC10905,工科賽,小青的數學作業,"（109 學年度術科第 5 題）
+計算只含數字、+、* 的運算式 (先乘後加)，數字介於 0 到 2^31-1。
+只輸出結果的最後 4 位，且不輸出前導 0。
+
+輸入說明：每行一個運算式 (最多 1500 字元)，輸入 @ 表示結束。
+輸出說明：每個運算式輸出一行結果。",2,Active,Python,"while True:
+    s = input().strip()
+    if s == ""@"":
+        break
+    total = 0
+    for term in s.split(""+""):
+        prod = 1
+        for f in term.split(""*""):
+            prod = prod * int(f) % 10000
+        total = (total + prod) % 10000
+    print(total)",0,True,"1+2*3
+2020110000000+25
+@","7
+25"
+IC10905,工科賽,小青的數學作業,"（109 學年度術科第 5 題）
+計算只含數字、+、* 的運算式 (先乘後加)，數字介於 0 到 2^31-1。
+只輸出結果的最後 4 位，且不輸出前導 0。
+
+輸入說明：每行一個運算式 (最多 1500 字元)，輸入 @ 表示結束。
+輸出說明：每個運算式輸出一行結果。",2,Active,Python,"while True:
+    s = input().strip()
+    if s == ""@"":
+        break
+    total = 0
+    for term in s.split(""+""):
+        prod = 1
+        for f in term.split(""*""):
+            prod = prod * int(f) % 10000
+        total = (total + prod) % 10000
+    print(total)",1,True,"2147483647*2147483647
+100*100
+@","609
+0"
+IC10905,工科賽,小青的數學作業,"（109 學年度術科第 5 題）
+計算只含數字、+、* 的運算式 (先乘後加)，數字介於 0 到 2^31-1。
+只輸出結果的最後 4 位，且不輸出前導 0。
+
+輸入說明：每行一個運算式 (最多 1500 字元)，輸入 @ 表示結束。
+輸出說明：每個運算式輸出一行結果。",2,Active,Python,"while True:
+    s = input().strip()
+    if s == ""@"":
+        break
+    total = 0
+    for term in s.split(""+""):
+        prod = 1
+        for f in term.split(""*""):
+            prod = prod * int(f) % 10000
+        total = (total + prod) % 10000
+    print(total)",2,True,"9999+1
+0*5+007
+1+1*1+1
+@","0
+7
+3"
+IC10906,工科賽,具容錯門檻的圖形標型搜尋,"（109 學年度術科第 6 題）
+在二元圖形中搜尋指定標型。標型最外圍一圈必須完全相同，內部允許最多 T 個點不同。
+座標原點在圖形左下角，x 向右、y 向上。
+
+(原競賽以十六進制檔案表示圖形，本題直接以 0/1 列表示。)
+
+輸入說明：
+第一行 R C，接著 R 行原始圖形 (0/1 字串)；
+再一行 r c，接著 r 行標型；
+最後一行容錯值 T。
+輸出說明：依由上而下、由左而右的順序，每個找到的位置輸出「(x1,y1) (x2,y2)」(左下角與右上角像素座標)；
+沒有找到輸出「找不到」。",3,Active,Python,"def read():
+    r, c = map(int, input().split())
+    return [input().strip() for _ in range(r)], r, c
+
+
+img, R, C = read()
+pat, r, c = read()
+T = int(input())
+found = False
+for i in range(R - r + 1):
+    for j in range(C - c + 1):
+        err = 0
+        for a in range(r):
+            for b in range(c):
+                if img[i + a][j + b] != pat[a][b]:
+                    if a in (0, r - 1) or b in (0, c - 1):
+                        err = T + 1
+                    err += 1
+        if err <= T:
+            found = True
+            print(f""({j},{R - i - r}) ({j + c - 1},{R - 1 - i})"")
+if not found:
+    print(""找不到"")",0,True,"6 8
+11111111
+10001111
+10101000
+10001010
+11111000
+11111111
+3 3
+000
+010
+000
+0","(1,2) (3,4)
+(5,1) (7,3)"
+IC10906,工科賽,具容錯門檻的圖形標型搜尋,"（109 學年度術科第 6 題）
+在二元圖形中搜尋指定標型。標型最外圍一圈必須完全相同，內部允許最多 T 個點不同。
+座標原點在圖形左下角，x 向右、y 向上。
+
+(原競賽以十六進制檔案表示圖形，本題直接以 0/1 列表示。)
+
+輸入說明：
+第一行 R C，接著 R 行原始圖形 (0/1 字串)；
+再一行 r c，接著 r 行標型；
+最後一行容錯值 T。
+輸出說明：依由上而下、由左而右的順序，每個找到的位置輸出「(x1,y1) (x2,y2)」(左下角與右上角像素座標)；
+沒有找到輸出「找不到」。",3,Active,Python,"def read():
+    r, c = map(int, input().split())
+    return [input().strip() for _ in range(r)], r, c
+
+
+img, R, C = read()
+pat, r, c = read()
+T = int(input())
+found = False
+for i in range(R - r + 1):
+    for j in range(C - c + 1):
+        err = 0
+        for a in range(r):
+            for b in range(c):
+                if img[i + a][j + b] != pat[a][b]:
+                    if a in (0, r - 1) or b in (0, c - 1):
+                        err = T + 1
+                    err += 1
+        if err <= T:
+            found = True
+            print(f""({j},{R - i - r}) ({j + c - 1},{R - 1 - i})"")
+if not found:
+    print(""找不到"")",1,True,"5 6
+000000
+011110
+010010
+011110
+000000
+3 4
+1111
+1001
+1111
+0","(1,1) (4,3)"
+IC10906,工科賽,具容錯門檻的圖形標型搜尋,"（109 學年度術科第 6 題）
+在二元圖形中搜尋指定標型。標型最外圍一圈必須完全相同，內部允許最多 T 個點不同。
+座標原點在圖形左下角，x 向右、y 向上。
+
+(原競賽以十六進制檔案表示圖形，本題直接以 0/1 列表示。)
+
+輸入說明：
+第一行 R C，接著 R 行原始圖形 (0/1 字串)；
+再一行 r c，接著 r 行標型；
+最後一行容錯值 T。
+輸出說明：依由上而下、由左而右的順序，每個找到的位置輸出「(x1,y1) (x2,y2)」(左下角與右上角像素座標)；
+沒有找到輸出「找不到」。",3,Active,Python,"def read():
+    r, c = map(int, input().split())
+    return [input().strip() for _ in range(r)], r, c
+
+
+img, R, C = read()
+pat, r, c = read()
+T = int(input())
+found = False
+for i in range(R - r + 1):
+    for j in range(C - c + 1):
+        err = 0
+        for a in range(r):
+            for b in range(c):
+                if img[i + a][j + b] != pat[a][b]:
+                    if a in (0, r - 1) or b in (0, c - 1):
+                        err = T + 1
+                    err += 1
+        if err <= T:
+            found = True
+            print(f""({j},{R - i - r}) ({j + c - 1},{R - 1 - i})"")
+if not found:
+    print(""找不到"")",2,True,"4 4
+0000
+0100
+0000
+0000
+3 3
+000
+000
+000
+1","(0,1) (2,3)"
+IC10906,工科賽,具容錯門檻的圖形標型搜尋,"（109 學年度術科第 6 題）
+在二元圖形中搜尋指定標型。標型最外圍一圈必須完全相同，內部允許最多 T 個點不同。
+座標原點在圖形左下角，x 向右、y 向上。
+
+(原競賽以十六進制檔案表示圖形，本題直接以 0/1 列表示。)
+
+輸入說明：
+第一行 R C，接著 R 行原始圖形 (0/1 字串)；
+再一行 r c，接著 r 行標型；
+最後一行容錯值 T。
+輸出說明：依由上而下、由左而右的順序，每個找到的位置輸出「(x1,y1) (x2,y2)」(左下角與右上角像素座標)；
+沒有找到輸出「找不到」。",3,Active,Python,"def read():
+    r, c = map(int, input().split())
+    return [input().strip() for _ in range(r)], r, c
+
+
+img, R, C = read()
+pat, r, c = read()
+T = int(input())
+found = False
+for i in range(R - r + 1):
+    for j in range(C - c + 1):
+        err = 0
+        for a in range(r):
+            for b in range(c):
+                if img[i + a][j + b] != pat[a][b]:
+                    if a in (0, r - 1) or b in (0, c - 1):
+                        err = T + 1
+                    err += 1
+        if err <= T:
+            found = True
+            print(f""({j},{R - i - r}) ({j + c - 1},{R - 1 - i})"")
+if not found:
+    print(""找不到"")",3,True,"3 3
+111
+111
+111
+2 2
+00
+00
+0",找不到
+IC11001,工科賽,水平主桿樹總長度,"（110 學年度術科第 1 題）
+用一條水平主桿連接平面上的 7 個節點：主桿的 x 範圍由最左到最右節點，
+y 座標為 7 個節點 y 座標平均值的整數部分。每個節點再以垂直線接到主桿。
+求主桿與所有垂直線的總長度。
+
+輸入說明：7 行，每行「x y」(2~9 的整數，任兩點的 x 或 y 不相同)。
+輸出說明：總長度 (網格數)。",1,Active,Python,"pts = [tuple(map(int, input().split())) for _ in range(7)]
+y = sum(p[1] for p in pts) // 7
+xs = [p[0] for p in pts]
+print(max(xs) - min(xs) + sum(abs(p[1] - y) for p in pts))",0,True,"2 3
+3 7
+4 5
+5 9
+6 2
+7 8
+9 4",22
+IC11001,工科賽,水平主桿樹總長度,"（110 學年度術科第 1 題）
+用一條水平主桿連接平面上的 7 個節點：主桿的 x 範圍由最左到最右節點，
+y 座標為 7 個節點 y 座標平均值的整數部分。每個節點再以垂直線接到主桿。
+求主桿與所有垂直線的總長度。
+
+輸入說明：7 行，每行「x y」(2~9 的整數，任兩點的 x 或 y 不相同)。
+輸出說明：總長度 (網格數)。",1,Active,Python,"pts = [tuple(map(int, input().split())) for _ in range(7)]
+y = sum(p[1] for p in pts) // 7
+xs = [p[0] for p in pts]
+print(max(xs) - min(xs) + sum(abs(p[1] - y) for p in pts))",1,True,"9 9
+8 8
+7 7
+6 6
+5 5
+4 4
+3 2",20
+IC11001,工科賽,水平主桿樹總長度,"（110 學年度術科第 1 題）
+用一條水平主桿連接平面上的 7 個節點：主桿的 x 範圍由最左到最右節點，
+y 座標為 7 個節點 y 座標平均值的整數部分。每個節點再以垂直線接到主桿。
+求主桿與所有垂直線的總長度。
+
+輸入說明：7 行，每行「x y」(2~9 的整數，任兩點的 x 或 y 不相同)。
+輸出說明：總長度 (網格數)。",1,Active,Python,"pts = [tuple(map(int, input().split())) for _ in range(7)]
+y = sum(p[1] for p in pts) // 7
+xs = [p[0] for p in pts]
+print(max(xs) - min(xs) + sum(abs(p[1] - y) for p in pts))",2,True,"2 9
+3 2
+4 8
+5 3
+6 7
+7 4
+8 6",22
+IC11002,工科賽,密碼強度分析器,"（110 學年度術科第 2 題）
+密碼只含小寫字母與數字。「strong」需同時符合：長度至少 12、同時有字母與數字、字母數多於數字數。
+其餘皆為「weak」。
+
+輸入說明：多行，每行一個密碼。
+輸出說明：長度不在 8~20 時輸出「請重新輸入」；否則輸出「字母數,數字數 strong」或「字母數,數字數 weak」。",1,Active,Python,"import sys
+
+for s in sys.stdin.read().split():
+    if not 8 <= len(s) <= 20:
+        print(""請重新輸入"")
+        continue
+    a = sum(c.isalpha() for c in s)
+    d = len(s) - a
+    print(f""{a},{d}"", ""strong"" if len(s) >= 12 and a > d > 0 else ""weak"")",0,True,"gofor78home91
+12win793","9,4 strong
+3,5 weak"
+IC11002,工科賽,密碼強度分析器,"（110 學年度術科第 2 題）
+密碼只含小寫字母與數字。「strong」需同時符合：長度至少 12、同時有字母與數字、字母數多於數字數。
+其餘皆為「weak」。
+
+輸入說明：多行，每行一個密碼。
+輸出說明：長度不在 8~20 時輸出「請重新輸入」；否則輸出「字母數,數字數 strong」或「字母數,數字數 weak」。",1,Active,Python,"import sys
+
+for s in sys.stdin.read().split():
+    if not 8 <= len(s) <= 20:
+        print(""請重新輸入"")
+        continue
+    a = sum(c.isalpha() for c in s)
+    d = len(s) - a
+    print(f""{a},{d}"", ""strong"" if len(s) >= 12 and a > d > 0 else ""weak"")",1,True,"abcdefghijkl
+123456789012","12,0 weak
+0,12 weak"
+IC11002,工科賽,密碼強度分析器,"（110 學年度術科第 2 題）
+密碼只含小寫字母與數字。「strong」需同時符合：長度至少 12、同時有字母與數字、字母數多於數字數。
+其餘皆為「weak」。
+
+輸入說明：多行，每行一個密碼。
+輸出說明：長度不在 8~20 時輸出「請重新輸入」；否則輸出「字母數,數字數 strong」或「字母數,數字數 weak」。",1,Active,Python,"import sys
+
+for s in sys.stdin.read().split():
+    if not 8 <= len(s) <= 20:
+        print(""請重新輸入"")
+        continue
+    a = sum(c.isalpha() for c in s)
+    d = len(s) - a
+    print(f""{a},{d}"", ""strong"" if len(s) >= 12 and a > d > 0 else ""weak"")",2,True,"abc123
+abcdefg123456
+abcdefghij1234567890x","請重新輸入
+7,6 strong
+請重新輸入"
+IC11002,工科賽,密碼強度分析器,"（110 學年度術科第 2 題）
+密碼只含小寫字母與數字。「strong」需同時符合：長度至少 12、同時有字母與數字、字母數多於數字數。
+其餘皆為「weak」。
+
+輸入說明：多行，每行一個密碼。
+輸出說明：長度不在 8~20 時輸出「請重新輸入」；否則輸出「字母數,數字數 strong」或「字母數,數字數 weak」。",1,Active,Python,"import sys
+
+for s in sys.stdin.read().split():
+    if not 8 <= len(s) <= 20:
+        print(""請重新輸入"")
+        continue
+    a = sum(c.isalpha() for c in s)
+    d = len(s) - a
+    print(f""{a},{d}"", ""strong"" if len(s) >= 12 and a > d > 0 else ""weak"")",3,True,abcdef123456,"6,6 weak"
+IC11003,工科賽,費氏數列兩項相加,"（110 學年度術科第 3 題）
+費氏數列為 0, 1, 1, 2, 3, 5, 8, ... (第 1 項為 0)。
+產生第 1 到第 92 項，再把使用者指定的兩項相加。請自行撰寫，不使用現成套件。
+
+輸入說明：一行兩個整數 a b (1~92)。
+輸出說明：三行，依序為第 a 項、第 b 項、兩項之和。",1,Active,Python,"f = [0, 1]
+while len(f) < 92:
+    f.append(f[-1] + f[-2])
+a, b = map(int, input().split())
+print(f[a - 1])
+print(f[b - 1])
+print(f[a - 1] + f[b - 1])",0,True,1 2,"0
+1
+1"
+IC11003,工科賽,費氏數列兩項相加,"（110 學年度術科第 3 題）
+費氏數列為 0, 1, 1, 2, 3, 5, 8, ... (第 1 項為 0)。
+產生第 1 到第 92 項，再把使用者指定的兩項相加。請自行撰寫，不使用現成套件。
+
+輸入說明：一行兩個整數 a b (1~92)。
+輸出說明：三行，依序為第 a 項、第 b 項、兩項之和。",1,Active,Python,"f = [0, 1]
+while len(f) < 92:
+    f.append(f[-1] + f[-2])
+a, b = map(int, input().split())
+print(f[a - 1])
+print(f[b - 1])
+print(f[a - 1] + f[b - 1])",1,True,10 11,"34
+55
+89"
+IC11003,工科賽,費氏數列兩項相加,"（110 學年度術科第 3 題）
+費氏數列為 0, 1, 1, 2, 3, 5, 8, ... (第 1 項為 0)。
+產生第 1 到第 92 項，再把使用者指定的兩項相加。請自行撰寫，不使用現成套件。
+
+輸入說明：一行兩個整數 a b (1~92)。
+輸出說明：三行，依序為第 a 項、第 b 項、兩項之和。",1,Active,Python,"f = [0, 1]
+while len(f) < 92:
+    f.append(f[-1] + f[-2])
+a, b = map(int, input().split())
+print(f[a - 1])
+print(f[b - 1])
+print(f[a - 1] + f[b - 1])",2,True,92 91,"4660046610375530309
+2880067194370816120
+7540113804746346429"
+IC11003,工科賽,費氏數列兩項相加,"（110 學年度術科第 3 題）
+費氏數列為 0, 1, 1, 2, 3, 5, 8, ... (第 1 項為 0)。
+產生第 1 到第 92 項，再把使用者指定的兩項相加。請自行撰寫，不使用現成套件。
+
+輸入說明：一行兩個整數 a b (1~92)。
+輸出說明：三行，依序為第 a 項、第 b 項、兩項之和。",1,Active,Python,"f = [0, 1]
+while len(f) < 92:
+    f.append(f[-1] + f[-2])
+a, b = map(int, input().split())
+print(f[a - 1])
+print(f[b - 1])
+print(f[a - 1] + f[b - 1])",3,True,50 50,"7778742049
+7778742049
+15557484098"
+IC11004,工科賽,最小路徑和,"（110 學年度術科第 4 題）
+數字地圖從左上角走到右下角，只能向右或向下，經過格子的數字總和越小越好。
+
+輸入說明：第一行列數 R 與行數 C；接著 R 行各 C 個個位數。
+輸出說明：R + C < 8 時，先輸出所有路徑 (每行一條，以經過的數字串表示；依「先向右」的順序列舉)。
+接著輸出「最小路徑: 數字串」與「最小路徑和: 值」。多條最小路徑時取列舉順序中的第一條。",2,Active,Python,"R, C = map(int, input().split())
+g = [input().split() for _ in range(R)]
+best = [[0] * (C + 1) for _ in range(R + 1)]
+for i in range(R - 1, -1, -1):
+    for j in range(C - 1, -1, -1):
+        nxt = [best[a][b] for a, b in ((i, j + 1), (i + 1, j)) if a < R and b < C]
+        best[i][j] = int(g[i][j]) + min(nxt, default=0)
+
+
+def walk(i, j, s):
+    s += g[i][j]
+    if i == R - 1 and j == C - 1:
+        print(s)
+    if j + 1 < C:
+        walk(i, j + 1, s)
+    if i + 1 < R:
+        walk(i + 1, j, s)
+
+
+if R + C < 8:
+    walk(0, 0, """")
+i = j = 0
+path = g[0][0]
+while (i, j) != (R - 1, C - 1):
+    if j + 1 < C and (i + 1 >= R or best[i][j + 1] <= best[i + 1][j]):
+        j += 1
+    else:
+        i += 1
+    path += g[i][j]
+print(f""最小路徑: {path}"")
+print(f""最小路徑和: {best[0][0]}"")",0,True,"3 4
+2 1 1 4
+5 3 1 3
+4 2 2 1","211431
+211131
+211121
+213131
+213121
+213221
+253131
+253121
+253221
+254221
+最小路徑: 211121
+最小路徑和: 8"
+IC11004,工科賽,最小路徑和,"（110 學年度術科第 4 題）
+數字地圖從左上角走到右下角，只能向右或向下，經過格子的數字總和越小越好。
+
+輸入說明：第一行列數 R 與行數 C；接著 R 行各 C 個個位數。
+輸出說明：R + C < 8 時，先輸出所有路徑 (每行一條，以經過的數字串表示；依「先向右」的順序列舉)。
+接著輸出「最小路徑: 數字串」與「最小路徑和: 值」。多條最小路徑時取列舉順序中的第一條。",2,Active,Python,"R, C = map(int, input().split())
+g = [input().split() for _ in range(R)]
+best = [[0] * (C + 1) for _ in range(R + 1)]
+for i in range(R - 1, -1, -1):
+    for j in range(C - 1, -1, -1):
+        nxt = [best[a][b] for a, b in ((i, j + 1), (i + 1, j)) if a < R and b < C]
+        best[i][j] = int(g[i][j]) + min(nxt, default=0)
+
+
+def walk(i, j, s):
+    s += g[i][j]
+    if i == R - 1 and j == C - 1:
+        print(s)
+    if j + 1 < C:
+        walk(i, j + 1, s)
+    if i + 1 < R:
+        walk(i + 1, j, s)
+
+
+if R + C < 8:
+    walk(0, 0, """")
+i = j = 0
+path = g[0][0]
+while (i, j) != (R - 1, C - 1):
+    if j + 1 < C and (i + 1 >= R or best[i][j + 1] <= best[i + 1][j]):
+        j += 1
+    else:
+        i += 1
+    path += g[i][j]
+print(f""最小路徑: {path}"")
+print(f""最小路徑和: {best[0][0]}"")",1,True,"2 2
+1 2
+2 1","121
+121
+最小路徑: 121
+最小路徑和: 4"
+IC11004,工科賽,最小路徑和,"（110 學年度術科第 4 題）
+數字地圖從左上角走到右下角，只能向右或向下，經過格子的數字總和越小越好。
+
+輸入說明：第一行列數 R 與行數 C；接著 R 行各 C 個個位數。
+輸出說明：R + C < 8 時，先輸出所有路徑 (每行一條，以經過的數字串表示；依「先向右」的順序列舉)。
+接著輸出「最小路徑: 數字串」與「最小路徑和: 值」。多條最小路徑時取列舉順序中的第一條。",2,Active,Python,"R, C = map(int, input().split())
+g = [input().split() for _ in range(R)]
+best = [[0] * (C + 1) for _ in range(R + 1)]
+for i in range(R - 1, -1, -1):
+    for j in range(C - 1, -1, -1):
+        nxt = [best[a][b] for a, b in ((i, j + 1), (i + 1, j)) if a < R and b < C]
+        best[i][j] = int(g[i][j]) + min(nxt, default=0)
+
+
+def walk(i, j, s):
+    s += g[i][j]
+    if i == R - 1 and j == C - 1:
+        print(s)
+    if j + 1 < C:
+        walk(i, j + 1, s)
+    if i + 1 < R:
+        walk(i + 1, j, s)
+
+
+if R + C < 8:
+    walk(0, 0, """")
+i = j = 0
+path = g[0][0]
+while (i, j) != (R - 1, C - 1):
+    if j + 1 < C and (i + 1 >= R or best[i][j + 1] <= best[i + 1][j]):
+        j += 1
+    else:
+        i += 1
+    path += g[i][j]
+print(f""最小路徑: {path}"")
+print(f""最小路徑和: {best[0][0]}"")",2,True,"4 5
+1 3 1 5 9
+2 1 7 1 1
+8 1 1 9 2
+4 4 1 1 1","最小路徑: 12111111
+最小路徑和: 9"
+IC11005,工科賽,簽名字元相似度 (投影法),"（110 學年度術科第 5 題）
+比較兩個 N×N 二元圖形 (0 為黑、1 為白)：
+1. 分別做 x 軸 (每一行) 與 y 軸 (每一列) 投影：黑點個數，初始值為 1。
+2. 同座標的兩個投影值以「小者 / 大者」得到該座標相似度。
+3. x 軸相似度為各座標平均，y 軸亦同。
+4. 整體相似度 = x 軸相似度 × y 軸相似度。
+(原競賽圖形為 32×32。)
+
+輸入說明：第一行 N；接著 N 行圖形一、N 行圖形二 (0/1 字串)。
+輸出說明：相似度，小數五位。",2,Active,Python,"n = int(input())
+a = [input().strip() for _ in range(n)]
+b = [input().strip() for _ in range(n)]
+
+
+def proj(g):
+    return ([1 + col.count(""0"") for col in zip(*g)], [1 + row.count(""0"") for row in g])
+
+
+res = 1
+for p, q in zip(proj(a), proj(b)):
+    res *= sum(min(u, v) / max(u, v) for u, v in zip(p, q)) / n
+print(f""{res:.5f}"")",0,True,"4
+1111
+1001
+1001
+1111
+1111
+1001
+1001
+1111",1.00000
+IC11005,工科賽,簽名字元相似度 (投影法),"（110 學年度術科第 5 題）
+比較兩個 N×N 二元圖形 (0 為黑、1 為白)：
+1. 分別做 x 軸 (每一行) 與 y 軸 (每一列) 投影：黑點個數，初始值為 1。
+2. 同座標的兩個投影值以「小者 / 大者」得到該座標相似度。
+3. x 軸相似度為各座標平均，y 軸亦同。
+4. 整體相似度 = x 軸相似度 × y 軸相似度。
+(原競賽圖形為 32×32。)
+
+輸入說明：第一行 N；接著 N 行圖形一、N 行圖形二 (0/1 字串)。
+輸出說明：相似度，小數五位。",2,Active,Python,"n = int(input())
+a = [input().strip() for _ in range(n)]
+b = [input().strip() for _ in range(n)]
+
+
+def proj(g):
+    return ([1 + col.count(""0"") for col in zip(*g)], [1 + row.count(""0"") for row in g])
+
+
+res = 1
+for p, q in zip(proj(a), proj(b)):
+    res *= sum(min(u, v) / max(u, v) for u, v in zip(p, q)) / n
+print(f""{res:.5f}"")",1,True,"5
+00000
+11011
+11011
+11011
+00000
+00000
+11011
+11011
+11011
+11111",0.58333
+IC11005,工科賽,簽名字元相似度 (投影法),"（110 學年度術科第 5 題）
+比較兩個 N×N 二元圖形 (0 為黑、1 為白)：
+1. 分別做 x 軸 (每一行) 與 y 軸 (每一列) 投影：黑點個數，初始值為 1。
+2. 同座標的兩個投影值以「小者 / 大者」得到該座標相似度。
+3. x 軸相似度為各座標平均，y 軸亦同。
+4. 整體相似度 = x 軸相似度 × y 軸相似度。
+(原競賽圖形為 32×32。)
+
+輸入說明：第一行 N；接著 N 行圖形一、N 行圖形二 (0/1 字串)。
+輸出說明：相似度，小數五位。",2,Active,Python,"n = int(input())
+a = [input().strip() for _ in range(n)]
+b = [input().strip() for _ in range(n)]
+
+
+def proj(g):
+    return ([1 + col.count(""0"") for col in zip(*g)], [1 + row.count(""0"") for row in g])
+
+
+res = 1
+for p, q in zip(proj(a), proj(b)):
+    res *= sum(min(u, v) / max(u, v) for u, v in zip(p, q)) / n
+print(f""{res:.5f}"")",2,True,"4
+0000
+1111
+1111
+1111
+1110
+1110
+1110
+1110",0.22562
+IC11006,工科賽,共享停車位,"（110 學年度術科第 6 題）
+狹長停車場只有一個出入口 (後進先出)，同一時間只允許一輛車進出。
+排隊的車依抵達時間考慮：只有當場內最後一輛車不存在，或自己預計比它早離開時才能駛入。
+抵達時間等於場內車輛離開時間時，先讓它離開再進入。抵達時間相同時依排隊順序考慮。
+
+輸入說明：多行 (1~10 行)，每行「in out」(1<=in<out<=100)。
+輸出說明：成功使用車位的車輛數。",2,Active,Python,"import sys
+
+cars = [tuple(map(int, l.split())) for l in sys.stdin.read().splitlines() if l.strip()]
+stack, count = [], 0
+for a, b in sorted(cars, key=lambda c: c[0]):
+    while stack and stack[-1] <= a:
+        stack.pop()
+    if not stack or b < stack[-1]:
+        stack.append(b)
+        count += 1
+print(count)",0,True,"1 10
+2 5
+3 7
+6 9",3
+IC11006,工科賽,共享停車位,"（110 學年度術科第 6 題）
+狹長停車場只有一個出入口 (後進先出)，同一時間只允許一輛車進出。
+排隊的車依抵達時間考慮：只有當場內最後一輛車不存在，或自己預計比它早離開時才能駛入。
+抵達時間等於場內車輛離開時間時，先讓它離開再進入。抵達時間相同時依排隊順序考慮。
+
+輸入說明：多行 (1~10 行)，每行「in out」(1<=in<out<=100)。
+輸出說明：成功使用車位的車輛數。",2,Active,Python,"import sys
+
+cars = [tuple(map(int, l.split())) for l in sys.stdin.read().splitlines() if l.strip()]
+stack, count = [], 0
+for a, b in sorted(cars, key=lambda c: c[0]):
+    while stack and stack[-1] <= a:
+        stack.pop()
+    if not stack or b < stack[-1]:
+        stack.append(b)
+        count += 1
+print(count)",1,True,"1 10
+2 5
+2 7
+3 6",2
+IC11006,工科賽,共享停車位,"（110 學年度術科第 6 題）
+狹長停車場只有一個出入口 (後進先出)，同一時間只允許一輛車進出。
+排隊的車依抵達時間考慮：只有當場內最後一輛車不存在，或自己預計比它早離開時才能駛入。
+抵達時間等於場內車輛離開時間時，先讓它離開再進入。抵達時間相同時依排隊順序考慮。
+
+輸入說明：多行 (1~10 行)，每行「in out」(1<=in<out<=100)。
+輸出說明：成功使用車位的車輛數。",2,Active,Python,"import sys
+
+cars = [tuple(map(int, l.split())) for l in sys.stdin.read().splitlines() if l.strip()]
+stack, count = [], 0
+for a, b in sorted(cars, key=lambda c: c[0]):
+    while stack and stack[-1] <= a:
+        stack.pop()
+    if not stack or b < stack[-1]:
+        stack.append(b)
+        count += 1
+print(count)",2,True,"1 3
+3 5
+5 7
+7 10",4
+IC11006,工科賽,共享停車位,"（110 學年度術科第 6 題）
+狹長停車場只有一個出入口 (後進先出)，同一時間只允許一輛車進出。
+排隊的車依抵達時間考慮：只有當場內最後一輛車不存在，或自己預計比它早離開時才能駛入。
+抵達時間等於場內車輛離開時間時，先讓它離開再進入。抵達時間相同時依排隊順序考慮。
+
+輸入說明：多行 (1~10 行)，每行「in out」(1<=in<out<=100)。
+輸出說明：成功使用車位的車輛數。",2,Active,Python,"import sys
+
+cars = [tuple(map(int, l.split())) for l in sys.stdin.read().splitlines() if l.strip()]
+stack, count = [], 0
+for a, b in sorted(cars, key=lambda c: c[0]):
+    while stack and stack[-1] <= a:
+        stack.pop()
+    if not stack or b < stack[-1]:
+        stack.append(b)
+        count += 1
+print(count)",3,True,1 100,1
+IC11101,工科賽,矩陣次方求費氏數列,"（111 學年度術科第 1 題）
+A = [[1,1],[1,0]]，則 A^n = [[F(n+1), F(n)], [F(n), F(n-1)]]，其中 F(1)=F(2)=1。
+請用矩陣乘法計算 A^n。
+
+輸入說明：一個整數 n (1<=n<=90)。
+輸出說明：兩行，各兩個數 (空格分隔)。",1,Active,Python,"def mul(x, y):
+    return [[sum(x[i][k] * y[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+
+
+n = int(input())
+r, a = [[1, 0], [0, 1]], [[1, 1], [1, 0]]
+while n:
+    if n & 1:
+        r = mul(r, a)
+    a = mul(a, a)
+    n >>= 1
+for row in r:
+    print(*row)",0,True,10,"89 55
+55 34"
+IC11101,工科賽,矩陣次方求費氏數列,"（111 學年度術科第 1 題）
+A = [[1,1],[1,0]]，則 A^n = [[F(n+1), F(n)], [F(n), F(n-1)]]，其中 F(1)=F(2)=1。
+請用矩陣乘法計算 A^n。
+
+輸入說明：一個整數 n (1<=n<=90)。
+輸出說明：兩行，各兩個數 (空格分隔)。",1,Active,Python,"def mul(x, y):
+    return [[sum(x[i][k] * y[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+
+
+n = int(input())
+r, a = [[1, 0], [0, 1]], [[1, 1], [1, 0]]
+while n:
+    if n & 1:
+        r = mul(r, a)
+    a = mul(a, a)
+    n >>= 1
+for row in r:
+    print(*row)",1,True,40,"165580141 102334155
+102334155 63245986"
+IC11101,工科賽,矩陣次方求費氏數列,"（111 學年度術科第 1 題）
+A = [[1,1],[1,0]]，則 A^n = [[F(n+1), F(n)], [F(n), F(n-1)]]，其中 F(1)=F(2)=1。
+請用矩陣乘法計算 A^n。
+
+輸入說明：一個整數 n (1<=n<=90)。
+輸出說明：兩行，各兩個數 (空格分隔)。",1,Active,Python,"def mul(x, y):
+    return [[sum(x[i][k] * y[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+
+
+n = int(input())
+r, a = [[1, 0], [0, 1]], [[1, 1], [1, 0]]
+while n:
+    if n & 1:
+        r = mul(r, a)
+    a = mul(a, a)
+    n >>= 1
+for row in r:
+    print(*row)",2,True,90,"4660046610375530309 2880067194370816120
+2880067194370816120 1779979416004714189"
+IC11101,工科賽,矩陣次方求費氏數列,"（111 學年度術科第 1 題）
+A = [[1,1],[1,0]]，則 A^n = [[F(n+1), F(n)], [F(n), F(n-1)]]，其中 F(1)=F(2)=1。
+請用矩陣乘法計算 A^n。
+
+輸入說明：一個整數 n (1<=n<=90)。
+輸出說明：兩行，各兩個數 (空格分隔)。",1,Active,Python,"def mul(x, y):
+    return [[sum(x[i][k] * y[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+
+
+n = int(input())
+r, a = [[1, 0], [0, 1]], [[1, 1], [1, 0]]
+while n:
+    if n & 1:
+        r = mul(r, a)
+    a = mul(a, a)
+    n >>= 1
+for row in r:
+    print(*row)",3,True,1,"1 1
+1 0"
+IC11102,工科賽,S-DES 金鑰產生,"（111 學年度術科第 2 題）
+S-DES 由 10 位元金鑰產生兩支 8 位元金鑰：
+P10 = 3 5 2 7 4 10 1 9 8 6
+P8  = 6 3 7 4 8 5 10 9
+步驟：金鑰經 P10 重排 → 左右各 5 位元分別循環左移 1 位 → 經 P8 得 key1；
+再把 (左移 1 位後的) 兩半各循環左移 2 位 → 經 P8 得 key2。
+(P 表中的數字代表取輸入的第幾個位元。)
+
+輸入說明：一行 10 位元二進制字串。
+輸出說明：兩行「key1=二進制 (十六進制)」、「key2=二進制 (十六進制)」，十六進制為兩位大寫。",2,Active,Python,"def pick(s, table):
+    return """".join(s[i - 1] for i in table)
+
+
+def rot(s, n):
+    return s[n:] + s[:n]
+
+
+k = pick(input().strip(), [3, 5, 2, 7, 4, 10, 1, 9, 8, 6])
+l, r = k[:5], k[5:]
+for name, n in ((""key1"", 1), (""key2"", 2)):
+    l, r = rot(l, n), rot(r, n)
+    key = pick(l + r, [6, 3, 7, 4, 8, 5, 10, 9])
+    print(f""{name}={key} ({int(key, 2):02X})"")",0,True,1100011110,"key1=11101001 (E9)
+key2=10100111 (A7)"
+IC11102,工科賽,S-DES 金鑰產生,"（111 學年度術科第 2 題）
+S-DES 由 10 位元金鑰產生兩支 8 位元金鑰：
+P10 = 3 5 2 7 4 10 1 9 8 6
+P8  = 6 3 7 4 8 5 10 9
+步驟：金鑰經 P10 重排 → 左右各 5 位元分別循環左移 1 位 → 經 P8 得 key1；
+再把 (左移 1 位後的) 兩半各循環左移 2 位 → 經 P8 得 key2。
+(P 表中的數字代表取輸入的第幾個位元。)
+
+輸入說明：一行 10 位元二進制字串。
+輸出說明：兩行「key1=二進制 (十六進制)」、「key2=二進制 (十六進制)」，十六進制為兩位大寫。",2,Active,Python,"def pick(s, table):
+    return """".join(s[i - 1] for i in table)
+
+
+def rot(s, n):
+    return s[n:] + s[:n]
+
+
+k = pick(input().strip(), [3, 5, 2, 7, 4, 10, 1, 9, 8, 6])
+l, r = k[:5], k[5:]
+for name, n in ((""key1"", 1), (""key2"", 2)):
+    l, r = rot(l, n), rot(r, n)
+    key = pick(l + r, [6, 3, 7, 4, 8, 5, 10, 9])
+    print(f""{name}={key} ({int(key, 2):02X})"")",1,True,0010010111,"key1=00101111 (2F)
+key2=11101010 (EA)"
+IC11102,工科賽,S-DES 金鑰產生,"（111 學年度術科第 2 題）
+S-DES 由 10 位元金鑰產生兩支 8 位元金鑰：
+P10 = 3 5 2 7 4 10 1 9 8 6
+P8  = 6 3 7 4 8 5 10 9
+步驟：金鑰經 P10 重排 → 左右各 5 位元分別循環左移 1 位 → 經 P8 得 key1；
+再把 (左移 1 位後的) 兩半各循環左移 2 位 → 經 P8 得 key2。
+(P 表中的數字代表取輸入的第幾個位元。)
+
+輸入說明：一行 10 位元二進制字串。
+輸出說明：兩行「key1=二進制 (十六進制)」、「key2=二進制 (十六進制)」，十六進制為兩位大寫。",2,Active,Python,"def pick(s, table):
+    return """".join(s[i - 1] for i in table)
+
+
+def rot(s, n):
+    return s[n:] + s[:n]
+
+
+k = pick(input().strip(), [3, 5, 2, 7, 4, 10, 1, 9, 8, 6])
+l, r = k[:5], k[5:]
+for name, n in ((""key1"", 1), (""key2"", 2)):
+    l, r = rot(l, n), rot(r, n)
+    key = pick(l + r, [6, 3, 7, 4, 8, 5, 10, 9])
+    print(f""{name}={key} ({int(key, 2):02X})"")",2,True,1111111111,"key1=11111111 (FF)
+key2=11111111 (FF)"
+IC11102,工科賽,S-DES 金鑰產生,"（111 學年度術科第 2 題）
+S-DES 由 10 位元金鑰產生兩支 8 位元金鑰：
+P10 = 3 5 2 7 4 10 1 9 8 6
+P8  = 6 3 7 4 8 5 10 9
+步驟：金鑰經 P10 重排 → 左右各 5 位元分別循環左移 1 位 → 經 P8 得 key1；
+再把 (左移 1 位後的) 兩半各循環左移 2 位 → 經 P8 得 key2。
+(P 表中的數字代表取輸入的第幾個位元。)
+
+輸入說明：一行 10 位元二進制字串。
+輸出說明：兩行「key1=二進制 (十六進制)」、「key2=二進制 (十六進制)」，十六進制為兩位大寫。",2,Active,Python,"def pick(s, table):
+    return """".join(s[i - 1] for i in table)
+
+
+def rot(s, n):
+    return s[n:] + s[:n]
+
+
+k = pick(input().strip(), [3, 5, 2, 7, 4, 10, 1, 9, 8, 6])
+l, r = k[:5], k[5:]
+for name, n in ((""key1"", 1), (""key2"", 2)):
+    l, r = rot(l, n), rot(r, n)
+    key = pick(l + r, [6, 3, 7, 4, 8, 5, 10, 9])
+    print(f""{name}={key} ({int(key, 2):02X})"")",3,True,1010000010,"key1=10100100 (A4)
+key2=01000011 (43)"
+IC11103,工科賽,圖形翻轉與旋轉,"（111 學年度術科第 3 題）
+4x4 方塊圖形 (每格以一個代表顏色的字元表示)，依序執行指定操作：
+H 水平翻轉 (左右互換)、V 垂直翻轉 (上下互換)、CW 順時針轉 90 度、CCW 逆時針轉 90 度。
+
+輸入說明：前四行各四個字元 (空格分隔)；第五行為操作序列 (空格分隔)。
+輸出說明：最後的圖形，四行。",1,Active,Python,"g = [input().split() for _ in range(4)]
+for op in input().split():
+    if op == ""H"":
+        g = [row[::-1] for row in g]
+    elif op == ""V"":
+        g = g[::-1]
+    elif op == ""CW"":
+        g = [list(r) for r in zip(*g[::-1])]
+    elif op == ""CCW"":
+        g = [list(r) for r in zip(*g)][::-1]
+for row in g:
+    print(*row)",0,True,"R G B Y
+Y R G B
+B Y R G
+G B Y R
+H","Y B G R
+B G R Y
+G R Y B
+R Y B G"
+IC11103,工科賽,圖形翻轉與旋轉,"（111 學年度術科第 3 題）
+4x4 方塊圖形 (每格以一個代表顏色的字元表示)，依序執行指定操作：
+H 水平翻轉 (左右互換)、V 垂直翻轉 (上下互換)、CW 順時針轉 90 度、CCW 逆時針轉 90 度。
+
+輸入說明：前四行各四個字元 (空格分隔)；第五行為操作序列 (空格分隔)。
+輸出說明：最後的圖形，四行。",1,Active,Python,"g = [input().split() for _ in range(4)]
+for op in input().split():
+    if op == ""H"":
+        g = [row[::-1] for row in g]
+    elif op == ""V"":
+        g = g[::-1]
+    elif op == ""CW"":
+        g = [list(r) for r in zip(*g[::-1])]
+    elif op == ""CCW"":
+        g = [list(r) for r in zip(*g)][::-1]
+for row in g:
+    print(*row)",1,True,"1 2 3 4
+5 6 7 8
+9 A B C
+D E F G
+CW","D 9 5 1
+E A 6 2
+F B 7 3
+G C 8 4"
+IC11103,工科賽,圖形翻轉與旋轉,"（111 學年度術科第 3 題）
+4x4 方塊圖形 (每格以一個代表顏色的字元表示)，依序執行指定操作：
+H 水平翻轉 (左右互換)、V 垂直翻轉 (上下互換)、CW 順時針轉 90 度、CCW 逆時針轉 90 度。
+
+輸入說明：前四行各四個字元 (空格分隔)；第五行為操作序列 (空格分隔)。
+輸出說明：最後的圖形，四行。",1,Active,Python,"g = [input().split() for _ in range(4)]
+for op in input().split():
+    if op == ""H"":
+        g = [row[::-1] for row in g]
+    elif op == ""V"":
+        g = g[::-1]
+    elif op == ""CW"":
+        g = [list(r) for r in zip(*g[::-1])]
+    elif op == ""CCW"":
+        g = [list(r) for r in zip(*g)][::-1]
+for row in g:
+    print(*row)",2,True,"1 2 3 4
+5 6 7 8
+9 A B C
+D E F G
+CCW V","1 5 9 D
+2 6 A E
+3 7 B F
+4 8 C G"
+IC11103,工科賽,圖形翻轉與旋轉,"（111 學年度術科第 3 題）
+4x4 方塊圖形 (每格以一個代表顏色的字元表示)，依序執行指定操作：
+H 水平翻轉 (左右互換)、V 垂直翻轉 (上下互換)、CW 順時針轉 90 度、CCW 逆時針轉 90 度。
+
+輸入說明：前四行各四個字元 (空格分隔)；第五行為操作序列 (空格分隔)。
+輸出說明：最後的圖形，四行。",1,Active,Python,"g = [input().split() for _ in range(4)]
+for op in input().split():
+    if op == ""H"":
+        g = [row[::-1] for row in g]
+    elif op == ""V"":
+        g = g[::-1]
+    elif op == ""CW"":
+        g = [list(r) for r in zip(*g[::-1])]
+    elif op == ""CCW"":
+        g = [list(r) for r in zip(*g)][::-1]
+for row in g:
+    print(*row)",3,True,"1 2 3 4
+5 6 7 8
+9 A B C
+D E F G
+CW CW H V","1 2 3 4
+5 6 7 8
+9 A B C
+D E F G"
+IC11104,工科賽,雙向循環生產排程,"（111 學年度術科第 4 題）
+生產線有 5 個位置 (編號 0~4，頭尾相接)，左右兩端都能加入與刪除物件。
+空生產線加入的第一個物件放在位置 0 (左=右=0)；之後左邊加入時左端編號減 1、右邊加入時右端編號加 1 (循環)。
+刪除時該端往內縮。
+
+輸入說明：每行一個指令：「1 物件」左邊加入、「2」左邊刪除、「3 物件」右邊加入、「4」右邊刪除、「5」結束。其他指令視為防呆錯誤。
+輸出說明：
+加入成功：「加入X 左=L 右=R」
+刪除成功：「刪除X 左=L 右=R」，刪除後變空則為「刪除X 生產線空的!」
+滿了再加入：「生產線滿了!」；空的再刪除：「生產線空的!」
+錯誤指令：「輸入錯誤」；收到 5 輸出「結束」後停止。",3,Active,Python,"from collections import deque
+
+q, left = deque(), 0
+while True:
+    cmd = input().split()
+    op = cmd[0]
+    if op == ""5"":
+        print(""結束"")
+        break
+    if op in (""1"", ""3"") and len(cmd) == 2:
+        if len(q) == 5:
+            print(""生產線滿了!"")
+            continue
+        if not q:
+            left = 0
+            q.append(cmd[1])
+        elif op == ""1"":
+            left = (left - 1) % 5
+            q.appendleft(cmd[1])
+        else:
+            q.append(cmd[1])
+        print(f""加入{cmd[1]} 左={left} 右={(left + len(q) - 1) % 5}"")
+    elif op in (""2"", ""4"") and len(cmd) == 1:
+        if not q:
+            print(""生產線空的!"")
+            continue
+        if op == ""2"":
+            x = q.popleft()
+            left = (left + 1) % 5
+        else:
+            x = q.pop()
+        print(f""刪除{x} "" + (f""左={left} 右={(left + len(q) - 1) % 5}"" if q else ""生產線空的!""))
+    else:
+        print(""輸入錯誤"")",0,True,"1 11
+1 22
+1 33
+2
+3 99
+3 88
+3 77
+3 66
+4
+2
+2
+2
+2
+4
+3 999
+5","加入11 左=0 右=0
+加入22 左=4 右=0
+加入33 左=3 右=0
+刪除33 左=4 右=0
+加入99 左=4 右=1
+加入88 左=4 右=2
+加入77 左=4 右=3
+生產線滿了!
+刪除77 左=4 右=2
+刪除22 左=0 右=2
+刪除11 左=1 右=2
+刪除99 左=2 右=2
+刪除88 生產線空的!
+生產線空的!
+加入999 左=0 右=0
+結束"
+IC11104,工科賽,雙向循環生產排程,"（111 學年度術科第 4 題）
+生產線有 5 個位置 (編號 0~4，頭尾相接)，左右兩端都能加入與刪除物件。
+空生產線加入的第一個物件放在位置 0 (左=右=0)；之後左邊加入時左端編號減 1、右邊加入時右端編號加 1 (循環)。
+刪除時該端往內縮。
+
+輸入說明：每行一個指令：「1 物件」左邊加入、「2」左邊刪除、「3 物件」右邊加入、「4」右邊刪除、「5」結束。其他指令視為防呆錯誤。
+輸出說明：
+加入成功：「加入X 左=L 右=R」
+刪除成功：「刪除X 左=L 右=R」，刪除後變空則為「刪除X 生產線空的!」
+滿了再加入：「生產線滿了!」；空的再刪除：「生產線空的!」
+錯誤指令：「輸入錯誤」；收到 5 輸出「結束」後停止。",3,Active,Python,"from collections import deque
+
+q, left = deque(), 0
+while True:
+    cmd = input().split()
+    op = cmd[0]
+    if op == ""5"":
+        print(""結束"")
+        break
+    if op in (""1"", ""3"") and len(cmd) == 2:
+        if len(q) == 5:
+            print(""生產線滿了!"")
+            continue
+        if not q:
+            left = 0
+            q.append(cmd[1])
+        elif op == ""1"":
+            left = (left - 1) % 5
+            q.appendleft(cmd[1])
+        else:
+            q.append(cmd[1])
+        print(f""加入{cmd[1]} 左={left} 右={(left + len(q) - 1) % 5}"")
+    elif op in (""2"", ""4"") and len(cmd) == 1:
+        if not q:
+            print(""生產線空的!"")
+            continue
+        if op == ""2"":
+            x = q.popleft()
+            left = (left + 1) % 5
+        else:
+            x = q.pop()
+        print(f""刪除{x} "" + (f""左={left} 右={(left + len(q) - 1) % 5}"" if q else ""生產線空的!""))
+    else:
+        print(""輸入錯誤"")",1,True,"9
+2
+4
+3 A
+4
+1
+1 B
+5","輸入錯誤
+生產線空的!
+生產線空的!
+加入A 左=0 右=0
+刪除A 生產線空的!
+輸入錯誤
+加入B 左=0 右=0
+結束"
+IC11105,工科賽,對稱矩陣遞移閉包與分割值,"（111 學年度術科第 5 題）
+n×n 對稱矩陣的主對角線為 1，其他值在 0~1 之間。
+1. 遞移運算：A[x][y] = 所有 z 中 min(A[x][z], A[z][y]) 的最大值；只要有元素被更新就重複整個矩陣的運算。
+2. 對新矩陣右上三角形 (不含對角線) 的每一列取最大值。
+3. 這些最大值去除重複後由小到大排序，即為分割值。
+
+輸入說明：第一行 n；接著 n 行各 n 個數 (一位小數)。
+輸出說明：先輸出運算後的矩陣 (每列空格分隔，一位小數)，最後一行「分割值: v1 v2 ...」。",3,Active,Python,"n = int(input())
+a = [[float(v) for v in input().split()] for _ in range(n)]
+while True:
+    b = [[max(min(a[x][z], a[z][y]) for z in range(n)) for y in range(n)] for x in range(n)]
+    if b == a:
+        break
+    a = b
+for row in a:
+    print("" "".join(f""{v:.1f}"" for v in row))
+cuts = sorted({max(a[i][i + 1:]) for i in range(n - 1)})
+print(""分割值:"", "" "".join(f""{v:.1f}"" for v in cuts))",0,True,"3
+1 0.8 0.2
+0.8 1 0.5
+0.2 0.5 1","1.0 0.8 0.5
+0.8 1.0 0.5
+0.5 0.5 1.0
+分割值: 0.5 0.8"
+IC11105,工科賽,對稱矩陣遞移閉包與分割值,"（111 學年度術科第 5 題）
+n×n 對稱矩陣的主對角線為 1，其他值在 0~1 之間。
+1. 遞移運算：A[x][y] = 所有 z 中 min(A[x][z], A[z][y]) 的最大值；只要有元素被更新就重複整個矩陣的運算。
+2. 對新矩陣右上三角形 (不含對角線) 的每一列取最大值。
+3. 這些最大值去除重複後由小到大排序，即為分割值。
+
+輸入說明：第一行 n；接著 n 行各 n 個數 (一位小數)。
+輸出說明：先輸出運算後的矩陣 (每列空格分隔，一位小數)，最後一行「分割值: v1 v2 ...」。",3,Active,Python,"n = int(input())
+a = [[float(v) for v in input().split()] for _ in range(n)]
+while True:
+    b = [[max(min(a[x][z], a[z][y]) for z in range(n)) for y in range(n)] for x in range(n)]
+    if b == a:
+        break
+    a = b
+for row in a:
+    print("" "".join(f""{v:.1f}"" for v in row))
+cuts = sorted({max(a[i][i + 1:]) for i in range(n - 1)})
+print(""分割值:"", "" "".join(f""{v:.1f}"" for v in cuts))",1,True,"5
+1 0.8 0 0.1 0.2
+0.8 1 0.4 0 0.9
+0 0.4 1 0 0
+0.1 0 0 1 0.5
+0.2 0.9 0 0.5 1","1.0 0.8 0.4 0.5 0.8
+0.8 1.0 0.4 0.5 0.9
+0.4 0.4 1.0 0.4 0.4
+0.5 0.5 0.4 1.0 0.5
+0.8 0.9 0.4 0.5 1.0
+分割值: 0.4 0.5 0.8 0.9"
+IC11105,工科賽,對稱矩陣遞移閉包與分割值,"（111 學年度術科第 5 題）
+n×n 對稱矩陣的主對角線為 1，其他值在 0~1 之間。
+1. 遞移運算：A[x][y] = 所有 z 中 min(A[x][z], A[z][y]) 的最大值；只要有元素被更新就重複整個矩陣的運算。
+2. 對新矩陣右上三角形 (不含對角線) 的每一列取最大值。
+3. 這些最大值去除重複後由小到大排序，即為分割值。
+
+輸入說明：第一行 n；接著 n 行各 n 個數 (一位小數)。
+輸出說明：先輸出運算後的矩陣 (每列空格分隔，一位小數)，最後一行「分割值: v1 v2 ...」。",3,Active,Python,"n = int(input())
+a = [[float(v) for v in input().split()] for _ in range(n)]
+while True:
+    b = [[max(min(a[x][z], a[z][y]) for z in range(n)) for y in range(n)] for x in range(n)]
+    if b == a:
+        break
+    a = b
+for row in a:
+    print("" "".join(f""{v:.1f}"" for v in row))
+cuts = sorted({max(a[i][i + 1:]) for i in range(n - 1)})
+print(""分割值:"", "" "".join(f""{v:.1f}"" for v in cuts))",2,True,"4
+1 0 0 0.9
+0 1 0.7 0
+0 0.7 1 0.3
+0.9 0 0.3 1","1.0 0.3 0.3 0.9
+0.3 1.0 0.7 0.3
+0.3 0.7 1.0 0.3
+0.9 0.3 0.3 1.0
+分割值: 0.3 0.7 0.9"
+IC11106,工科賽,質因數分解與最大公因數,"（111 學年度術科第 6 題）
+對兩個正整數 a、b：(1) 寫出各自的質因數乘積式 (由小到大，次方 2 以上用 ^ 表示)；
+(2) 求最大公因數；(3) 判斷最大公因數是否為質數 (1 不算)，是輸出 Y，否則 N。
+
+輸入說明：多行，每行兩個整數 a b (2~2147483647)。
+輸出說明：每行輸出「a分解式, b分解式, gcd, Y或N」(逗號後空一格)。",2,Active,Python,"import sys
+from math import gcd
+
+
+def factor(n):
+    res, d = [], 2
+    while d * d <= n:
+        e = 0
+        while n % d == 0:
+            n //= d
+            e += 1
+        if e:
+            res.append((d, e))
+        d += 1
+    if n > 1:
+        res.append((n, 1))
+    return res
+
+
+def text(n):
+    return ""*"".join(f""{p}^{e}"" if e > 1 else str(p) for p, e in factor(n))
+
+
+for line in sys.stdin.read().splitlines():
+    a, b = map(int, line.split())
+    g = gcd(a, b)
+    f = factor(g)
+    prime = len(f) == 1 and f[0][1] == 1
+    print(f""{text(a)}, {text(b)}, {g}, {'Y' if prime else 'N'}"")",0,True,"32820 100
+288 3888
+12 18
+18 15","2^2*3*5*547, 2^2*5^2, 20, N
+2^5*3^2, 2^4*3^5, 144, N
+2^2*3, 2*3^2, 6, N
+2*3^2, 3*5, 3, Y"
+IC11106,工科賽,質因數分解與最大公因數,"（111 學年度術科第 6 題）
+對兩個正整數 a、b：(1) 寫出各自的質因數乘積式 (由小到大，次方 2 以上用 ^ 表示)；
+(2) 求最大公因數；(3) 判斷最大公因數是否為質數 (1 不算)，是輸出 Y，否則 N。
+
+輸入說明：多行，每行兩個整數 a b (2~2147483647)。
+輸出說明：每行輸出「a分解式, b分解式, gcd, Y或N」(逗號後空一格)。",2,Active,Python,"import sys
+from math import gcd
+
+
+def factor(n):
+    res, d = [], 2
+    while d * d <= n:
+        e = 0
+        while n % d == 0:
+            n //= d
+            e += 1
+        if e:
+            res.append((d, e))
+        d += 1
+    if n > 1:
+        res.append((n, 1))
+    return res
+
+
+def text(n):
+    return ""*"".join(f""{p}^{e}"" if e > 1 else str(p) for p, e in factor(n))
+
+
+for line in sys.stdin.read().splitlines():
+    a, b = map(int, line.split())
+    g = gcd(a, b)
+    f = factor(g)
+    prime = len(f) == 1 and f[0][1] == 1
+    print(f""{text(a)}, {text(b)}, {g}, {'Y' if prime else 'N'}"")",1,True,2147483647 2,"2147483647, 2, 1, N"
+IC11106,工科賽,質因數分解與最大公因數,"（111 學年度術科第 6 題）
+對兩個正整數 a、b：(1) 寫出各自的質因數乘積式 (由小到大，次方 2 以上用 ^ 表示)；
+(2) 求最大公因數；(3) 判斷最大公因數是否為質數 (1 不算)，是輸出 Y，否則 N。
+
+輸入說明：多行，每行兩個整數 a b (2~2147483647)。
+輸出說明：每行輸出「a分解式, b分解式, gcd, Y或N」(逗號後空一格)。",2,Active,Python,"import sys
+from math import gcd
+
+
+def factor(n):
+    res, d = [], 2
+    while d * d <= n:
+        e = 0
+        while n % d == 0:
+            n //= d
+            e += 1
+        if e:
+            res.append((d, e))
+        d += 1
+    if n > 1:
+        res.append((n, 1))
+    return res
+
+
+def text(n):
+    return ""*"".join(f""{p}^{e}"" if e > 1 else str(p) for p, e in factor(n))
+
+
+for line in sys.stdin.read().splitlines():
+    a, b = map(int, line.split())
+    g = gcd(a, b)
+    f = factor(g)
+    prime = len(f) == 1 and f[0][1] == 1
+    print(f""{text(a)}, {text(b)}, {g}, {'Y' if prime else 'N'}"")",2,True,1024 2147483646,"2^10, 2*3^2*7*11*31*151*331, 2, Y"
+IC11106,工科賽,質因數分解與最大公因數,"（111 學年度術科第 6 題）
+對兩個正整數 a、b：(1) 寫出各自的質因數乘積式 (由小到大，次方 2 以上用 ^ 表示)；
+(2) 求最大公因數；(3) 判斷最大公因數是否為質數 (1 不算)，是輸出 Y，否則 N。
+
+輸入說明：多行，每行兩個整數 a b (2~2147483647)。
+輸出說明：每行輸出「a分解式, b分解式, gcd, Y或N」(逗號後空一格)。",2,Active,Python,"import sys
+from math import gcd
+
+
+def factor(n):
+    res, d = [], 2
+    while d * d <= n:
+        e = 0
+        while n % d == 0:
+            n //= d
+            e += 1
+        if e:
+            res.append((d, e))
+        d += 1
+    if n > 1:
+        res.append((n, 1))
+    return res
+
+
+def text(n):
+    return ""*"".join(f""{p}^{e}"" if e > 1 else str(p) for p, e in factor(n))
+
+
+for line in sys.stdin.read().splitlines():
+    a, b = map(int, line.split())
+    g = gcd(a, b)
+    f = factor(g)
+    prime = len(f) == 1 and f[0][1] == 1
+    print(f""{text(a)}, {text(b)}, {g}, {'Y' if prime else 'N'}"")",3,True,97 97,"97, 97, 97, Y"
+IC11201,工科賽,黑洞數,"（112 學年度術科第 1 題）
+三位數或四位數 (數字不完全相同) 反覆做「數字由大到小排列 - 由小到大排列」，最後會固定在某個數，稱為黑洞數。
+運算結果位數變少時補 0 到原位數再排列。0 開頭的輸入視為位數少一位 (0649 是三位數 649)。
+
+輸入說明：一個三位或四位整數。
+輸出說明：每次運算輸出一行「大數-小數=結果」(不補前導 0)，直到結果不再改變 (重複的那次不輸出)，最後輸出「黑洞數=值」。
+若輸入本身就是黑洞數，直接輸出「黑洞數=值」。",2,Active,Python,"x = int(input())
+w = len(str(x))
+while True:
+    d = sorted(str(x).zfill(w))
+    hi, lo = int("""".join(d[::-1])), int("""".join(d))
+    if hi - lo == x:
+        break
+    x = hi - lo
+    print(f""{hi}-{lo}={x}"")
+print(f""黑洞數={x}"")",0,True,9891,"9981-1899=8082
+8820-288=8532
+8532-2358=6174
+黑洞數=6174"
+IC11201,工科賽,黑洞數,"（112 學年度術科第 1 題）
+三位數或四位數 (數字不完全相同) 反覆做「數字由大到小排列 - 由小到大排列」，最後會固定在某個數，稱為黑洞數。
+運算結果位數變少時補 0 到原位數再排列。0 開頭的輸入視為位數少一位 (0649 是三位數 649)。
+
+輸入說明：一個三位或四位整數。
+輸出說明：每次運算輸出一行「大數-小數=結果」(不補前導 0)，直到結果不再改變 (重複的那次不輸出)，最後輸出「黑洞數=值」。
+若輸入本身就是黑洞數，直接輸出「黑洞數=值」。",2,Active,Python,"x = int(input())
+w = len(str(x))
+while True:
+    d = sorted(str(x).zfill(w))
+    hi, lo = int("""".join(d[::-1])), int("""".join(d))
+    if hi - lo == x:
+        break
+    x = hi - lo
+    print(f""{hi}-{lo}={x}"")
+print(f""黑洞數={x}"")",1,True,639,"963-369=594
+954-459=495
+黑洞數=495"
+IC11201,工科賽,黑洞數,"（112 學年度術科第 1 題）
+三位數或四位數 (數字不完全相同) 反覆做「數字由大到小排列 - 由小到大排列」，最後會固定在某個數，稱為黑洞數。
+運算結果位數變少時補 0 到原位數再排列。0 開頭的輸入視為位數少一位 (0649 是三位數 649)。
+
+輸入說明：一個三位或四位整數。
+輸出說明：每次運算輸出一行「大數-小數=結果」(不補前導 0)，直到結果不再改變 (重複的那次不輸出)，最後輸出「黑洞數=值」。
+若輸入本身就是黑洞數，直接輸出「黑洞數=值」。",2,Active,Python,"x = int(input())
+w = len(str(x))
+while True:
+    d = sorted(str(x).zfill(w))
+    hi, lo = int("""".join(d[::-1])), int("""".join(d))
+    if hi - lo == x:
+        break
+    x = hi - lo
+    print(f""{hi}-{lo}={x}"")
+print(f""黑洞數={x}"")",2,True,9990,"9990-999=8991
+9981-1899=8082
+8820-288=8532
+8532-2358=6174
+黑洞數=6174"
+IC11201,工科賽,黑洞數,"（112 學年度術科第 1 題）
+三位數或四位數 (數字不完全相同) 反覆做「數字由大到小排列 - 由小到大排列」，最後會固定在某個數，稱為黑洞數。
+運算結果位數變少時補 0 到原位數再排列。0 開頭的輸入視為位數少一位 (0649 是三位數 649)。
+
+輸入說明：一個三位或四位整數。
+輸出說明：每次運算輸出一行「大數-小數=結果」(不補前導 0)，直到結果不再改變 (重複的那次不輸出)，最後輸出「黑洞數=值」。
+若輸入本身就是黑洞數，直接輸出「黑洞數=值」。",2,Active,Python,"x = int(input())
+w = len(str(x))
+while True:
+    d = sorted(str(x).zfill(w))
+    hi, lo = int("""".join(d[::-1])), int("""".join(d))
+    if hi - lo == x:
+        break
+    x = hi - lo
+    print(f""{hi}-{lo}={x}"")
+print(f""黑洞數={x}"")",3,True,0649,"964-469=495
+黑洞數=495"
+IC11201,工科賽,黑洞數,"（112 學年度術科第 1 題）
+三位數或四位數 (數字不完全相同) 反覆做「數字由大到小排列 - 由小到大排列」，最後會固定在某個數，稱為黑洞數。
+運算結果位數變少時補 0 到原位數再排列。0 開頭的輸入視為位數少一位 (0649 是三位數 649)。
+
+輸入說明：一個三位或四位整數。
+輸出說明：每次運算輸出一行「大數-小數=結果」(不補前導 0)，直到結果不再改變 (重複的那次不輸出)，最後輸出「黑洞數=值」。
+若輸入本身就是黑洞數，直接輸出「黑洞數=值」。",2,Active,Python,"x = int(input())
+w = len(str(x))
+while True:
+    d = sorted(str(x).zfill(w))
+    hi, lo = int("""".join(d[::-1])), int("""".join(d))
+    if hi - lo == x:
+        break
+    x = hi - lo
+    print(f""{hi}-{lo}={x}"")
+print(f""黑洞數={x}"")",4,True,6174,黑洞數=6174
+IC11201,工科賽,黑洞數,"（112 學年度術科第 1 題）
+三位數或四位數 (數字不完全相同) 反覆做「數字由大到小排列 - 由小到大排列」，最後會固定在某個數，稱為黑洞數。
+運算結果位數變少時補 0 到原位數再排列。0 開頭的輸入視為位數少一位 (0649 是三位數 649)。
+
+輸入說明：一個三位或四位整數。
+輸出說明：每次運算輸出一行「大數-小數=結果」(不補前導 0)，直到結果不再改變 (重複的那次不輸出)，最後輸出「黑洞數=值」。
+若輸入本身就是黑洞數，直接輸出「黑洞數=值」。",2,Active,Python,"x = int(input())
+w = len(str(x))
+while True:
+    d = sorted(str(x).zfill(w))
+    hi, lo = int("""".join(d[::-1])), int("""".join(d))
+    if hi - lo == x:
+        break
+    x = hi - lo
+    print(f""{hi}-{lo}={x}"")
+print(f""黑洞數={x}"")",5,True,1000,"1000-1=999
+9990-999=8991
+9981-1899=8082
+8820-288=8532
+8532-2358=6174
+黑洞數=6174"
+IC11202,工科賽,最小編輯距離,"（112 學年度術科第 2 題）
+把第一個英文字轉成第二個英文字，插入與刪除字母成本為 1，取代成本為 2，求最小總成本。
+
+輸入說明：兩行，各一個英文字 (不超過 20 個字母)。
+輸出說明：最小編輯距離。",2,Active,Python,"a, b = input().strip(), input().strip()
+d = list(range(len(b) + 1))
+for i, x in enumerate(a, 1):
+    prev, d[0] = d[0], i
+    for j, y in enumerate(b, 1):
+        prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (0 if x == y else 2))
+print(d[-1])",0,True,"idea
+deal",2
+IC11202,工科賽,最小編輯距離,"（112 學年度術科第 2 題）
+把第一個英文字轉成第二個英文字，插入與刪除字母成本為 1，取代成本為 2，求最小總成本。
+
+輸入說明：兩行，各一個英文字 (不超過 20 個字母)。
+輸出說明：最小編輯距離。",2,Active,Python,"a, b = input().strip(), input().strip()
+d = list(range(len(b) + 1))
+for i, x in enumerate(a, 1):
+    prev, d[0] = d[0], i
+    for j, y in enumerate(b, 1):
+        prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (0 if x == y else 2))
+print(d[-1])",1,True,"but
+bait",3
+IC11202,工科賽,最小編輯距離,"（112 學年度術科第 2 題）
+把第一個英文字轉成第二個英文字，插入與刪除字母成本為 1，取代成本為 2，求最小總成本。
+
+輸入說明：兩行，各一個英文字 (不超過 20 個字母)。
+輸出說明：最小編輯距離。",2,Active,Python,"a, b = input().strip(), input().strip()
+d = list(range(len(b) + 1))
+for i, x in enumerate(a, 1):
+    prev, d[0] = d[0], i
+    for j, y in enumerate(b, 1):
+        prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (0 if x == y else 2))
+print(d[-1])",2,True,"kitten
+sitting",5
+IC11202,工科賽,最小編輯距離,"（112 學年度術科第 2 題）
+把第一個英文字轉成第二個英文字，插入與刪除字母成本為 1，取代成本為 2，求最小總成本。
+
+輸入說明：兩行，各一個英文字 (不超過 20 個字母)。
+輸出說明：最小編輯距離。",2,Active,Python,"a, b = input().strip(), input().strip()
+d = list(range(len(b) + 1))
+for i, x in enumerate(a, 1):
+    prev, d[0] = d[0], i
+    for j, y in enumerate(b, 1):
+        prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (0 if x == y else 2))
+print(d[-1])",3,True,"algorithm
+algorithm",0
+IC11202,工科賽,最小編輯距離,"（112 學年度術科第 2 題）
+把第一個英文字轉成第二個英文字，插入與刪除字母成本為 1，取代成本為 2，求最小總成本。
+
+輸入說明：兩行，各一個英文字 (不超過 20 個字母)。
+輸出說明：最小編輯距離。",2,Active,Python,"a, b = input().strip(), input().strip()
+d = list(range(len(b) + 1))
+for i, x in enumerate(a, 1):
+    prev, d[0] = d[0], i
+    for j, y in enumerate(b, 1):
+        prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (0 if x == y else 2))
+print(d[-1])",4,True,"intention
+execution",8
+IC11203,工科賽,井字棋勝負判定,"（112 學年度術科第 3 題）
+3x3 井字棋，位置對應數字鍵盤：
+7 8 9
+4 5 6
+1 2 3
+玩家 (Ｏ) 先下，與電腦 (Ｘ) 輪流。
+(原競賽電腦隨機下子，本題由輸入指定雙方的落子順序。)
+
+輸入說明：一行，雙方依序嘗試的位置 (1~9)，0 代表結束。
+輸出說明：下到已有棋子的位置時輸出「下的位置已有棋子」，仍由同一方再下。
+分出勝負時輸出盤面三行 (空位用 口) 與「你○方獲勝」、「電腦Ｘ方獲勝」或「雙方平手」後結束。
+讀到 0 或指令用完仍未分勝負時輸出盤面與「結束」。",2,Active,Python,"board = {}
+who = 0
+result = ""結束""
+lines = [(7, 8, 9), (4, 5, 6), (1, 2, 3), (7, 4, 1), (8, 5, 2), (9, 6, 3), (7, 5, 3), (9, 5, 1)]
+for m in map(int, input().split()):
+    if m == 0:
+        break
+    if m in board:
+        print(""下的位置已有棋子"")
+        continue
+    mark = ""ＯＸ""[who]
+    board[m] = mark
+    if any(all(board.get(c) == mark for c in line) for line in lines):
+        result = [""你○方獲勝"", ""電腦Ｘ方獲勝""][who]
+        break
+    if len(board) == 9:
+        result = ""雙方平手""
+        break
+    who ^= 1
+for row in lines[:3]:
+    print("""".join(board.get(c, ""口"") for c in row))
+print(result)",0,True,4 6 1 3 7,"Ｏ口口
+Ｏ口Ｘ
+Ｏ口Ｘ
+你○方獲勝"
+IC11203,工科賽,井字棋勝負判定,"（112 學年度術科第 3 題）
+3x3 井字棋，位置對應數字鍵盤：
+7 8 9
+4 5 6
+1 2 3
+玩家 (Ｏ) 先下，與電腦 (Ｘ) 輪流。
+(原競賽電腦隨機下子，本題由輸入指定雙方的落子順序。)
+
+輸入說明：一行，雙方依序嘗試的位置 (1~9)，0 代表結束。
+輸出說明：下到已有棋子的位置時輸出「下的位置已有棋子」，仍由同一方再下。
+分出勝負時輸出盤面三行 (空位用 口) 與「你○方獲勝」、「電腦Ｘ方獲勝」或「雙方平手」後結束。
+讀到 0 或指令用完仍未分勝負時輸出盤面與「結束」。",2,Active,Python,"board = {}
+who = 0
+result = ""結束""
+lines = [(7, 8, 9), (4, 5, 6), (1, 2, 3), (7, 4, 1), (8, 5, 2), (9, 6, 3), (7, 5, 3), (9, 5, 1)]
+for m in map(int, input().split()):
+    if m == 0:
+        break
+    if m in board:
+        print(""下的位置已有棋子"")
+        continue
+    mark = ""ＯＸ""[who]
+    board[m] = mark
+    if any(all(board.get(c) == mark for c in line) for line in lines):
+        result = [""你○方獲勝"", ""電腦Ｘ方獲勝""][who]
+        break
+    if len(board) == 9:
+        result = ""雙方平手""
+        break
+    who ^= 1
+for row in lines[:3]:
+    print("""".join(board.get(c, ""口"") for c in row))
+print(result)",1,True,8 1 9 5 3 2,"口ＯＯ
+口Ｘ口
+ＸＸＯ
+結束"
+IC11203,工科賽,井字棋勝負判定,"（112 學年度術科第 3 題）
+3x3 井字棋，位置對應數字鍵盤：
+7 8 9
+4 5 6
+1 2 3
+玩家 (Ｏ) 先下，與電腦 (Ｘ) 輪流。
+(原競賽電腦隨機下子，本題由輸入指定雙方的落子順序。)
+
+輸入說明：一行，雙方依序嘗試的位置 (1~9)，0 代表結束。
+輸出說明：下到已有棋子的位置時輸出「下的位置已有棋子」，仍由同一方再下。
+分出勝負時輸出盤面三行 (空位用 口) 與「你○方獲勝」、「電腦Ｘ方獲勝」或「雙方平手」後結束。
+讀到 0 或指令用完仍未分勝負時輸出盤面與「結束」。",2,Active,Python,"board = {}
+who = 0
+result = ""結束""
+lines = [(7, 8, 9), (4, 5, 6), (1, 2, 3), (7, 4, 1), (8, 5, 2), (9, 6, 3), (7, 5, 3), (9, 5, 1)]
+for m in map(int, input().split()):
+    if m == 0:
+        break
+    if m in board:
+        print(""下的位置已有棋子"")
+        continue
+    mark = ""ＯＸ""[who]
+    board[m] = mark
+    if any(all(board.get(c) == mark for c in line) for line in lines):
+        result = [""你○方獲勝"", ""電腦Ｘ方獲勝""][who]
+        break
+    if len(board) == 9:
+        result = ""雙方平手""
+        break
+    who ^= 1
+for row in lines[:3]:
+    print("""".join(board.get(c, ""口"") for c in row))
+print(result)",2,True,9 4 4 0,"下的位置已有棋子
+口口Ｏ
+Ｘ口口
+口口口
+結束"
+IC11203,工科賽,井字棋勝負判定,"（112 學年度術科第 3 題）
+3x3 井字棋，位置對應數字鍵盤：
+7 8 9
+4 5 6
+1 2 3
+玩家 (Ｏ) 先下，與電腦 (Ｘ) 輪流。
+(原競賽電腦隨機下子，本題由輸入指定雙方的落子順序。)
+
+輸入說明：一行，雙方依序嘗試的位置 (1~9)，0 代表結束。
+輸出說明：下到已有棋子的位置時輸出「下的位置已有棋子」，仍由同一方再下。
+分出勝負時輸出盤面三行 (空位用 口) 與「你○方獲勝」、「電腦Ｘ方獲勝」或「雙方平手」後結束。
+讀到 0 或指令用完仍未分勝負時輸出盤面與「結束」。",2,Active,Python,"board = {}
+who = 0
+result = ""結束""
+lines = [(7, 8, 9), (4, 5, 6), (1, 2, 3), (7, 4, 1), (8, 5, 2), (9, 6, 3), (7, 5, 3), (9, 5, 1)]
+for m in map(int, input().split()):
+    if m == 0:
+        break
+    if m in board:
+        print(""下的位置已有棋子"")
+        continue
+    mark = ""ＯＸ""[who]
+    board[m] = mark
+    if any(all(board.get(c) == mark for c in line) for line in lines):
+        result = [""你○方獲勝"", ""電腦Ｘ方獲勝""][who]
+        break
+    if len(board) == 9:
+        result = ""雙方平手""
+        break
+    who ^= 1
+for row in lines[:3]:
+    print("""".join(board.get(c, ""口"") for c in row))
+print(result)",3,True,4 3 2 8 9 1 7 6 5,"ＯＸＯ
+ＯＯＸ
+ＸＯＸ
+雙方平手"
+IC11204,工科賽,多台無人機操控,"（112 學年度術科第 4 題）
+飛行空間左下角為 (0,0)，右上角給定。命令：L 左轉 90 度、R 右轉 90 度、F 向前一步 (北為 y+1)。
+飛出邊界即被摧毀，並在最後位置留下記號；之後的無人機在有記號的位置時，忽略會讓它飛出邊界的命令。
+無人機依序飛行。
+
+輸入說明：第一行無人機數量；第二行右上角座標；之後每兩行一組：「x y 方向(NSEW)」與命令字串。
+輸出說明：每台輸出「x y 方向」，被摧毀者在後面加上 Destroyed (座標為摧毀前位置)。",2,Active,Python,"n = int(input())
+W, H = map(int, input().split())
+dirs = ""NESW""
+step = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+marks = set()
+for _ in range(n):
+    x, y, d = input().split()
+    x, y, d = int(x), int(y), dirs.index(d)
+    lost = False
+    for c in input().strip():
+        if c == ""L"":
+            d = (d - 1) % 4
+        elif c == ""R"":
+            d = (d + 1) % 4
+        else:
+            nx, ny = x + step[d][0], y + step[d][1]
+            if 0 <= nx <= W and 0 <= ny <= H:
+                x, y = nx, ny
+            elif (x, y) not in marks:
+                marks.add((x, y))
+                lost = True
+                break
+    print(x, y, dirs[d], *([""Destroyed""] if lost else []))",0,True,"2
+5 3
+1 1 E
+RFRFRFRF
+3 2 N
+FRRFLLFFRRFLL","1 1 E
+3 3 N Destroyed"
+IC11204,工科賽,多台無人機操控,"（112 學年度術科第 4 題）
+飛行空間左下角為 (0,0)，右上角給定。命令：L 左轉 90 度、R 右轉 90 度、F 向前一步 (北為 y+1)。
+飛出邊界即被摧毀，並在最後位置留下記號；之後的無人機在有記號的位置時，忽略會讓它飛出邊界的命令。
+無人機依序飛行。
+
+輸入說明：第一行無人機數量；第二行右上角座標；之後每兩行一組：「x y 方向(NSEW)」與命令字串。
+輸出說明：每台輸出「x y 方向」，被摧毀者在後面加上 Destroyed (座標為摧毀前位置)。",2,Active,Python,"n = int(input())
+W, H = map(int, input().split())
+dirs = ""NESW""
+step = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+marks = set()
+for _ in range(n):
+    x, y, d = input().split()
+    x, y, d = int(x), int(y), dirs.index(d)
+    lost = False
+    for c in input().strip():
+        if c == ""L"":
+            d = (d - 1) % 4
+        elif c == ""R"":
+            d = (d + 1) % 4
+        else:
+            nx, ny = x + step[d][0], y + step[d][1]
+            if 0 <= nx <= W and 0 <= ny <= H:
+                x, y = nx, ny
+            elif (x, y) not in marks:
+                marks.add((x, y))
+                lost = True
+                break
+    print(x, y, dirs[d], *([""Destroyed""] if lost else []))",1,True,"3
+5 3
+1 1 E
+RFRFRFRF
+3 2 N
+FRRFLLFFRRFLL
+0 3 W
+LLFFFLFLFL","1 1 E
+3 3 N Destroyed
+2 3 S"
+IC11204,工科賽,多台無人機操控,"（112 學年度術科第 4 題）
+飛行空間左下角為 (0,0)，右上角給定。命令：L 左轉 90 度、R 右轉 90 度、F 向前一步 (北為 y+1)。
+飛出邊界即被摧毀，並在最後位置留下記號；之後的無人機在有記號的位置時，忽略會讓它飛出邊界的命令。
+無人機依序飛行。
+
+輸入說明：第一行無人機數量；第二行右上角座標；之後每兩行一組：「x y 方向(NSEW)」與命令字串。
+輸出說明：每台輸出「x y 方向」，被摧毀者在後面加上 Destroyed (座標為摧毀前位置)。",2,Active,Python,"n = int(input())
+W, H = map(int, input().split())
+dirs = ""NESW""
+step = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+marks = set()
+for _ in range(n):
+    x, y, d = input().split()
+    x, y, d = int(x), int(y), dirs.index(d)
+    lost = False
+    for c in input().strip():
+        if c == ""L"":
+            d = (d - 1) % 4
+        elif c == ""R"":
+            d = (d + 1) % 4
+        else:
+            nx, ny = x + step[d][0], y + step[d][1]
+            if 0 <= nx <= W and 0 <= ny <= H:
+                x, y = nx, ny
+            elif (x, y) not in marks:
+                marks.add((x, y))
+                lost = True
+                break
+    print(x, y, dirs[d], *([""Destroyed""] if lost else []))",2,True,"2
+0 0
+0 0 N
+F
+0 0 N
+FFRF","0 0 N Destroyed
+0 0 E"
+IC11205,工科賽,區塊重疊面積,"（112 學年度術科第 5 題）
+平面上有 2~4 個矩形區塊，求「至少被兩個區塊覆蓋」部分的面積。
+(原競賽要求繪圖塗色，本題改為輸出面積。)
+
+輸入說明：第一行區塊數 n；接著 n 行「x1 y1 x2 y2」(左下角與右上角整數座標)。
+輸出說明：所有重疊區域聯集後的面積。",2,Active,Python,"rects = [tuple(map(int, input().split())) for _ in range(int(input()))]
+xs = sorted({v for r in rects for v in (r[0], r[2])})
+ys = sorted({v for r in rects for v in (r[1], r[3])})
+area = 0
+for i in range(len(xs) - 1):
+    for j in range(len(ys) - 1):
+        cover = sum(r[0] <= xs[i] < r[2] and r[1] <= ys[j] < r[3] for r in rects)
+        if cover >= 2:
+            area += (xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j])
+print(area)",0,True,"2
+0 0 10 10
+5 5 20 20",25
+IC11205,工科賽,區塊重疊面積,"（112 學年度術科第 5 題）
+平面上有 2~4 個矩形區塊，求「至少被兩個區塊覆蓋」部分的面積。
+(原競賽要求繪圖塗色，本題改為輸出面積。)
+
+輸入說明：第一行區塊數 n；接著 n 行「x1 y1 x2 y2」(左下角與右上角整數座標)。
+輸出說明：所有重疊區域聯集後的面積。",2,Active,Python,"rects = [tuple(map(int, input().split())) for _ in range(int(input()))]
+xs = sorted({v for r in rects for v in (r[0], r[2])})
+ys = sorted({v for r in rects for v in (r[1], r[3])})
+area = 0
+for i in range(len(xs) - 1):
+    for j in range(len(ys) - 1):
+        cover = sum(r[0] <= xs[i] < r[2] and r[1] <= ys[j] < r[3] for r in rects)
+        if cover >= 2:
+            area += (xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j])
+print(area)",1,True,"3
+20 20 120 80
+60 40 160 140
+80 30 100 200",3800
+IC11205,工科賽,區塊重疊面積,"（112 學年度術科第 5 題）
+平面上有 2~4 個矩形區塊，求「至少被兩個區塊覆蓋」部分的面積。
+(原競賽要求繪圖塗色，本題改為輸出面積。)
+
+輸入說明：第一行區塊數 n；接著 n 行「x1 y1 x2 y2」(左下角與右上角整數座標)。
+輸出說明：所有重疊區域聯集後的面積。",2,Active,Python,"rects = [tuple(map(int, input().split())) for _ in range(int(input()))]
+xs = sorted({v for r in rects for v in (r[0], r[2])})
+ys = sorted({v for r in rects for v in (r[1], r[3])})
+area = 0
+for i in range(len(xs) - 1):
+    for j in range(len(ys) - 1):
+        cover = sum(r[0] <= xs[i] < r[2] and r[1] <= ys[j] < r[3] for r in rects)
+        if cover >= 2:
+            area += (xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j])
+print(area)",2,True,"2
+0 0 5 5
+5 5 9 9",0
+IC11205,工科賽,區塊重疊面積,"（112 學年度術科第 5 題）
+平面上有 2~4 個矩形區塊，求「至少被兩個區塊覆蓋」部分的面積。
+(原競賽要求繪圖塗色，本題改為輸出面積。)
+
+輸入說明：第一行區塊數 n；接著 n 行「x1 y1 x2 y2」(左下角與右上角整數座標)。
+輸出說明：所有重疊區域聯集後的面積。",2,Active,Python,"rects = [tuple(map(int, input().split())) for _ in range(int(input()))]
+xs = sorted({v for r in rects for v in (r[0], r[2])})
+ys = sorted({v for r in rects for v in (r[1], r[3])})
+area = 0
+for i in range(len(xs) - 1):
+    for j in range(len(ys) - 1):
+        cover = sum(r[0] <= xs[i] < r[2] and r[1] <= ys[j] < r[3] for r in rects)
+        if cover >= 2:
+            area += (xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j])
+print(area)",3,True,"4
+0 0 10 10
+0 0 10 10
+2 2 4 4
+8 8 30 30",100

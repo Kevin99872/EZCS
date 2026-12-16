@@ -1,0 +1,60 @@
+工科技藝競賽 電腦軟體設計 IC10904  凸形直線環繞面積
+
+難度：困難
+
+== 題目 ==
+（109 學年度術科第 4 題）
+多個重疊矩形區塊的「凸形直線環繞」是包住它們、且任一水平線或垂直線穿過時都只有一段連續區間的
+最小直角多邊形 (不可有凹口)。請求出這個多邊形的面積。
+
+(原競賽要求繪圖，本題改為輸出面積。)
+
+輸入說明：第一行區塊數 k (3~4)；接著 k 行「x y 寬 高」(整數，(x,y) 為左下角)。區塊保證彼此重疊成一體。
+輸出說明：凸形直線環繞的面積。
+
+== 參考解法 (Python) ==
+rects = []
+for _ in range(int(input())):
+    x, y, w, h = map(int, input().split())
+    rects.append((x, y, x + w, y + h))
+xs = sorted({v for r in rects for v in (r[0], r[2])})
+ys = sorted({v for r in rects for v in (r[1], r[3])})
+W, H = len(xs) - 1, len(ys) - 1
+g = [[any(r[0] <= xs[i] and xs[i + 1] <= r[2] and r[1] <= ys[j] and ys[j + 1] <= r[3] for r in rects)
+      for i in range(W)] for j in range(H)]
+changed = True
+while changed:
+    changed = False
+    lines = [[(j, i) for i in range(W)] for j in range(H)] + [[(j, i) for j in range(H)] for i in range(W)]
+    for line in lines:
+        on = [k for k, (j, i) in enumerate(line) if g[j][i]]
+        if on:
+            for j, i in line[on[0]:on[-1] + 1]:
+                if not g[j][i]:
+                    g[j][i] = changed = True
+print(sum((xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j]) for j in range(H) for i in range(W) if g[j][i]))
+
+== 範例 1 輸入 ==
+3
+20 20 100 40
+20 20 40 100
+80 20 40 100
+== 範例 1 輸出 ==
+10000
+
+== 範例 2 輸入 ==
+3
+20 20 60 60
+50 50 60 60
+80 80 60 60
+== 範例 2 輸出 ==
+9000
+
+== 範例 3 輸入 ==
+4
+30 70 120 40
+70 30 40 120
+20 20 60 60
+100 100 60 60
+== 範例 3 輸出 ==
+13400

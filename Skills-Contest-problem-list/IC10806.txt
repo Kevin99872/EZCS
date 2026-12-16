@@ -1,0 +1,62 @@
+工科技藝競賽 電腦軟體設計 IC10806  派屈網路模擬
+
+難度：困難
+
+== 題目 ==
+（108 學年度術科第 6 題）
+派屈網路由「圓盤」與「轉移棒」組成，每個圓盤最多放一個權杖。
+轉移棒有 1 或 2 個輸入圓盤、1 個輸出圓盤。當輸入圓盤都有權杖且輸出圓盤是空的，轉移棒可執行：
+移除輸入端權杖，並在輸出圓盤放入權杖。網路沒有迴圈。
+每次在一個輸入圓盤放權杖後，依轉移棒的給定順序逐一檢查並執行，重複整輪直到沒有任何轉移棒可執行。
+
+輸入說明：
+第一行：所有圓盤名稱 (空格分隔)
+第二行：轉移棒數量 T
+接著 T 行：「名稱 輸入圓盤... 輸出圓盤」(2 個或 3 個圓盤名稱)
+最後一行：依序放入權杖的輸入圓盤名稱
+輸出說明：每次放入並執行完後輸出一行，列出目前有權杖的圓盤 (依第一行順序)；沒有則輸出「無」。
+
+== 參考解法 (Python) ==
+places = input().split()
+trans = [input().split()[1:] for _ in range(int(input()))]
+token = set()
+for x in input().split():
+    token.add(x)
+    moved = True
+    while moved:
+        moved = False
+        for *src, dst in trans:
+            if all(s in token for s in src) and dst not in token:
+                token -= set(src)
+                token.add(dst)
+                moved = True
+    print(*([p for p in places if p in token] or ["無"]))
+
+== 範例 1 輸入 ==
+a b c d e f g h i
+5
+t1 c e
+t2 b a f
+t3 f d g
+t4 f e h
+t5 h g i
+a b c d a b
+== 範例 1 輸出 ==
+a
+f
+h
+d h
+a d h
+i
+
+== 範例 2 輸入 ==
+a b c
+1
+t1 a b c
+a a b a b
+== 範例 2 輸出 ==
+a
+a
+c
+a c
+a b c
