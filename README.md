@@ -86,6 +86,23 @@ Dark, light, follow-system, and frosted-glass themes, with font settings and a l
 
 ---
 
+## Question Bank Downloads
+
+Right-click a CSV link and choose **Save link as**, then upload the file on the app's **Import** page (bulk import).
+
+| Question bank | Questions | Download | Folder |
+| --- | :---: | --- | --- |
+| TQC+ Python | 90 | [TQC-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-problem-list/TQC-problems.csv) | [Browse](TQC-problem-list) |
+| TQC+ C# | 60 | [TQC-CSharp-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-CSharp-problem-list/TQC-CSharp-problems.csv) | [Browse](TQC-CSharp-problem-list) |
+| TQC+ Java | 54 | [TQC-Java-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-Java-problem-list/TQC-Java-problems.csv) | [Browse](TQC-Java-problem-list) |
+| CPE | 500 | [CPE-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/CPE-problem-list/CPE-problems.csv) | [Browse](CPE-problem-list) |
+| APCS Concepts | 57 | [APCS-concept-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/APCS-concept-problem-list/APCS-concept-problems.csv) | [Browse](APCS-concept-problem-list) |
+| APCS Implementation | 52 | [APCS-implementation-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/APCS-implementation-problem-list/APCS-implementation-problems.csv) | [Browse](APCS-implementation-problem-list) |
+| Software Design, Class C | 55 | [SWD-C-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-C-problem-list/SWD-C-problems.csv) | [Browse](SWD-C-problem-list) |
+| Software Design, Class B | 20 | [SWD-B-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-B-problem-list/SWD-B-problems.csv) | [Browse](SWD-B-problem-list) |
+
+---
+
 ## Quick Start
 
 ### Install (recommended)

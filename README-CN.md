@@ -86,6 +86,23 @@
 
 ---
 
+## 題庫下載
+
+在 CSV 連結上按右鍵選 **另存連結**，再到程式的 **匯入** 頁面以「表單匯入」上傳即可。
+
+| 題庫 | 題數 | 下載 | 資料夾 |
+| --- | :---: | --- | --- |
+| TQC+ Python | 90 | [TQC-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-problem-list/TQC-problems.csv) | [瀏覽](TQC-problem-list) |
+| TQC+ C# | 60 | [TQC-CSharp-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-CSharp-problem-list/TQC-CSharp-problems.csv) | [瀏覽](TQC-CSharp-problem-list) |
+| TQC+ Java | 54 | [TQC-Java-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-Java-problem-list/TQC-Java-problems.csv) | [瀏覽](TQC-Java-problem-list) |
+| CPE | 500 | [CPE-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/CPE-problem-list/CPE-problems.csv) | [瀏覽](CPE-problem-list) |
+| APCS 觀念題 | 57 | [APCS-concept-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/APCS-concept-problem-list/APCS-concept-problems.csv) | [瀏覽](APCS-concept-problem-list) |
+| APCS 實作題 | 52 | [APCS-implementation-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/APCS-implementation-problem-list/APCS-implementation-problems.csv) | [瀏覽](APCS-implementation-problem-list) |
+| 電腦軟體設計丙級 | 55 | [SWD-C-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-C-problem-list/SWD-C-problems.csv) | [瀏覽](SWD-C-problem-list) |
+| 電腦軟體設計乙級 | 20 | [SWD-B-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-B-problem-list/SWD-B-problems.csv) | [瀏覽](SWD-B-problem-list) |
+
+---
+
 ## 快速開始
 
 ### 安裝（推薦）
