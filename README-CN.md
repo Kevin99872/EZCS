@@ -100,7 +100,7 @@
 | APCS 實作題 | 52 | [APCS-implementation-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/APCS-implementation-problem-list/APCS-implementation-problems.csv) | [瀏覽](APCS-implementation-problem-list) |
 | 電腦軟體設計丙級 | 55 | [SWD-C-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-C-problem-list/SWD-C-problems.csv) | [瀏覽](SWD-C-problem-list) |
 | 電腦軟體設計乙級 | 20 | [SWD-B-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-B-problem-list/SWD-B-problems.csv) | [瀏覽](SWD-B-problem-list) |
-| 工科技藝競賽 電腦軟體設計 | 53 | [Skills-Contest-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/Skills-Contest-problem-list/Skills-Contest-problems.csv) | [瀏覽](Skills-Contest-problem-list) |
+| 工科技藝競賽 電腦軟體設計 | 114 | [Skills-Contest-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/Skills-Contest-problem-list/Skills-Contest-problems.csv) | [瀏覽](Skills-Contest-problem-list) |
 
 ---
 

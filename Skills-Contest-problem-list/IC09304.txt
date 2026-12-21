@@ -1,0 +1,57 @@
+工科技藝競賽 電腦軟體設計 IC09304  平方和等於 R 的正整數對
+
+難度：簡單
+
+== 題目 ==
+（93 學年度術科第 4 題）
+找出所有滿足 X² + Y² = R 的正整數對 (X, Y)，依 X 由小到大列出。
+
+輸入說明：一個正整數 R。
+輸出說明：第一行「count X Y」；接著每行「編號 X Y」；最後一行「There are n possible answers.」。
+沒有解時，第二行輸出「Sorry, No answer found.」。
+
+== 參考解法 (Python) ==
+from math import isqrt
+
+r = int(input())
+ans = [(x, isqrt(r - x * x)) for x in range(1, isqrt(r) + 1)]
+ans = [(x, y) for x, y in ans if y > 0 and x * x + y * y == r]
+print("count X Y")
+for i, (x, y) in enumerate(ans, 1):
+    print(i, x, y)
+print(f"There are {len(ans)} possible answers." if ans else "Sorry, No answer found.")
+
+== 範例 1 輸入 ==
+50
+== 範例 1 輸出 ==
+count X Y
+1 1 7
+2 5 5
+3 7 1
+There are 3 possible answers.
+
+== 範例 2 輸入 ==
+100
+== 範例 2 輸出 ==
+count X Y
+1 6 8
+2 8 6
+There are 2 possible answers.
+
+== 範例 3 輸入 ==
+77
+== 範例 3 輸出 ==
+count X Y
+Sorry, No answer found.
+
+== 範例 4 輸入 ==
+325
+== 範例 4 輸出 ==
+count X Y
+1 1 18
+2 6 17
+3 10 15
+4 15 10
+5 17 6
+6 18 1
+There are 6 possible answers.

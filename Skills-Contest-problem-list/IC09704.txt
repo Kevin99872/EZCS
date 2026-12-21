@@ -1,0 +1,50 @@
+工科技藝競賽 電腦軟體設計 IC09704  最小平方線性迴歸
+
+難度：中等
+
+== 題目 ==
+（97 學年度術科第 4 題）
+求最接近資料點的直線 y = mx + b：m = (Σxy - Σx·ȳ) / (Σx² - Σx·x̄)，b = ȳ - m·x̄。
+
+輸入說明：第一行點數 N (2 到 10)；接著每行 x y (x 不全相同)。
+輸出說明：兩行「m=值」「b=值」，小數四位 (-0.0000 輸出為 0.0000)。
+
+== 參考解法 (Python) ==
+from fractions import Fraction
+
+n = int(input())
+pts = [tuple(map(Fraction, input().split())) for _ in range(n)]
+sx, sy = sum(x for x, _ in pts), sum(y for _, y in pts)
+m = (sum(x * y for x, y in pts) - sx * sy / n) / (sum(x * x for x, _ in pts) - sx * sx / n)
+for k, v in (("m", m), ("b", sy / n - m * sx / n)):
+    print(f"{k}={round(float(v), 4) + 0.0:.4f}")
+
+== 範例 1 輸入 ==
+7
+1.1 1.1
+2.2 2.2
+3.3 3.3
+4.4 4.4
+5.5 5.5
+6.6 6.6
+7.7 7.7
+== 範例 1 輸出 ==
+m=1.0000
+b=0.0000
+
+== 範例 2 輸入 ==
+3
+1 2
+2 4
+3 7
+== 範例 2 輸出 ==
+m=2.5000
+b=-0.6667
+
+== 範例 3 輸入 ==
+2
+0 5
+10 0
+== 範例 3 輸出 ==
+m=-0.5000
+b=5.0000

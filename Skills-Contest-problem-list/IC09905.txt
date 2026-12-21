@@ -1,0 +1,70 @@
+工科技藝競賽 電腦軟體設計 IC09905  跨行字串搜尋
+
+難度：中等
+
+== 題目 ==
+（99 學年度術科第 5 題）
+在文章中搜尋字串 (區分大小寫)，輸出它第一次出現位置離檔頭的距離 (從 1 起算)。
+文章每一行的行尾視為有一個空白字元 (計入距離)，換行字元不計；搜尋字串可以跨行。
+
+輸入說明：第一行為欲搜尋字串；之後為文章內容，以單獨一行「EOF」結束。
+輸出說明：位置；找不到時輸出「未找到該字串」。
+
+== 參考解法 (Python) ==
+key = input()
+text = ""
+while True:
+    line = input()
+    if line == "EOF":
+        break
+    text += line.rstrip() + " "
+i = text.find(key)
+print(i + 1 if i >= 0 else "未找到該字串")
+
+== 範例 1 輸入 ==
+The
+The present educational
+system supports 22 years
+of formal study. The
+timetable is flexible,
+depending upon the needs
+of the students.
+EOF
+== 範例 1 輸出 ==
+1
+
+== 範例 2 輸入 ==
+the
+The present educational
+system supports 22 years
+of formal study. The
+timetable is flexible,
+depending upon the needs
+of the students.
+EOF
+== 範例 2 輸出 ==
+109
+
+== 範例 3 輸入 ==
+al syst
+The present educational
+system supports 22 years
+of formal study. The
+timetable is flexible,
+depending upon the needs
+of the students.
+EOF
+== 範例 3 輸出 ==
+22
+
+== 範例 4 輸入 ==
+23
+The present educational
+system supports 22 years
+of formal study. The
+timetable is flexible,
+depending upon the needs
+of the students.
+EOF
+== 範例 4 輸出 ==
+未找到該字串

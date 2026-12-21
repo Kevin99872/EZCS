@@ -1,0 +1,82 @@
+工科技藝競賽 電腦軟體設計 IC09603  RGB 與 HSI 色彩空間互換
+
+難度：困難
+
+== 題目 ==
+（96 學年度術科第 3 題）
+R、G、B、S、I 範圍 0 到 255，H 為 0 到 360 度。
+RGB 轉 HSI：r=R/(R+G+B) (g、b 同理)；h = acos(0.5[(r-g)+(r-b)] / √((r-g)²+(r-b)(g-b)))，b > g 時 h = 2π - h；
+s = 1 - 3×min(r,g,b)；i = (R+G+B)/(3×255)。H = h×180/π，S = s×255，I = i×255。
+灰色 (R=G=B) 的 H、S 為 0。
+HSI 轉 RGB：h=H×π/180，s=S/255，i=I/255；x=i(1-s)，y=i[1 + s cos h / cos(π/3 - h)]，z=3i-(x+y)。
+h < 2π/3：b=x, r=y, g=z；h < 4π/3：h 減 2π/3 後 r=x, g=y, b=z；否則 h 減 4π/3 後 g=x, b=y, r=z。
+結果乘 255，四捨五入並限制在 0 到 255。
+
+輸入說明：「RGB R G B」轉 HSI，或「HSI H S I」轉 RGB。
+輸出說明：三個整數。
+
+== 參考解法 (Python) ==
+from math import acos, cos, pi
+
+
+def n(v):
+    return int(v + 0.5 + 1e-9)
+
+
+mode, a, b, c = input().split()
+a, b, c = int(a), int(b), int(c)
+if mode == "RGB":
+    total = a + b + c
+    if a == b == c:
+        print(0, 0, n(total / 3))
+    else:
+        r, g, bl = a / total, b / total, c / total
+        q = 0.5 * ((r - g) + (r - bl)) / ((r - g) ** 2 + (r - bl) * (g - bl)) ** 0.5
+        h = acos(max(-1.0, min(1.0, q)))
+        if bl > g:
+            h = 2 * pi - h
+        print(n(h * 180 / pi), n((1 - 3 * min(r, g, bl)) * 255), n(total / 3))
+else:
+    h, s, i = a % 360 * pi / 180, b / 255, c / 255
+    seg = min(2, (a % 360) // 120)
+    h -= seg * 2 * pi / 3
+    x = i * (1 - s)
+    y = i * (1 + s * cos(h) / cos(pi / 3 - h))
+    z = 3 * i - (x + y)
+    rgb = [(y, z, x), (x, y, z), (z, x, y)][seg]
+    print(*[max(0, min(255, n(v * 255))) for v in rgb])
+
+== 範例 1 輸入 ==
+RGB 255 0 0
+== 範例 1 輸出 ==
+0 255 85
+
+== 範例 2 輸入 ==
+RGB 0 255 0
+== 範例 2 輸出 ==
+120 255 85
+
+== 範例 3 輸入 ==
+RGB 0 0 255
+== 範例 3 輸出 ==
+240 255 85
+
+== 範例 4 輸入 ==
+HSI 0 255 85
+== 範例 4 輸出 ==
+255 0 0
+
+== 範例 5 輸入 ==
+HSI 120 255 85
+== 範例 5 輸出 ==
+0 255 0
+
+== 範例 6 輸入 ==
+HSI 240 255 85
+== 範例 6 輸出 ==
+0 0 255
+
+== 範例 7 輸入 ==
+RGB 100 100 100
+== 範例 7 輸出 ==
+0 0 100

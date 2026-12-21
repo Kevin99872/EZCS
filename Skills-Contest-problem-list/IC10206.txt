@@ -1,0 +1,70 @@
+工科技藝競賽 電腦軟體設計 IC10206  矩陣鏈乘最少運算次數
+
+難度：困難
+
+== 題目 ==
+（102 學年度術科第 6 題）
+給定 n (3 到 10) 個可依序相乘的矩陣大小，求最少乘法運算次數與結合次序。
+
+輸入說明：第一行 n；接著 n 行「列數 行數」(皆不大於 100)。
+輸出說明：第一行結合次序，例如 <<m1 m2> m3>；第二行最少次數。次數相同時取最前面的分割點。
+
+== 參考解法 (Python) ==
+from functools import lru_cache
+
+n = int(input())
+d = []
+for _ in range(n):
+    r, c = map(int, input().split())
+    if not d:
+        d.append(r)
+    d.append(c)
+
+
+@lru_cache(None)
+def best(i, j):
+    if i == j:
+        return 0, f"m{i}"
+    out = None
+    for k in range(i, j):
+        a, b = best(i, k), best(k + 1, j)
+        cost = a[0] + b[0] + d[i - 1] * d[k] * d[j]
+        if out is None or cost < out[0]:
+            out = cost, f"<{a[1]} {b[1]}>"
+    return out
+
+
+cost, order = best(1, n)
+print(order)
+print(cost)
+
+== 範例 1 輸入 ==
+3
+10 100
+100 5
+5 50
+== 範例 1 輸出 ==
+<<m1 m2> m3>
+7500
+
+== 範例 2 輸入 ==
+4
+40 20
+20 30
+30 10
+10 30
+== 範例 2 輸出 ==
+<<m1 <m2 m3>> m4>
+26000
+
+== 範例 3 輸入 ==
+6
+30 35
+35 15
+15 5
+5 10
+10 20
+20 25
+== 範例 3 輸出 ==
+<<m1 <m2 m3>> <<m4 m5> m6>>
+15125

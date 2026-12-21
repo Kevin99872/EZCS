@@ -1,0 +1,64 @@
+工科技藝競賽 電腦軟體設計 IC09602  環佇列運作系統
+
+難度：中等
+
+== 題目 ==
+（96 學年度術科第 2 題）
+環佇列有 N 個記憶體空間，只剩一個空間未用時視為已滿 (Full)。
+加入資料時若已滿，先將空間擴大一倍再加入。
+
+輸入說明：第一行為 N 與佇列中原有資料 (由 Front 到 Rear)；之後每行一個操作「A 值」(加入) 或「R」(移除)，「E」表示結束。
+輸出說明：加入輸出「Added 值」(若有擴充，先輸出一行「Full, size=新大小」)；
+移除輸出「Removed 值」，空佇列輸出「Queue is empty」。
+
+== 參考解法 (Python) ==
+from collections import deque
+
+first = input().split()
+size, q = int(first[0]), deque(first[1:])
+while True:
+    op = input().split()
+    if op[0] == "E":
+        break
+    if op[0] == "A":
+        if len(q) == size - 1:
+            size *= 2
+            print(f"Full, size={size}")
+        q.append(op[1])
+        print("Added", op[1])
+    else:
+        print(f"Removed {q.popleft()}" if q else "Queue is empty")
+
+== 範例 1 輸入 ==
+6 35 128
+A 89
+R
+E
+== 範例 1 輸出 ==
+Added 89
+Removed 35
+
+== 範例 2 輸入 ==
+4 1 2
+A 3
+A 4
+R
+E
+== 範例 2 輸出 ==
+Added 3
+Full, size=8
+Added 4
+Removed 1
+
+== 範例 3 輸入 ==
+3
+R
+A 7
+R
+R
+E
+== 範例 3 輸出 ==
+Queue is empty
+Added 7
+Removed 7
+Queue is empty

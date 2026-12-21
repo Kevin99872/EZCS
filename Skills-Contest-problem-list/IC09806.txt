@@ -1,0 +1,63 @@
+工科技藝競賽 電腦軟體設計 IC09806  IP 類別修正與網段訊息
+
+難度：困難
+
+== 題目 ==
+（98 學年度術科第 6 題）
+紀錄格式為「類別,IP,訊息」。紀錄中的 IP 第一組數值可能不符合類別，需依類別修正最高位元：
+A 類最高位元固定 0、B 類固定 10、C 類固定 110 (其餘位元保留)。
+修正後，找出與查詢 IP 屬於相同網段 (IP AND 遮罩相同) 的紀錄。
+
+輸入說明：第一行查詢「IP/遮罩位元數」(1 到 32)；第二行紀錄數 n；接著 n 行紀錄。
+輸出說明：第一行「Net: 網段」；第二行「Mask: 遮罩」；之後依輸入順序每行「IP: 修正後IP, Message: 訊息」。
+
+== 參考解法 (Python) ==
+def num(s):
+    return int.from_bytes(bytes(map(int, s.split("."))), "big")
+
+
+def text(v):
+    return ".".join(map(str, v.to_bytes(4, "big")))
+
+
+ip, bits = input().split("/")
+mask = (0xFFFFFFFF << (32 - int(bits))) & 0xFFFFFFFF
+net = num(ip) & mask
+print("Net:", text(net))
+print("Mask:", text(mask))
+for _ in range(int(input())):
+    cls, addr, msg = input().split(",", 2)
+    o = list(map(int, addr.split(".")))
+    keep, head = {"A": (0x7F, 0), "B": (0x3F, 0x80), "C": (0x1F, 0xC0)}[cls]
+    o[0] = (o[0] & keep) | head
+    fixed = ".".join(map(str, o))
+    if num(fixed) & mask == net:
+        print(f"IP: {fixed}, Message: {msg}")
+
+== 範例 1 輸入 ==
+192.168.0.1/24
+5
+C,64.168.0.1,Hello
+C,192.168.0.9,Nice
+C,64.168.0.10,Too
+C,192.168.0.11,Meet
+C,192.168.0.12,You
+== 範例 1 輸出 ==
+Net: 192.168.0.0
+Mask: 255.255.255.0
+IP: 192.168.0.1, Message: Hello
+IP: 192.168.0.9, Message: Nice
+IP: 192.168.0.10, Message: Too
+IP: 192.168.0.11, Message: Meet
+IP: 192.168.0.12, Message: You
+
+== 範例 2 輸入 ==
+168.95.1.1/24
+3
+B,40.95.1.8,Good
+B,168.95.2.9,Bad
+A,168.95.1.10,Those
+== 範例 2 輸出 ==
+Net: 168.95.1.0
+Mask: 255.255.255.0
+IP: 168.95.1.8, Message: Good
