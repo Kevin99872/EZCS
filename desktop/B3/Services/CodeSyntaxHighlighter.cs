@@ -28,7 +28,7 @@ public readonly record struct SyntaxToken(int Start, int Length, SyntaxTokenKind
 }
 
 /// <summary>
-/// 依程式語言切出語法 token - 支援 Python / C# / C++
+/// 依程式語言切出語法 token - 支援 Python / C# / C++ / Java / C / JavaScript / Go / Rust / PHP / Ruby
 /// 以整份文件掃描，因此可正確處理跨行註解與多行字串
 /// </summary>
 public static class CodeSyntaxTokenizer
@@ -79,6 +79,57 @@ public static class CodeSyntaxTokenizer
         Set("abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while true false null var record yield"),
         Set("boolean byte char double float int long short void String Integer Long Double Float Boolean Character Object Math System Scanner List ArrayList LinkedList Map HashMap TreeMap Set HashSet TreeSet Queue Deque ArrayDeque Stack PriorityQueue StringBuilder Arrays Collections Exception BufferedReader InputStreamReader"));
 
+    /// <summary>C 系列語言共用的規則：註解樣式 / 字串樣式依語言決定</summary>
+    private static LanguageRules CLike(string commentPattern, string stringPattern, string preprocPattern, string keywords, string types) => new(
+        new Regex(
+            "(?<comment>" + commentPattern + ")" +
+            "|(?<string>" + stringPattern + ")" +
+            "|(?<preproc>" + preprocPattern + ")" +
+            @"|(?<number>\b(?:0[xX][0-9A-Fa-f_]+|0[bB][01_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?)[A-Za-z]{0,3}\b)" +
+            @"|(?<word>[A-Za-z_$][\w$]*)",
+            RegexOptions.Compiled),
+        Set(keywords),
+        Set(types));
+
+    private static readonly LanguageRules JavaScriptRules = CLike(
+        @"//[^\n]*|/\*[\s\S]*?(?:\*/|$)",
+        @"`(?:\\.|[^`\\])*`?|""(?:\\.|[^""\\\n])*""?|'(?:\\.|[^'\\\n])*'?",
+        @"(?!)",
+        "async await break case catch class const continue debugger default delete do else export extends false finally for function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while with yield",
+        "Array Object String Number Boolean Math JSON Map Set Promise Date RegExp Error console process require module BigInt Symbol parseInt parseFloat");
+
+    private static readonly LanguageRules GoRules = CLike(
+        @"//[^\n]*|/\*[\s\S]*?(?:\*/|$)",
+        @"`[^`]*`?|""(?:\\.|[^""\\\n])*""?|'(?:\\.|[^'\\\n])*'?",
+        @"(?!)",
+        "break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var true false nil iota",
+        "bool byte complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr fmt os bufio strings strconv sort math append cap close copy delete len make new panic print println recover");
+
+    private static readonly LanguageRules RustRules = CLike(
+        @"//[^\n]*|/\*[\s\S]*?(?:\*/|$)",
+        @"r#*""[\s\S]*?(?:""#*|$)|b?""(?:\\.|[^""\\])*""?|b?'(?:\\.|[^'\\\n]){1,2}'",
+        @"#!?\[[^\]\n]*\]?",
+        "as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while",
+        "bool char f32 f64 i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize str String Vec Option Result Some None Ok Err Box Rc Arc HashMap HashSet BTreeMap BTreeSet VecDeque println print format vec panic assert assert_eq");
+
+    private static readonly LanguageRules PhpRules = CLike(
+        @"//[^\n]*|#[^\n]*|/\*[\s\S]*?(?:\*/|$)",
+        @"""(?:\\.|[^""\\])*""?|'(?:\\.|[^'\\])*'?",
+        @"<\?php|<\?=|\?>",
+        "abstract and array as break callable case catch class clone const continue declare default do echo else elseif empty enddeclare endfor endforeach endif endswitch endwhile extends final finally fn for foreach function global goto if implements include include_once instanceof insteadof interface isset list match namespace new or print private protected public readonly require require_once return static switch throw trait try unset use var while xor yield true false null TRUE FALSE NULL",
+        "int float string bool array object mixed void self parent count strlen str_repeat explode implode trim intval floatval sort usort array_map array_filter array_sum array_keys array_values in_array printf sprintf fgets fscanf file_get_contents max min abs floor ceil round STDIN");
+
+    private static readonly LanguageRules RubyRules = new(
+        new Regex(
+            @"(?<comment>#[^\n]*|(?m:^=begin[\s\S]*?(?:^=end|\z)))" +
+            @"|(?<string>""(?:\\.|[^""\\])*""?|'(?:\\.|[^'\\])*'?)" +
+            @"|(?<preproc>(?!))" +
+            @"|(?<number>\b(?:0[xX][0-9A-Fa-f_]+|0[bB][01_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?)\b)" +
+            @"|(?<word>[A-Za-z_][\w]*[?!]?)",
+            RegexOptions.Compiled),
+        Set("BEGIN END alias and begin break case class def defined? do else elsif end ensure false for if in module next nil not or redo rescue retry return self super then true undef unless until when while yield"),
+        Set("Array Hash String Integer Float Symbol Range Struct Math Kernel Comparable Enumerable puts print p gets require require_relative attr_accessor attr_reader attr_writer include extend raise lambda proc loop"));
+
     private static HashSet<string> Set(string words) =>
         new(words.Split(' ', StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
 
@@ -88,6 +139,12 @@ public static class CodeSyntaxTokenizer
         "C#" => CSharpRules,
         "C++" => CppRules,
         "Java" => JavaRules,
+        "C" => CppRules,
+        "JavaScript" => JavaScriptRules,
+        "Go" => GoRules,
+        "Rust" => RustRules,
+        "PHP" => PhpRules,
+        "Ruby" => RubyRules,
         _ => null
     };
 

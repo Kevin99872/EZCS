@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="desktop/B3/Assets/app-icon-128.png" width="96" alt="智慧考試系統 Logo" />
+<img src="desktop/B3/Assets/app-icon-128.png" width="96" alt="EZCS Logo" />
 
-# 智慧考試系統
+# EZCS｜簡易 IT 程式設計考照系統
 
-**離線優先、跨平台的資訊類證照練習平台 — 內建程式碼執行環境與 AI 助教。**
+**離線優先、跨平台的資訊類證照練習平台 — 讓你直接在軟體裡進行考照練習，內建程式碼執行環境與 AI 助教。**
 
 `TQC+` · `CPE` · `APCS` · `電腦軟體設計丙級技術士`
 
@@ -23,7 +23,7 @@
 
 因應時代的快速發展，軟體工程師不再侷限於大學所學的技能。為了更準確地評估個人實力，企業常會參考 LeetCode、CPE、TQC 等證照。然而困境在於：每個人的時間有限，平日除了工作，還要應付各種繁忙事務，更需要支付大筆金錢給考照機構報名與學習。
 
-**智慧考試系統** 正是為了解決這些痛點而生 —— 所有題庫皆儲存在本地、整個程式無需網路即可運行，並內建 AI 助教協助檢視程式碼。讓你隨時、在任何作業系統上，免費練習。
+**EZCS (簡易 IT 程式設計考照系統)** 正是為了解決這些痛點而生 —— 所有題庫皆儲存在本地、整個程式無需網路即可運行，並內建 AI 助教協助檢視程式碼。讓你隨時、在任何作業系統上，免費練習。
 
 ---
 
@@ -77,7 +77,7 @@
 
 - ** 無網路環境可執行** —— 所有題庫皆為本地儲存，使用 **SQLite** 進行規劃及管理，全程無需連網。
 - ** 多系統泛用** —— 不管你是 Linux、macOS 還是 Windows，因 **Avalonia** 框架所帶來的便利性，發出 Release 時可在全部環境執行（含 Intel 與 Apple Silicon）。
-- ** 多種編譯方式通用** —— 支援 **Python、C/C++、C#、Java** 編譯及測試，判題引擎會實際執行你的程式碼並比對輸出是否與預期一致。
+- ** 多種編譯方式通用** —— 支援 **Python、C、C++、C#、Java、JavaScript、Go、Rust、Ruby、PHP** 編譯及測試（v2.1.0 新增 C、JavaScript、Go、Rust、Ruby、PHP），判題引擎會實際執行你的程式碼並比對輸出是否與預期一致。
 - ** 內建 AI 助教** —— 可使用本地 **Ollama** 模型對話（無需 API Key），也能串接 OpenAI、Claude 或任何相容 OpenAI 格式的服務。
 - ** 進度追蹤** —— 一眼掌握各題庫進度、作答題數與整體正確率。
 - ** 彈性匯入** —— 可單題新增，也可從 `CSV` / `XLS` / `XLSX` / `TXT` 批次匯入，並支援單題多筆測試資料。
@@ -88,19 +88,19 @@
 
 ## 題庫下載
 
-在 CSV 連結上按右鍵選 **另存連結**，再到程式的 **匯入** 頁面以「表單匯入」上傳即可。
+最簡單：複製下方 CSV 連結，貼到程式 **匯入** 頁面的網址欄按 **從網址載入**（可直接貼 GitHub 檔案連結）；也可以另存檔案後，用選擇檔案或拖曳的方式載入。
 
 | 題庫 | 題數 | 下載 | 資料夾 |
 | --- | :---: | --- | --- |
-| TQC+ Python | 90 | [TQC-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-problem-list/TQC-problems.csv) | [瀏覽](TQC-problem-list) |
-| TQC+ C# | 60 | [TQC-CSharp-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-CSharp-problem-list/TQC-CSharp-problems.csv) | [瀏覽](TQC-CSharp-problem-list) |
-| TQC+ Java | 54 | [TQC-Java-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-Java-problem-list/TQC-Java-problems.csv) | [瀏覽](TQC-Java-problem-list) |
-| CPE | 500 | [CPE-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/CPE-problem-list/CPE-problems.csv) | [瀏覽](CPE-problem-list) |
-| APCS 觀念題 | 57 | [APCS-concept-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/APCS-concept-problem-list/APCS-concept-problems.csv) | [瀏覽](APCS-concept-problem-list) |
-| APCS 實作題 | 52 | [APCS-implementation-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/APCS-implementation-problem-list/APCS-implementation-problems.csv) | [瀏覽](APCS-implementation-problem-list) |
-| 電腦軟體設計丙級 | 55 | [SWD-C-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-C-problem-list/SWD-C-problems.csv) | [瀏覽](SWD-C-problem-list) |
-| 電腦軟體設計乙級 | 20 | [SWD-B-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-B-problem-list/SWD-B-problems.csv) | [瀏覽](SWD-B-problem-list) |
-| 工科技藝競賽 電腦軟體設計 | 114 | [Skills-Contest-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/Skills-Contest-problem-list/Skills-Contest-problems.csv) | [瀏覽](Skills-Contest-problem-list) |
+| TQC+ Python | 90 | [TQC-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/TQC-problem-list/TQC-problems.csv) | [瀏覽](TQC-problem-list) |
+| TQC+ C# | 60 | [TQC-CSharp-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/TQC-CSharp-problem-list/TQC-CSharp-problems.csv) | [瀏覽](TQC-CSharp-problem-list) |
+| TQC+ Java | 54 | [TQC-Java-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/TQC-Java-problem-list/TQC-Java-problems.csv) | [瀏覽](TQC-Java-problem-list) |
+| CPE | 500 | [CPE-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/CPE-problem-list/CPE-problems.csv) | [瀏覽](CPE-problem-list) |
+| APCS 觀念題 | 57 | [APCS-concept-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/APCS-concept-problem-list/APCS-concept-problems.csv) | [瀏覽](APCS-concept-problem-list) |
+| APCS 實作題 | 52 | [APCS-implementation-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/APCS-implementation-problem-list/APCS-implementation-problems.csv) | [瀏覽](APCS-implementation-problem-list) |
+| 電腦軟體設計丙級 | 55 | [SWD-C-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/SWD-C-problem-list/SWD-C-problems.csv) | [瀏覽](SWD-C-problem-list) |
+| 電腦軟體設計乙級 | 20 | [SWD-B-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/SWD-B-problem-list/SWD-B-problems.csv) | [瀏覽](SWD-B-problem-list) |
+| 工科技藝競賽 電腦軟體設計 | 114 | [Skills-Contest-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/Skills-Contest-problem-list/Skills-Contest-problems.csv) | [瀏覽](Skills-Contest-problem-list) |
 
 ---
 
@@ -108,14 +108,14 @@
 
 ### 安裝（推薦）
 
-到 **[Releases](../../releases)** 頁面下載對應系統的安裝檔（目前版本：**v2.0.0**）。安裝檔已內含執行環境，不需另外安裝 .NET。
+到 **[Releases](../../releases)** 頁面下載對應系統的安裝檔（目前版本：**v2.1.0**）。安裝檔已內含執行環境，不需另外安裝 .NET。
 
 | 系統 | 檔案 | 安裝方式 |
 | --- | --- | --- |
-| Windows 10/11 (x64) | `B3-<版本>-windows-x64.msi` | 雙擊後依精靈操作 (每位使用者安裝，不需要系統管理員權限)。另提供免安裝的 `.zip`。 |
-| Debian / Ubuntu (x64) | `b3-examsystem_<版本>_amd64.deb` | `sudo apt install ./b3-examsystem_<版本>_amd64.deb` |
-| 其他 Linux (x64) | `B3-<版本>-linux-x64.tar.gz` | 解壓縮後執行 `./install.sh` (安裝到 `~/.local`；用 `sudo` 執行則安裝給所有使用者)。 |
-| macOS (Apple Silicon / Intel) | `B3-<版本>-macos-arm64.dmg` / `-x64.dmg` | 開啟 `.dmg` 並把 App 拖到「應用程式」。App 未經 Apple 公證，第一次請按右鍵 → 打開。 |
+| Windows 10/11 (x64) | `EZCS-<版本>-windows-x64.msi` | 雙擊後依精靈操作 (每位使用者安裝，不需要系統管理員權限)。另提供免安裝的 `.zip`。 |
+| Debian / Ubuntu (x64) | `ezcs_<版本>_amd64.deb` | `sudo apt install ./ezcs_<版本>_amd64.deb` |
+| 其他 Linux (x64) | `EZCS-<版本>-linux-x64.tar.gz` | 解壓縮後執行 `./install.sh` (安裝到 `~/.local`；用 `sudo` 執行則安裝給所有使用者)。 |
+| macOS (Apple Silicon / Intel) | `EZCS-<版本>-macos-arm64.dmg` / `-x64.dmg` | 開啟 `.dmg` 並把 App 拖到「應用程式」。App 未經 Apple 公證，第一次請按右鍵 → 打開。 |
 
 作答紀錄與設定都存放在使用者資料夾，升級或解除安裝不會刪除它們。
 
@@ -129,6 +129,7 @@
 | C++ | `g++` | C/C++ 題目所需。Windows 可在 **設定 → 執行環境 → 自動配置** 自動下載並安裝編譯器 |
 | .NET | `dotnet` | C# 題目所需 |
 | Java | `java` | Java 題目所需（Java 11 以上） |
+| C / JavaScript / Go / Rust / Ruby / PHP | `gcc` / `node` / `go` / `rustc` / `ruby` / `php` | 需自行安裝；不在 PATH 時，到 **設定 → 執行環境 → 其他語言** 填入路徑 |
 
 ### （選用）啟用 AI 助教
 
@@ -143,8 +144,8 @@
 **前置需求：** [.NET 10 SDK](https://dotnet.microsoft.com/download)。
 
 ```bash
-git clone https://github.com/<你的帳號>/Information-related-license-exam-practice-system.git
-cd Information-related-license-exam-practice-system/desktop/B3
+git clone https://github.com/<你的帳號>/EZCS.git
+cd EZCS/desktop/B3
 
 # 執行
 dotnet run
@@ -155,7 +156,7 @@ python scripts/package/package.py all
 
 版本號只有一個來源：`desktop/B3/B3.csproj` 的 `<Version>`。腳本會產生「這台機器做得到」的部分：Windows 的 `.msi` 需要在 Windows 上 (WiX)、macOS 的 `.dmg` 需要在 macOS 上，Linux 的 `.deb` / `.tar.gz` 在任何系統都能產生。
 
-**發布新版：** 修改 `<Version>`、commit，然後推送標籤 (例如 `v2.0.0`)。`Release` 工作流程會在 Windows / Linux / macOS 的 runner 上各自打包，並發布到 GitHub Releases。
+**發布新版：** 修改 `<Version>`、commit，然後推送標籤 (例如 `v2.1.0`)。`Release` 工作流程會在 Windows / Linux / macOS 的 runner 上各自打包，並發布到 GitHub Releases。
 
 ---
 
@@ -168,7 +169,7 @@ python scripts/package/package.py all
 | 資料庫 | SQLite（透過 Entity Framework Core 8） |
 | 試算表匯入 | NPOI |
 | AI 後端 | Ollama / OpenAI / Claude / 相容 OpenAI 的 API / 本地 Transformers |
-| 程式碼判題 | 外部 Python / g++ / dotnet / Java 程序 |
+| 程式碼判題 | 外部 Python / g++ / gcc / dotnet / Java / Node.js / Go / Rust / Ruby / PHP 程序 |
 
 ---
 
@@ -177,7 +178,7 @@ python scripts/package/package.py all
 匯入頁面支援兩種方式：
 
 - **單題新增**：直接輸入題目代碼、考照種類、題目敘述、解法程式碼，以及多筆測試資料與驗證資料。
-- **表單匯入**：支援 `.csv`、`.xls`、`.xlsx`，每一列代表一筆測試資料；相同 `ProblemCode` 的列會合併成同一題。
+- **表單匯入**：支援 `.csv`、`.xls`、`.xlsx`，可一次選多個檔案、直接拖曳到頁面，或貼上網址載入；每一列代表一筆測試資料，相同 `ProblemCode` 的列會合併成同一題（跨檔案也會合併）。取消勾選「覆蓋」可略過已存在的題目代碼，匯入結果會顯示新增、更新、略過的題數；`py`、`cpp`、`js` 等語言簡稱會自動轉成標準名稱。
 
 ### 欄位規格
 

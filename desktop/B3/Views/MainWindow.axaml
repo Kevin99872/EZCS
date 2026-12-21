@@ -9,7 +9,7 @@
         x:Class="B3.Views.MainWindow"
         x:Name="Root"
         x:DataType="vm:MainWindowViewModel"
-        Icon="avares://B3/Assets/app-icon.png"
+        Icon="avares://EZCS/Assets/app-icon.png"
         Title="{loc:Loc AppTitle}"
         MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen">
@@ -80,7 +80,7 @@
                         </Button>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="6,0,0,0"
                                     Classes="sidebar-fade" IsVisible="{Binding IsSidebarExpanded}">
-                            <Image Source="avares://B3/Assets/app-icon.png" Width="24" Height="24" VerticalAlignment="Center"/>
+                            <Image Source="avares://EZCS/Assets/app-icon.png" Width="24" Height="24" VerticalAlignment="Center"/>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{loc:Loc AppName}" FontSize="15" FontWeight="Bold" TextWrapping="NoWrap"/>
                                 <TextBlock Text="{Binding VersionText}" Classes="muted" FontSize="11"/>

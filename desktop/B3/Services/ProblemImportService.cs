@@ -1,5 +1,6 @@
 ﻿using B3.Data;
 using B3.Models;
+using B3.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
@@ -14,6 +15,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualBasic.FileIO;
+using System.Net.Http;
 
 namespace B3.Services;
 
@@ -160,6 +162,105 @@ public class ProblemImportService : IDisposable
     }
 
     /// <summary>
+    /// 一次預覽多個檔案：合併所有列，並重新編號 (列號依序排列，錯誤訊息才不會重複)
+    /// </summary>
+    public async Task<ProblemImportPreviewResult> PreviewSpreadsheetsAsync(IEnumerable<string> filePaths)
+    {
+        var rows = new List<ProblemImportSpreadsheetRow>();
+        foreach (var path in filePaths)
+        {
+            rows.AddRange(await ParseSpreadsheetAsync(path));
+        }
+
+        for (var index = 0; index < rows.Count; index++)
+        {
+            rows[index].RowNumber = index + 2;
+        }
+
+        return new ProblemImportPreviewResult
+        {
+            Rows = rows,
+            Issues = BuildIssues(rows)
+        };
+    }
+
+    private static readonly HttpClient DownloadClient = new() { Timeout = TimeSpan.FromSeconds(60) };
+
+    /// <summary>最大下載檔案大小 (位元組)</summary>
+    private const long MaxDownloadBytes = 30L * 1024 * 1024;
+
+    /// <summary>
+    /// 把網址 (例如 GitHub 上的題庫 CSV) 下載到暫存資料夾，回傳本機路徑。
+    /// 只接受 http / https，副檔名須為 csv / xls / xlsx；GitHub 的 blob 網址會自動轉成 raw 網址。
+    /// </summary>
+    public async Task<string> DownloadToTempAsync(string url, CancellationToken cancellationToken = default)
+    {
+        url = ConvertGitHubUrl(url.Trim());
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+        {
+            throw new InvalidOperationException("請輸入有效的 http / https 網址");
+        }
+
+        var extension = Path.GetExtension(uri.AbsolutePath).ToLowerInvariant();
+        if (extension is not (".csv" or ".xls" or ".xlsx"))
+        {
+            throw new InvalidOperationException("網址必須指向 .csv / .xls / .xlsx 檔案");
+        }
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+        request.Headers.UserAgent.ParseAdd(AppInfo.UserAgent);
+        using var response = await DownloadClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        if (response.Content.Headers.ContentLength is > MaxDownloadBytes)
+        {
+            throw new InvalidOperationException("檔案超過 30 MB，已取消下載");
+        }
+
+        var dir = Path.Combine(Path.GetTempPath(), "B3Import", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, "import" + extension);
+        await using (var source = await response.Content.ReadAsStreamAsync(cancellationToken))
+        await using (var target = File.Create(path))
+        {
+            var buffer = new byte[81920];
+            long total = 0;
+            int read;
+            while ((read = await source.ReadAsync(buffer, cancellationToken)) > 0)
+            {
+                total += read;
+                if (total > MaxDownloadBytes)
+                {
+                    throw new InvalidOperationException("檔案超過 30 MB，已取消下載");
+                }
+
+                await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+            }
+        }
+
+        return path;
+    }
+
+    /// <summary>github.com/.../blob/... 轉成 raw.githubusercontent.com，其餘網址不變</summary>
+    public static string ConvertGitHubUrl(string url)
+    {
+        var match = Regex.Match(url, @"^https?://github\.com/([^/]+)/([^/]+)/blob/(.+)$", RegexOptions.IgnoreCase);
+        return match.Success
+            ? $"https://raw.githubusercontent.com/{match.Groups[1].Value}/{match.Groups[2].Value}/{match.Groups[3].Value}"
+            : url;
+    }
+
+    /// <summary>語言別名轉標準名稱 (py → Python、cpp → C++ ...)；空白視為 Python，未知語言保持原樣</summary>
+    private static string NormalizeLanguage(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "Python";
+        }
+
+        return EditorLanguages.Normalize(value) ?? value.Trim();
+    }
+
+    /// <summary>
     /// 匯入 CSV/XLS/XLSX 題目表單
     /// </summary>
     public async Task<ProblemImportResult> ImportSpreadsheetAsync(string filePath, IProgress<ImportProgressInfo>? progress = null, CancellationToken cancellationToken = default)
@@ -209,7 +310,7 @@ public class ProblemImportService : IDisposable
                     Description = first.Description.Trim(),
                     Difficulty = first.Difficulty,
                     Status = NormalizeRequired(first.Status, "Draft"),
-                    SolutionLanguage = NormalizeRequired(first.SolutionLanguage, "Python"),
+                    SolutionLanguage = NormalizeLanguage(first.SolutionLanguage),
                     SolutionCode = first.SolutionCode ?? string.Empty,
                     TestCases = groupList
                         .OrderBy(row => row.OrderIndex)
@@ -231,7 +332,7 @@ public class ProblemImportService : IDisposable
     /// 並於每批後清空 ChangeTracker，避免追蹤實體累積造成越匯越慢。整個流程在背景執行緒進行。
     /// 取消時保留已提交的批次。
     /// </summary>
-    public Task<ProblemImportResult> ImportProblemFormsAsync(IReadOnlyList<ProblemImportFormModel> forms, IProgress<ImportProgressInfo>? progress = null, CancellationToken cancellationToken = default)
+    public Task<ProblemImportResult> ImportProblemFormsAsync(IReadOnlyList<ProblemImportFormModel> forms, IProgress<ImportProgressInfo>? progress = null, CancellationToken cancellationToken = default, bool overwriteExisting = true)
     {
         return Task.Run(async () =>
         {
@@ -251,9 +352,10 @@ public class ProblemImportService : IDisposable
             await using var db = new ExamDbContext();
             try
             {
-                foreach (var batch in forms.Chunk(ImportBatchSize))
+                foreach (var sourceBatch in forms.Chunk(ImportBatchSize))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+                    var batch = sourceBatch;
 
                     var codes = batch.Select(form => form.ProblemCode).Distinct().ToList();
                     var existing = await db.Problems
@@ -261,6 +363,15 @@ public class ProblemImportService : IDisposable
                         .ToDictionaryAsync(problem => problem.ProblemCode, cancellationToken);
 
                     await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+                    var skippedInBatch = 0;
+                    var createdInBatch = 0;
+                    if (!overwriteExisting)
+                    {
+                        // 不覆蓋：已存在的題目整題略過 (包含測試資料)
+                        skippedInBatch = batch.Count(form => existing.ContainsKey(form.ProblemCode));
+                        batch = batch.Where(form => !existing.ContainsKey(form.ProblemCode)).ToArray();
+                    }
 
                     var existingIds = existing.Values.Select(problem => problem.ProblemId).ToList();
                     if (existingIds.Count > 0)
@@ -279,6 +390,7 @@ public class ProblemImportService : IDisposable
                             problem = new Problem { ProblemCode = form.ProblemCode, CreatedAt = now };
                             db.Problems.Add(problem);
                             existing[form.ProblemCode] = problem;
+                            createdInBatch++;
                         }
 
                         problem.ExamType = form.ExamType;
@@ -310,11 +422,18 @@ public class ProblemImportService : IDisposable
                     db.ChangeTracker.Clear();
 
                     result.ImportedProblems += batch.Length;
+                    result.CreatedProblems += createdInBatch;
+                    result.UpdatedProblems += batch.Length - createdInBatch;
+                    result.SkippedExistingProblems += skippedInBatch;
                     result.ImportedTestCases += batchTestCases;
-                    progress?.Report(new ImportProgressInfo(stage, result.ImportedProblems, forms.Count));
+                    progress?.Report(new ImportProgressInfo(stage, result.ImportedProblems + result.SkippedExistingProblems, forms.Count));
                 }
 
-                result.Summary = $"已匯入 {result.ImportedProblems} 題，{result.ImportedTestCases} 筆測試資料";
+                result.Summary = $"已匯入 {result.ImportedProblems} 題 (新增 {result.CreatedProblems}、更新 {result.UpdatedProblems})，{result.ImportedTestCases} 筆測試資料";
+                if (result.SkippedExistingProblems > 0)
+                {
+                    result.Summary += $"；略過已存在的 {result.SkippedExistingProblems} 題";
+                }
             }
             catch (OperationCanceledException)
             {
@@ -336,7 +455,7 @@ public class ProblemImportService : IDisposable
         row.Title = row.Title?.Trim() ?? string.Empty;
         row.Description = row.Description?.Trim() ?? string.Empty;
         row.Status = NormalizeRequired(row.Status, "Draft");
-        row.SolutionLanguage = NormalizeRequired(row.SolutionLanguage, "Python");
+        row.SolutionLanguage = NormalizeLanguage(row.SolutionLanguage);
         row.SolutionCode ??= string.Empty;
         row.TestInput = row.TestInput?.Trim() ?? string.Empty;
         row.ExpectedOutput = row.ExpectedOutput?.Trim() ?? string.Empty;
@@ -790,6 +909,12 @@ public class ProblemImportService : IDisposable
         if (row.Difficulty < 1 || row.Difficulty > 3)
         {
             issues.Add(new ProblemImportValidationIssue(row.RowNumber, "Difficulty", "難度僅能為 1、2、3，或對應的中文標籤", ProblemImportSeverity.Error));
+        }
+
+        if (!EditorLanguages.All.Contains(row.SolutionLanguage))
+        {
+            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "SolutionLanguage",
+                $"不支援的解法語言「{row.SolutionLanguage}」(支援：{string.Join("、", EditorLanguages.All)})", ProblemImportSeverity.Warning));
         }
 
         return issues;

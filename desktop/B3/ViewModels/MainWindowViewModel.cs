@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using B3.Localization;
 using B3.Services;
@@ -20,7 +20,7 @@ namespace B3.ViewModels;
 /// </summary>
 public partial class MainWindowViewModel : ViewModelBase, IDisposable
 {
-    /// <summary>側欄顯示的版本號，例如 v2.0.0</summary>
+    /// <summary>側欄顯示的版本號，例如 v2.1.0</summary>
     public string VersionText => AppInfo.VersionText;
 
     /// <summary>側欄展開 / 收合寬度</summary>

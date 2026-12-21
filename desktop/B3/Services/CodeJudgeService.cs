@@ -11,7 +11,7 @@ namespace B3.Services;
 
 /// <summary>
 /// 程式碼判題Service - 執行用戶程式碼並與預期輸出比對
-/// 職責: 執行Python/C#程式碼 比較輸出結果 判斷答題正確性
+/// 職責: 執行 Python / C# / C++ / Java / C / JavaScript / Go / Rust / Ruby / PHP 程式碼 比較輸出結果 判斷答題正確性
 /// </summary>
 public sealed class CodeJudgeService : IDisposable
 {
@@ -171,6 +171,112 @@ public sealed class CodeJudgeService : IDisposable
     }
 
     /// <summary>
+    /// 執行C程式碼並返回輸出結果 (其他 .c 檔會一併編譯)
+    /// </summary>
+    public async Task<string> ExecuteCCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
+    {
+        var settings = _settingsService.Load();
+        var workDir = CreateWorkDir();
+        try
+        {
+            var sourcePath = Path.Combine(workDir, "main.c");
+            var exePath = Path.Combine(workDir, "main.exe");
+            await File.WriteAllTextAsync(sourcePath, code, Utf8NoBom);
+            var written = await WriteExtraFilesAsync(workDir, extraFiles, "main.c", "main.exe");
+
+            var sources = new StringBuilder($"\"{sourcePath}\"");
+            foreach (var name in written)
+            {
+                if (Path.GetExtension(name).Equals(".c", StringComparison.OrdinalIgnoreCase))
+                {
+                    sources.Append($" \"{Path.Combine(workDir, name)}\"");
+                }
+            }
+
+            var useStatic = OperatingSystem.IsWindows();
+            string Args(bool st) => $"{sources} -std=gnu11 -O2{(st ? " -static" : string.Empty)} -o \"{exePath}\" -lm";
+            var compileOutput = await RunProcessAsync(settings.CCompilerPath, Args(useStatic), string.Empty, workDir, CompiledTimeoutMs);
+            if (!File.Exists(exePath) && useStatic && compileOutput.Contains("cannot find", StringComparison.OrdinalIgnoreCase))
+            {
+                useStatic = false;
+                compileOutput = await RunProcessAsync(settings.CCompilerPath, Args(false), string.Empty, workDir, CompiledTimeoutMs);
+            }
+
+            if (!File.Exists(exePath))
+            {
+                return string.IsNullOrWhiteSpace(compileOutput) ? "編譯失敗" : compileOutput;
+            }
+
+            var compilerDir = OperatingSystem.IsWindows() && !useStatic && Path.IsPathRooted(settings.CCompilerPath)
+                ? Path.GetDirectoryName(settings.CCompilerPath)
+                : null;
+            return await RunProcessAsync(exePath, string.Empty, input, workDir, RunTimeoutMs, compilerDir);
+        }
+        finally
+        {
+            CleanupWorkDir(workDir);
+        }
+    }
+
+    /// <summary>直譯式語言共用流程：寫出主檔與附加檔，再以直譯器執行</summary>
+    private async Task<string> RunInterpretedAsync(string interpreter, string fileName, string code, string input, IReadOnlyDictionary<string, string>? extraFiles, string preArgs = "", int timeoutMs = RunTimeoutMs)
+    {
+        var workDir = CreateWorkDir();
+        try
+        {
+            var filePath = Path.Combine(workDir, fileName);
+            await File.WriteAllTextAsync(filePath, code, Utf8NoBom);
+            await WriteExtraFilesAsync(workDir, extraFiles, fileName);
+            return await RunProcessAsync(interpreter, $"{preArgs}\"{filePath}\"", input, workDir, timeoutMs);
+        }
+        finally
+        {
+            CleanupWorkDir(workDir);
+        }
+    }
+
+    /// <summary>執行 JavaScript (Node.js)</summary>
+    public Task<string> ExecuteJavaScriptCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
+        RunInterpretedAsync(_settingsService.Load().NodePath, "main.js", code, input, extraFiles);
+
+    /// <summary>執行 Ruby</summary>
+    public Task<string> ExecuteRubyCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
+        RunInterpretedAsync(_settingsService.Load().RubyPath, "main.rb", code, input, extraFiles);
+
+    /// <summary>執行 PHP (CLI 模式)</summary>
+    public Task<string> ExecutePhpCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
+        RunInterpretedAsync(_settingsService.Load().PhpPath, "main.php", code, input, extraFiles, "-f ");
+
+    /// <summary>執行 Go (go run，含編譯步驟)</summary>
+    public Task<string> ExecuteGoCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
+        RunInterpretedAsync(_settingsService.Load().GoPath, "main.go", code, input, extraFiles, "run ", CompiledTimeoutMs);
+
+    /// <summary>編譯並執行 Rust (rustc)</summary>
+    public async Task<string> ExecuteRustCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
+    {
+        var settings = _settingsService.Load();
+        var workDir = CreateWorkDir();
+        try
+        {
+            var sourcePath = Path.Combine(workDir, "main.rs");
+            var exePath = Path.Combine(workDir, "main.exe");
+            await File.WriteAllTextAsync(sourcePath, code, Utf8NoBom);
+            await WriteExtraFilesAsync(workDir, extraFiles, "main.rs", "main.exe");
+            var compileOutput = await RunProcessAsync(settings.RustcPath, $"\"{sourcePath}\" -O --edition 2021 -o \"{exePath}\"", string.Empty, workDir, CompiledTimeoutMs);
+            if (!File.Exists(exePath))
+            {
+                return string.IsNullOrWhiteSpace(compileOutput) ? "編譯失敗" : compileOutput;
+            }
+
+            return await RunProcessAsync(exePath, string.Empty, input, workDir, RunTimeoutMs);
+        }
+        finally
+        {
+            CleanupWorkDir(workDir);
+        }
+    }
+
+    /// <summary>
     /// 執行Java程式碼並返回輸出結果 (單檔原始碼模式，需 Java 11 以上)
     /// </summary>
     public async Task<string> ExecuteJavaCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
@@ -207,6 +313,12 @@ public sealed class CodeJudgeService : IDisposable
                 "C#" => await ExecuteCSharpCodeAsync(code, input, extraFiles),
                 "C++" => await ExecuteCppCodeAsync(code, input, extraFiles),
                 "Java" => await ExecuteJavaCodeAsync(code, input, extraFiles),
+                "C" => await ExecuteCCodeAsync(code, input, extraFiles),
+                "JavaScript" => await ExecuteJavaScriptCodeAsync(code, input, extraFiles),
+                "Go" => await ExecuteGoCodeAsync(code, input, extraFiles),
+                "Rust" => await ExecuteRustCodeAsync(code, input, extraFiles),
+                "Ruby" => await ExecuteRubyCodeAsync(code, input, extraFiles),
+                "PHP" => await ExecutePhpCodeAsync(code, input, extraFiles),
                 _ => "不支援的語言"
             };
         }

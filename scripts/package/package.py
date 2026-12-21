@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-智慧考照 - 打包腳本 (Windows / Linux / macOS 共用，本機與 CI 都呼叫同一支)
+EZCS - 打包腳本 (Windows / Linux / macOS 共用，本機與 CI 都呼叫同一支)
 
 用法:
     python scripts/package/package.py all            # 這台機器能做的全部
@@ -43,11 +43,11 @@ ASSETS = ROOT / "desktop" / "B3" / "Assets"
 DIST = ROOT / "dist"
 PKG = Path(__file__).resolve().parent
 
-EXE_NAME = "B3"                      # dotnet publish 產生的主程式名稱
-APP_ID = "b3-examsystem"             # Linux 套件名 / 指令名 / 安裝資料夾
-DISPLAY_NAME = "智慧考照"
-DESCRIPTION = "資訊相關證照考試練習系統"
-BUNDLE_ID = "com.b3.examsystem"
+EXE_NAME = "EZCS"                    # dotnet publish 產生的主程式名稱
+APP_ID = "ezcs"                      # Linux 套件名 / 指令名 / 安裝資料夾
+DISPLAY_NAME = "EZCS"
+DESCRIPTION = "簡易 IT 程式設計考照系統"
+BUNDLE_ID = "com.ezcs.app"
 WIX_UI_EXT = "WixToolset.UI.wixext/5.0.2"   # 版本需與 .config/dotnet-tools.json 的 wix 一致
 
 
@@ -95,7 +95,7 @@ def strip_debug_symbols(stage: Path) -> None:
 
 
 def is_executable(path: Path) -> bool:
-    """從 Windows 打包時沒有 Unix 權限資訊，依檔名判斷：沒有副檔名的 (主程式 B3、createdump) 與共用函式庫"""
+    """從 Windows 打包時沒有 Unix 權限資訊，依檔名判斷：沒有副檔名的 (主程式 EZCS、createdump) 與共用函式庫"""
     return "." not in path.name or path.suffix in (".so", ".dylib", ".sh", ".command")
 
 
@@ -159,15 +159,15 @@ def package_windows(version: str, out: Path, no_publish: bool) -> list:
     made = []
 
     # 免安裝 zip
-    zip_path = out / f"B3-{version}-windows-x64-portable.zip"
+    zip_path = out / f"EZCS-{version}-windows-x64-portable.zip"
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for path in sorted(stage.rglob("*")):
             if path.is_file():
-                z.write(path, f"B3-{version}-windows-x64/{path.relative_to(stage).as_posix()}")
+                z.write(path, f"EZCS-{version}-windows-x64/{path.relative_to(stage).as_posix()}")
     made.append(zip_path)
 
     # MSI (WiX 5：以 dotnet 本機工具安裝，版本鎖在 .config/dotnet-tools.json)
-    msi = out / f"B3-{version}-windows-x64.msi"
+    msi = out / f"EZCS-{version}-windows-x64.msi"
     run(["dotnet", "tool", "restore"], cwd=ROOT)
     run(["dotnet", "wix", "extension", "add", "-g", WIX_UI_EXT], cwd=ROOT)
     run(["dotnet", "wix", "build", PKG / "windows" / "B3.wxs",
@@ -184,7 +184,7 @@ def desktop_entry() -> bytes:
     return f"""[Desktop Entry]
 Type=Application
 Name={DISPLAY_NAME}
-Name[en]=B3 Exam Practice
+Name[en]=EZCS
 Comment={DESCRIPTION}
 Exec={APP_ID}
 Icon={APP_ID}
@@ -247,7 +247,7 @@ def build_deb(stage: Path, version: str, out: Path) -> Path:
     control_text = f"""Package: {APP_ID}
 Version: {version}
 Architecture: amd64
-Maintainer: B3 <noreply@example.com>
+Maintainer: EZCS <noreply@example.com>
 Installed-Size: {installed_size // 1024 + 1}
 Depends: libc6 (>= 2.31), libgcc-s1, libstdc++6, zlib1g, libx11-6, libice6, libsm6, libfontconfig1, libfreetype6
 Recommends: libxcursor1, libxrandr2, libxi6
@@ -255,7 +255,7 @@ Section: education
 Priority: optional
 Homepage: https://github.com/
 Description: {DESCRIPTION}
- 智慧考照：TQC、CPE、APCS 等資訊證照程式題的練習與模擬考試系統，
+ EZCS (簡易 IT 程式設計考照系統)：TQC、CPE、APCS 等資訊證照程式題的練習與模擬考試系統，
  內建程式碼編輯器 (語法上色)、自動判題與 AI 助教。
  自包含版本，不需另外安裝 .NET。
 """
@@ -286,8 +286,8 @@ def package_linux(version: str, out: Path, no_publish: bool) -> list:
     made = []
 
     # 安裝腳本 + tar.gz：沒有 apt 的發行版 (Fedora、Arch ...) 使用
-    tgz = out / f"B3-{version}-linux-x64.tar.gz"
-    root = f"B3-{version}-linux-x64"
+    tgz = out / f"EZCS-{version}-linux-x64.tar.gz"
+    root = f"EZCS-{version}-linux-x64"
     with tarfile.open(tgz, "w:gz", format=tarfile.GNU_FORMAT, compresslevel=9) as tar:
         tar_add_tree(tar, stage, f"{root}/app", now)
         for script in ("install.sh", "uninstall.sh"):
@@ -339,13 +339,13 @@ def make_app_bundle(stage: Path, version: str, dest: Path) -> Path:
     return app
 
 
-MACOS_README = """智慧考照 {version} (macOS {arch})
+MACOS_README = """EZCS {version} (macOS {arch})
 
 安裝：
-  1. 把「智慧考照.app」拖到「應用程式」資料夾。
+  1. 把「EZCS.app」拖到「應用程式」資料夾。
   2. 這個版本沒有經過 Apple 公證，第一次開啟前請在終端機執行一次 (只需要做一次)：
-         xattr -cr /Applications/智慧考照.app
-         codesign --force --deep --sign - /Applications/智慧考照.app
+         xattr -cr /Applications/EZCS.app
+         codesign --force --deep --sign - /Applications/EZCS.app
      或在 Finder 對 App 按右鍵 → 打開。
   (從 GitHub Releases 下載 .dmg 版本時，已經做過簽署的步驟。)
 
@@ -367,7 +367,7 @@ def package_macos(version: str, out: Path, no_publish: bool) -> list:
             dmg_root = clean_dir(DIST / "work" / f"dmg-{arch}")
             shutil.copytree(app, dmg_root / app.name, symlinks=True)
             (dmg_root / "Applications").symlink_to("/Applications")
-            dmg = out / f"B3-{version}-macos-{arch}.dmg"
+            dmg = out / f"EZCS-{version}-macos-{arch}.dmg"
             if dmg.exists():
                 dmg.unlink()
             run(["hdiutil", "create", "-volname", f"{DISPLAY_NAME} {version}", "-srcfolder", dmg_root,
@@ -375,7 +375,7 @@ def package_macos(version: str, out: Path, no_publish: bool) -> list:
             made.append(dmg)
 
         now = time.time()
-        tgz = out / f"B3-{version}-macos-{arch}.app.tar.gz"
+        tgz = out / f"EZCS-{version}-macos-{arch}.app.tar.gz"
         with tarfile.open(tgz, "w:gz", format=tarfile.PAX_FORMAT, compresslevel=9) as tar:
             tar_add_tree(tar, app, app.name, now)
             tar_add_bytes(tar, "安裝說明.txt", MACOS_README.format(version=version, arch=arch).encode("utf-8"), 0o644, now)
@@ -390,7 +390,7 @@ def package_macos(version: str, out: Path, no_publish: bool) -> list:
 # ---------------------------------------------------------------- 主程式
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="智慧考照打包腳本")
+    parser = argparse.ArgumentParser(description="EZCS 打包腳本")
     parser.add_argument("target", choices=["all", "windows", "linux", "macos"])
     parser.add_argument("--no-publish", action="store_true", help="沿用 dist/stage 內已發布的檔案，只重新包裝")
     args = parser.parse_args()
@@ -398,7 +398,7 @@ def main() -> None:
     version = read_version()
     out = DIST / version
     out.mkdir(parents=True, exist_ok=True)
-    print(f"智慧考照 v{version} 打包 -> {out}")
+    print(f"EZCS v{version} 打包 -> {out}")
 
     made = []
     if args.target in ("all", "windows"):

@@ -1,4 +1,4 @@
-Set-Location "c:\Users\kevinkai\Documents\GitHub\Information-related-license-exam-practice-system\desktop\B3"
+Set-Location (Join-Path $PSScriptRoot "desktop\B3")
 
 $appName = "B3"
 $targets = @(

@@ -53,6 +53,24 @@ public class AppSettings
     /// <summary>Java 執行路徑</summary>
     public string JavaPath { get; set; } = "java";
 
+    /// <summary>C 編譯器路徑</summary>
+    public string CCompilerPath { get; set; } = "gcc";
+
+    /// <summary>Node.js (JavaScript) 執行路徑</summary>
+    public string NodePath { get; set; } = "node";
+
+    /// <summary>Go 執行路徑</summary>
+    public string GoPath { get; set; } = "go";
+
+    /// <summary>Rust 編譯器 (rustc) 路徑</summary>
+    public string RustcPath { get; set; } = "rustc";
+
+    /// <summary>Ruby 執行路徑</summary>
+    public string RubyPath { get; set; } = "ruby";
+
+    /// <summary>PHP 執行路徑</summary>
+    public string PhpPath { get; set; } = "php";
+
     /// <summary>預設語言</summary>
     public string DefaultLanguage { get; set; } = "Python";
 

@@ -163,6 +163,12 @@
                                         <Button Content="{loc:Loc DownloadTemplate}" Classes="ghost" Click="OnDownloadTemplateClicked"/>
                                     </WrapPanel>
                                     <TextBox Text="{Binding SpreadsheetFilePath}" IsReadOnly="True" PlaceholderText="{loc:Loc NoFileSelected}"/>
+                                    <TextBlock Classes="muted" FontSize="12" Text="{loc:Loc ImportDropHint}" TextWrapping="Wrap"/>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsEnabled="{Binding IsNotBusy}">
+                                        <TextBox Text="{Binding ImportUrl}" PlaceholderText="{loc:Loc ImportUrlHint}"/>
+                                        <Button Grid.Column="1" Content="{loc:Loc ImportFromUrl}" Command="{Binding LoadFromUrlCommand}"/>
+                                    </Grid>
+                                    <CheckBox IsChecked="{Binding OverwriteExisting}" Content="{loc:Loc OverwriteExisting}"/>
 
                                     <!-- 解析 / 驗證 / 匯入進度 -->
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="4" IsVisible="{Binding IsProgressVisible}">

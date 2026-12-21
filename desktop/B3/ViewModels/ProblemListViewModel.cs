@@ -88,7 +88,7 @@ public partial class ProblemListViewModel : ViewModelBase, IDisposable
         _problemRepo = new ProblemRepository(_dbContext);
         
         LoggerService.LogDebug("ProblemListViewModel 初始化...");
-        AvailableLanguages = new ObservableCollection<string> { "Python", "C#", "C++", "Java" };
+        AvailableLanguages = new ObservableCollection<string>(EditorLanguages.All);
         Workspace.Reset(SelectedLanguage);
         _ = LoadProblemsAsync();
     }

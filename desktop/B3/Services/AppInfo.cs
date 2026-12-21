@@ -9,14 +9,14 @@ namespace B3.Services;
 /// </summary>
 public static class AppInfo
 {
-    /// <summary>版本號，例如 2.0.0 (不含 git 修訂碼)</summary>
+    /// <summary>版本號，例如 2.1.0 (不含 git 修訂碼)</summary>
     public static string Version { get; } = ReadVersion();
 
-    /// <summary>顯示用版本，例如 v2.0.0</summary>
+    /// <summary>顯示用版本，例如 v2.1.0</summary>
     public static string VersionText => "v" + Version;
 
     /// <summary>HTTP 請求的 User-Agent</summary>
-    public static string UserAgent => "B3ExamSystem/" + Version;
+    public static string UserAgent => "EZCS/" + Version;
 
     private static string ReadVersion()
     {

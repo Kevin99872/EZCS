@@ -266,12 +266,47 @@
                                 <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding JavaSetupStatus}"
                                            IsVisible="{Binding JavaSetupStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                             </StackPanel>
+                            <StackPanel Spacing="2">
+                                <TextBlock FontWeight="Bold" Text="{loc:Loc OtherLanguages}"/>
+                                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{loc:Loc OtherLanguagesDesc}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="muted" Text="{loc:Loc CCompilerPath}"/>
+                                <TextBox Text="{Binding CCompilerPath}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="muted" Text="{loc:Loc NodePath}"/>
+                                <TextBox Text="{Binding NodePath}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="muted" Text="{loc:Loc GoPath}"/>
+                                <TextBox Text="{Binding GoPath}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="muted" Text="{loc:Loc RustcPath}"/>
+                                <TextBox Text="{Binding RustcPath}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="muted" Text="{loc:Loc RubyPath}"/>
+                                <TextBox Text="{Binding RubyPath}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="muted" Text="{loc:Loc PhpPath}"/>
+                                <TextBox Text="{Binding PhpPath}"/>
+                            </StackPanel>
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="muted" Text="{loc:Loc DefaultLanguage}"/>
                                 <ComboBox SelectedItem="{Binding DefaultLanguage}" Width="160">
                                     <x:String>Python</x:String>
                                     <x:String>C#</x:String>
                                     <x:String>C++</x:String>
+                                    <x:String>Java</x:String>
+                                    <x:String>C</x:String>
+                                    <x:String>JavaScript</x:String>
+                                    <x:String>Go</x:String>
+                                    <x:String>Rust</x:String>
+                                    <x:String>Ruby</x:String>
+                                    <x:String>PHP</x:String>
                                 </ComboBox>
                             </StackPanel>
                         </StackPanel>

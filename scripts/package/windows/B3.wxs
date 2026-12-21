@@ -2,31 +2,31 @@
 <!--
   Windows 安裝檔 (MSI) 定義 - 由 scripts/package/package.py 以 WiX 5 建置
   變數: Version (版本號) / PublishDir (dotnet publish 輸出) / IconFile (app-icon.ico)
-  安裝方式: 每位使用者 (不需系統管理員權限)，預設安裝到 %LOCALAPPDATA%\Programs\B3ExamSystem
+  安裝方式: 每位使用者 (不需系統管理員權限)，預設安裝到 %LOCALAPPDATA%\Programs\EZCS
   資料庫與設定在 %LOCALAPPDATA%\B3ExamSystem 與 %APPDATA%\B3ExamSystem，解除安裝不會刪除使用者的作答紀錄
   UpgradeCode 一經發布就不可更改，否則新版無法取代舊版
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <Package Name="智慧考照"
-           Manufacturer="B3"
+  <Package Name="EZCS"
+           Manufacturer="EZCS"
            Version="$(Version)"
            UpgradeCode="6B1E7C52-4D0A-4B7E-9F31-2A8C5D1E0B73"
            Scope="perUser"
            Language="1028"
            Codepage="950">
 
-    <SummaryInformation Description="資訊相關證照考試練習系統" Manufacturer="B3" />
+    <SummaryInformation Description="EZCS 簡易 IT 程式設計考照系統" Manufacturer="EZCS" />
 
-    <MajorUpgrade DowngradeErrorMessage="已安裝較新版本的智慧考照，無法安裝舊版。" />
+    <MajorUpgrade DowngradeErrorMessage="已安裝較新版本的 EZCS，無法安裝舊版。" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <Icon Id="AppIcon.ico" SourceFile="$(IconFile)" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
 
-    <!-- 發布輸出的所有檔案 (含 B3.exe) 自動收成元件 -->
+    <!-- 發布輸出的所有檔案 (含 EZCS.exe) 自動收成元件 -->
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="ProgramsDir" Name="Programs">
-        <Directory Id="INSTALLFOLDER" Name="B3ExamSystem">
+        <Directory Id="INSTALLFOLDER" Name="EZCS">
           <Files Include="$(PublishDir)\**" />
         </Directory>
       </Directory>
@@ -35,9 +35,9 @@
     <!-- 開始功能表捷徑 (每位使用者安裝的元件需以登錄值作為 KeyPath) -->
     <StandardDirectory Id="ProgramMenuFolder">
       <Component Id="StartMenuShortcutComponent" Guid="*">
-        <Shortcut Id="StartMenuShortcut" Name="智慧考照" Description="資訊相關證照考試練習系統"
-                  Target="[INSTALLFOLDER]B3.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.ico" />
-        <RegistryValue Root="HKCU" Key="Software\B3ExamSystem" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+        <Shortcut Id="StartMenuShortcut" Name="EZCS" Description="簡易 IT 程式設計考照系統"
+                  Target="[INSTALLFOLDER]EZCS.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.ico" />
+        <RegistryValue Root="HKCU" Key="Software\EZCS" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </StandardDirectory>
 

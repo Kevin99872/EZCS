@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using B3.ViewModels;
@@ -12,6 +13,9 @@ public partial class ImportView : UserControl
     public ImportView()
     {
         InitializeComponent();
+        DragDrop.SetAllowDrop(this, true);
+        AddHandler(DragDrop.DragOverEvent, OnSpreadsheetDragOver);
+        AddHandler(DragDrop.DropEvent, OnSpreadsheetDrop);
     }
 
     private ImportViewModel? ViewModel => DataContext as ImportViewModel;
@@ -27,7 +31,7 @@ public partial class ImportView : UserControl
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = "選擇題目表單",
-            AllowMultiple = false,
+            AllowMultiple = true,
             FileTypeFilter = new[]
             {
                 new FilePickerFileType("Spreadsheet")
@@ -37,17 +41,29 @@ public partial class ImportView : UserControl
             }
         });
 
-        var file = files.FirstOrDefault();
-        if (file == null)
+        if (files.Count == 0 || ViewModel == null)
         {
             return;
         }
 
-        var localPath = file.Path.LocalPath;
-        if (ViewModel != null)
+        await ViewModel.PreviewSpreadsheetsAsync(files.Select(file => file.Path.LocalPath).ToList());
+    }
+
+    /// <summary>把檔案拖進表單匯入分頁即可載入 (可一次拖多個)</summary>
+    private void OnSpreadsheetDragOver(object? sender, DragEventArgs e)
+    {
+        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+    }
+
+    private async void OnSpreadsheetDrop(object? sender, DragEventArgs e)
+    {
+        var files = e.DataTransfer.TryGetFiles()?.Select(file => file.Path.LocalPath).ToList();
+        if (files == null || files.Count == 0 || ViewModel == null)
         {
-            await ViewModel.PreviewSpreadsheetAsync(localPath);
+            return;
         }
+
+        await ViewModel.PreviewSpreadsheetsAsync(files);
     }
 
     private async void OnPreviewSpreadsheetClicked(object? sender, RoutedEventArgs e)
@@ -57,7 +73,8 @@ public partial class ImportView : UserControl
             return;
         }
 
-        await ViewModel.PreviewSpreadsheetAsync(ViewModel.SpreadsheetFilePath);
+        // 重新解析目前選取的檔案 (顯示用的路徑文字不一定是單一檔案)
+        await ViewModel.ReloadSelectedFilesAsync();
     }
 
     private async void OnImportSpreadsheetClicked(object? sender, RoutedEventArgs e)

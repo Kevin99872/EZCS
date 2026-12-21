@@ -82,6 +82,12 @@ public sealed class ProblemImportPreviewResult
 public sealed class ProblemImportResult
 {
     public int ImportedProblems { get; set; }
+    /// <summary>其中新增的題數</summary>
+    public int CreatedProblems { get; set; }
+    /// <summary>其中覆蓋更新的題數</summary>
+    public int UpdatedProblems { get; set; }
+    /// <summary>題目代碼已存在而略過的題數 (未勾選覆蓋時)</summary>
+    public int SkippedExistingProblems { get; set; }
     public int ImportedTestCases { get; set; }
     public int SkippedRows { get; set; }
     public List<ProblemImportValidationIssue> Issues { get; set; } = new();

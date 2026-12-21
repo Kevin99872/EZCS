@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="desktop/B3/Assets/app-icon-128.png" width="96" alt="Smart Exam System logo" />
+<img src="desktop/B3/Assets/app-icon-128.png" width="96" alt="EZCS logo" />
 
-# Smart Exam System
+# EZCS
 
-**An offline-first, cross-platform practice platform for IT certification exams — with a built-in code runner and an AI tutor.**
+**Easy IT Programming Certification System — an offline-first, cross-platform practice platform for IT certification exams, with a built-in code runner and an AI tutor.**
 
 `TQC+` · `CPE` · `APCS` · `Technician Class C`
 
@@ -23,7 +23,7 @@
 
 As the software industry evolves, engineers are increasingly measured against certifications — LeetCode, CPE, TQC, and the like. But preparing for them is expensive and time-consuming: registration fees, prep-course costs, and hours that working professionals simply don't have.
 
-**Smart Exam System** removes those barriers. Every question bank lives locally, the whole app runs without an internet connection, and an integrated AI tutor reviews your code — so you can practice anytime, on any OS, for free.
+**EZCS** removes those barriers. Every question bank lives locally, the whole app runs without an internet connection, and an integrated AI tutor reviews your code — so you can practice anytime, on any OS, for free.
 
 ---
 
@@ -77,7 +77,7 @@ Dark, light, follow-system, and frosted-glass themes, with font settings and a l
 
 - ** Works fully offline** — Every question bank is stored locally and managed with **SQLite**. No network required.
 - ** Truly cross-platform** — Built on **Avalonia**, a single release runs on **Windows, Linux, and macOS** (Intel & Apple Silicon).
-- ** Multi-language code runner** — Compile and test with **Python, C/C++, C#, and Java**; the judge runs your code and compares actual output against expected output.
+- ** Multi-language code runner** — Compile and test with **Python, C, C++, C#, Java, JavaScript, Go, Rust, Ruby, and PHP** (v2.1.0 added C, JavaScript, Go, Rust, Ruby and PHP); the judge runs your code and compares actual output against expected output.
 - **Built-in AI tutor** — Chat with a local **Ollama** model (no API key required), or connect OpenAI, Claude, or any OpenAI-compatible service.
 - ** Progress tracking** — Per-bank progress, attempt counts, and overall accuracy at a glance.
 - ** Flexible import** — Add questions one at a time or bulk-import from `CSV` / `XLS` / `XLSX` / `TXT`, including multiple test cases per question.
@@ -88,19 +88,19 @@ Dark, light, follow-system, and frosted-glass themes, with font settings and a l
 
 ## Question Bank Downloads
 
-Right-click a CSV link and choose **Save link as**, then upload the file on the app's **Import** page (bulk import).
+Easiest: copy a CSV link below and paste it into the **Import** page's URL box (**Load from URL**; GitHub file links work). Or save the file and pick / drag it onto the page.
 
 | Question bank | Questions | Download | Folder |
 | --- | :---: | --- | --- |
-| TQC+ Python | 90 | [TQC-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-problem-list/TQC-problems.csv) | [Browse](TQC-problem-list) |
-| TQC+ C# | 60 | [TQC-CSharp-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-CSharp-problem-list/TQC-CSharp-problems.csv) | [Browse](TQC-CSharp-problem-list) |
-| TQC+ Java | 54 | [TQC-Java-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/TQC-Java-problem-list/TQC-Java-problems.csv) | [Browse](TQC-Java-problem-list) |
-| CPE | 500 | [CPE-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/CPE-problem-list/CPE-problems.csv) | [Browse](CPE-problem-list) |
-| APCS Concepts | 57 | [APCS-concept-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/APCS-concept-problem-list/APCS-concept-problems.csv) | [Browse](APCS-concept-problem-list) |
-| APCS Implementation | 52 | [APCS-implementation-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/APCS-implementation-problem-list/APCS-implementation-problems.csv) | [Browse](APCS-implementation-problem-list) |
-| Software Design, Class C | 55 | [SWD-C-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-C-problem-list/SWD-C-problems.csv) | [Browse](SWD-C-problem-list) |
-| Software Design, Class B | 20 | [SWD-B-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/SWD-B-problem-list/SWD-B-problems.csv) | [Browse](SWD-B-problem-list) |
-| Skills Competition, Software Design | 114 | [Skills-Contest-problems.csv](https://github.com/Kevin99872/Information-related-license-exam-practice-system/raw/main/Skills-Contest-problem-list/Skills-Contest-problems.csv) | [Browse](Skills-Contest-problem-list) |
+| TQC+ Python | 90 | [TQC-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/TQC-problem-list/TQC-problems.csv) | [Browse](TQC-problem-list) |
+| TQC+ C# | 60 | [TQC-CSharp-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/TQC-CSharp-problem-list/TQC-CSharp-problems.csv) | [Browse](TQC-CSharp-problem-list) |
+| TQC+ Java | 54 | [TQC-Java-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/TQC-Java-problem-list/TQC-Java-problems.csv) | [Browse](TQC-Java-problem-list) |
+| CPE | 500 | [CPE-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/CPE-problem-list/CPE-problems.csv) | [Browse](CPE-problem-list) |
+| APCS Concepts | 57 | [APCS-concept-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/APCS-concept-problem-list/APCS-concept-problems.csv) | [Browse](APCS-concept-problem-list) |
+| APCS Implementation | 52 | [APCS-implementation-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/APCS-implementation-problem-list/APCS-implementation-problems.csv) | [Browse](APCS-implementation-problem-list) |
+| Software Design, Class C | 55 | [SWD-C-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/SWD-C-problem-list/SWD-C-problems.csv) | [Browse](SWD-C-problem-list) |
+| Software Design, Class B | 20 | [SWD-B-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/SWD-B-problem-list/SWD-B-problems.csv) | [Browse](SWD-B-problem-list) |
+| Skills Competition, Software Design | 114 | [Skills-Contest-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/Skills-Contest-problem-list/Skills-Contest-problems.csv) | [Browse](Skills-Contest-problem-list) |
 
 ---
 
@@ -108,14 +108,14 @@ Right-click a CSV link and choose **Save link as**, then upload the file on the 
 
 ### Install (recommended)
 
-Download the installer for your OS from the **[Releases](../../releases)** page (current version: **v2.0.0**). Builds are self-contained — no .NET install needed.
+Download the installer for your OS from the **[Releases](../../releases)** page (current version: **v2.1.0**). Builds are self-contained — no .NET install needed.
 
 | OS | File | Install |
 | --- | --- | --- |
-| Windows 10/11 (x64) | `B3-<version>-windows-x64.msi` | Double-click and follow the wizard (per-user install, no admin rights needed). A portable `.zip` is also provided. |
-| Debian / Ubuntu (x64) | `b3-examsystem_<version>_amd64.deb` | `sudo apt install ./b3-examsystem_<version>_amd64.deb` |
-| Other Linux (x64) | `B3-<version>-linux-x64.tar.gz` | Extract, then run `./install.sh` (installs to `~/.local`; run with `sudo` for all users). |
-| macOS (Apple Silicon / Intel) | `B3-<version>-macos-arm64.dmg` / `-x64.dmg` | Open the `.dmg` and drag the app to Applications. The app is not notarized: right-click → Open the first time. |
+| Windows 10/11 (x64) | `EZCS-<version>-windows-x64.msi` | Double-click and follow the wizard (per-user install, no admin rights needed). A portable `.zip` is also provided. |
+| Debian / Ubuntu (x64) | `ezcs_<version>_amd64.deb` | `sudo apt install ./ezcs_<version>_amd64.deb` |
+| Other Linux (x64) | `EZCS-<version>-linux-x64.tar.gz` | Extract, then run `./install.sh` (installs to `~/.local`; run with `sudo` for all users). |
+| macOS (Apple Silicon / Intel) | `EZCS-<version>-macos-arm64.dmg` / `-x64.dmg` | Open the `.dmg` and drag the app to Applications. The app is not notarized: right-click → Open the first time. |
 
 Your progress and settings are stored in your user profile, so upgrading or uninstalling never deletes them.
 
@@ -129,6 +129,7 @@ Go to **Settings → Data Management → Runtime Environment** and set the paths
 | C++ | `g++` | Required for C/C++ questions. On Windows, **Settings → Runtime → Auto configure** downloads and installs the compiler for you. |
 | .NET | `dotnet` | Required for C# questions |
 | Java | `java` | Required for Java questions (Java 11 or later) |
+| C / JavaScript / Go / Rust / Ruby / PHP | `gcc` / `node` / `go` / `rustc` / `ruby` / `php` | Install the toolchain yourself; set the path under **Settings → Runtime → Other languages** if it is not on PATH |
 
 ### (Optional) Enable the AI tutor
 
@@ -143,8 +144,8 @@ Go to **Settings → Data Management → Runtime Environment** and set the paths
 **Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
-git clone https://github.com/<your-account>/Information-related-license-exam-practice-system.git
-cd Information-related-license-exam-practice-system/desktop/B3
+git clone https://github.com/<your-account>/EZCS.git
+cd EZCS/desktop/B3
 
 # Run
 dotnet run
@@ -155,7 +156,7 @@ python scripts/package/package.py all
 
 The version number lives in one place: `<Version>` in `desktop/B3/B3.csproj`. The script builds what the current machine can: the Windows `.msi` needs Windows (WiX), the macOS `.dmg` needs macOS, and the Linux `.deb` / `.tar.gz` build anywhere.
 
-**Releasing:** bump `<Version>`, commit, then push a tag such as `v2.0.0`. The `Release` workflow builds every installer on Windows / Linux / macOS runners and publishes them to GitHub Releases.
+**Releasing:** bump `<Version>`, commit, then push a tag such as `v2.1.0`. The `Release` workflow builds every installer on Windows / Linux / macOS runners and publishes them to GitHub Releases.
 
 ---
 
@@ -168,7 +169,7 @@ The version number lives in one place: `<Version>` in `desktop/B3/B3.csproj`. Th
 | Database | SQLite via Entity Framework Core 8 |
 | Spreadsheet import | NPOI |
 | AI backend | Ollama / OpenAI / Claude / OpenAI-compatible APIs / local Transformers |
-| Code judging | External Python / g++ / dotnet / Java processes |
+| Code judging | External Python / g++ / gcc / dotnet / Java / Node.js / Go / Rust / Ruby / PHP processes |
 
 ---
 
@@ -177,7 +178,7 @@ The version number lives in one place: `<Version>` in `desktop/B3/B3.csproj`. Th
 The **Import** page supports two methods:
 
 - **Single question** — Enter the problem code, exam type, title, description, and solution code, plus one or more test/verification data rows.
-- **Bulk import** — Upload `.csv`, `.xls`, or `.xlsx`. Each row is one test case; rows sharing the same `ProblemCode` merge into a single question.
+- **Bulk import** — Pick several `.csv` / `.xls` / `.xlsx` files at once, drag them onto the page, or paste a URL. Each row is one test case; rows sharing the same `ProblemCode` merge into a single question (even across files). Untick **Overwrite** to skip codes that already exist; the result shows how many were added, updated or skipped. Language aliases such as `py`, `cpp`, `js` are normalised automatically.
 
 ### Column specification
 

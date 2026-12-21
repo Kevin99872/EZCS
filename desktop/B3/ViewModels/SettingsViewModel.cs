@@ -63,7 +63,7 @@ public partial class SettingsViewModel : ViewModelBase
     private ObservableCollection<SyntaxColorItem> syntaxColorItems = new();
 
     /// <summary>預覽可選的程式語言</summary>
-    public ObservableCollection<string> SyntaxPreviewLanguages { get; } = new() { "Python", "C#", "C++", "Java" };
+    public ObservableCollection<string> SyntaxPreviewLanguages { get; } = new(EditorLanguages.All);
 
     /// <summary>預覽使用的程式語言</summary>
     [ObservableProperty]
@@ -244,6 +244,30 @@ public partial class SettingsViewModel : ViewModelBase
     /// <summary>Java 路徑</summary>
     [ObservableProperty]
     private string javaPath = string.Empty;
+
+    /// <summary>C 編譯器路徑</summary>
+    [ObservableProperty]
+    private string cCompilerPath = string.Empty;
+
+    /// <summary>Node.js 路徑</summary>
+    [ObservableProperty]
+    private string nodePath = string.Empty;
+
+    /// <summary>Go 路徑</summary>
+    [ObservableProperty]
+    private string goPath = string.Empty;
+
+    /// <summary>Rust (rustc) 路徑</summary>
+    [ObservableProperty]
+    private string rustcPath = string.Empty;
+
+    /// <summary>Ruby 路徑</summary>
+    [ObservableProperty]
+    private string rubyPath = string.Empty;
+
+    /// <summary>PHP 路徑</summary>
+    [ObservableProperty]
+    private string phpPath = string.Empty;
 
     /// <summary>Python 自動配置狀態</summary>
     [ObservableProperty]
@@ -537,6 +561,12 @@ public partial class SettingsViewModel : ViewModelBase
         CppCompilerPath = settings.CppCompilerPath;
         DotNetPath = settings.DotNetPath;
         JavaPath = settings.JavaPath;
+        CCompilerPath = settings.CCompilerPath;
+        NodePath = settings.NodePath;
+        GoPath = settings.GoPath;
+        RustcPath = settings.RustcPath;
+        RubyPath = settings.RubyPath;
+        PhpPath = settings.PhpPath;
         DefaultLanguage = settings.DefaultLanguage;
         QuestionsPerExam = settings.QuestionsPerExam;
         ShowAnswerOnSubmit = settings.ShowAnswerOnSubmit;
@@ -581,6 +611,12 @@ public partial class SettingsViewModel : ViewModelBase
         settings.CppCompilerPath = CppCompilerPath;
         settings.DotNetPath = DotNetPath;
         settings.JavaPath = JavaPath;
+        settings.CCompilerPath = CCompilerPath;
+        settings.NodePath = NodePath;
+        settings.GoPath = GoPath;
+        settings.RustcPath = RustcPath;
+        settings.RubyPath = RubyPath;
+        settings.PhpPath = PhpPath;
         settings.DefaultLanguage = DefaultLanguage;
         settings.QuestionsPerExam = QuestionsPerExam;
         settings.ShowAnswerOnSubmit = ShowAnswerOnSubmit;

@@ -268,12 +268,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
             "Leetcode"
         };
 
-        Languages = new ObservableCollection<string>
-        {
-            "Python",
-            "C#",
-            "C++"
-        };
+        Languages = new ObservableCollection<string>(EditorLanguages.All);
 
         var settings = _settingsService.Load();
         if (Languages.Contains(settings.DefaultLanguage))

@@ -10,6 +10,7 @@ namespace B3.Services;
 ///   Windows: %LOCALAPPDATA%\B3ExamSystem\data
 ///   Linux:   ~/.local/share/B3ExamSystem/data
 ///   macOS:   ~/.local/share/B3ExamSystem/data
+/// (資料夾名稱沿用舊版的 B3ExamSystem，避免更名後使用者的作答紀錄找不到)
 /// 開發時 (往上找得到 B3.csproj) 維持舊行為：使用專案內的 data 資料夾
 /// 環境變數 B3_DATA_DIR 可強制指定位置 (測試用，避免動到真正的使用者資料)
 /// 連結: ExamDbContext / ExamCatalogDbContext

@@ -35,12 +35,41 @@ public enum WorkspaceDialog
 /// </summary>
 public static class EditorLanguages
 {
+    /// <summary>所有支援的語言 (顯示名稱，順序即下拉選單順序)</summary>
+    public static readonly string[] All =
+        { "Python", "C#", "C++", "Java", "C", "JavaScript", "Go", "Rust", "Ruby", "PHP" };
+
+    /// <summary>語言別名 → 標準名稱 (匯入題庫時使用，不分大小寫)</summary>
+    private static readonly Dictionary<string, string> Aliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["py"] = "Python", ["python3"] = "Python", ["python"] = "Python",
+        ["cs"] = "C#", ["csharp"] = "C#", ["c#"] = "C#", [".net"] = "C#", ["dotnet"] = "C#",
+        ["cpp"] = "C++", ["c++"] = "C++", ["cxx"] = "C++",
+        ["java"] = "Java",
+        ["c"] = "C",
+        ["js"] = "JavaScript", ["javascript"] = "JavaScript", ["node"] = "JavaScript", ["nodejs"] = "JavaScript", ["node.js"] = "JavaScript",
+        ["go"] = "Go", ["golang"] = "Go",
+        ["rs"] = "Rust", ["rust"] = "Rust",
+        ["rb"] = "Ruby", ["ruby"] = "Ruby",
+        ["php"] = "PHP"
+    };
+
+    /// <summary>把別名轉成標準語言名稱；無法辨識時回傳 null</summary>
+    public static string? Normalize(string? language) =>
+        !string.IsNullOrWhiteSpace(language) && Aliases.TryGetValue(language.Trim(), out var name) ? name : null;
+
     /// <summary>取得語言的主要程式檔名</summary>
     public static string SourceFileName(string language) => language switch
     {
         "C#" => "Program.cs",
         "C++" => "main.cpp",
         "Java" => "Main.java",
+        "C" => "main.c",
+        "JavaScript" => "main.js",
+        "Go" => "main.go",
+        "Rust" => "main.rs",
+        "Ruby" => "main.rb",
+        "PHP" => "main.php",
         _ => "main.py"
     };
 
@@ -50,6 +79,12 @@ public static class EditorLanguages
         "C#" => "using System;\n\nConsole.WriteLine(\"Hello World\");",
         "C++" => "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cout << \"Hello World\" << endl;\n    return 0;\n}",
         "Java" => "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello World\");\n    }\n}",
+        "C" => "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello World\\n\");\n    return 0;\n}",
+        "JavaScript" => "const lines = require('fs').readFileSync(0, 'utf8').split('\\n');\n\nconsole.log('Hello World');",
+        "Go" => "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Hello World\")\n}",
+        "Rust" => "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    println!(\"Hello World\");\n}",
+        "Ruby" => "puts 'Hello World'",
+        "PHP" => "<?php\n\necho \"Hello World\\n\";",
         _ => "print('Hello World')"
     };
 
@@ -59,8 +94,14 @@ public static class EditorLanguages
         {
             ".py" => "Python",
             ".cs" => "C#",
-            ".cpp" or ".cc" or ".cxx" or ".c" or ".h" or ".hpp" => "C++",
+            ".cpp" or ".cc" or ".cxx" or ".hpp" => "C++",
+            ".c" or ".h" => "C",
             ".java" => "Java",
+            ".js" or ".mjs" => "JavaScript",
+            ".go" => "Go",
+            ".rs" => "Rust",
+            ".rb" => "Ruby",
+            ".php" => "PHP",
             _ => null
         };
 }

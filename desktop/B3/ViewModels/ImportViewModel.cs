@@ -56,6 +56,17 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string spreadsheetFilePath = string.Empty;
 
+    /// <summary>已選取的檔案 (可多個)；匯入時若尚未解析會重新讀取這些檔案</summary>
+    private List<string> _selectedFiles = new();
+
+    /// <summary>題目代碼已存在時是否覆蓋 (取消勾選則略過已存在的題目)</summary>
+    [ObservableProperty]
+    private bool overwriteExisting = true;
+
+    /// <summary>從網址匯入 (例如 GitHub 上的題庫 CSV)</summary>
+    [ObservableProperty]
+    private string importUrl = string.Empty;
+
     [ObservableProperty]
     private string templateSpecification = "欄位順序：ProblemCode, ExamType, Title, Description, Difficulty, Status, SolutionLanguage, SolutionCode, OrderIndex, IsExample, TestInput, ExpectedOutput";
 
@@ -219,9 +230,18 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
         ImportStatusMessage = "已重設單題表單。";
     }
 
-    public async Task PreviewSpreadsheetAsync(string filePath)
+    public Task PreviewSpreadsheetAsync(string filePath) =>
+        PreviewSpreadsheetsAsync(string.IsNullOrWhiteSpace(filePath) ? Array.Empty<string>() : new[] { filePath });
+
+    /// <summary>載入並預覽一個或多個檔案 (多個檔案的列會合併，相同題目代碼自動合併成同一題)</summary>
+    public async Task PreviewSpreadsheetsAsync(IReadOnlyList<string> filePaths)
     {
-        if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        var files = filePaths
+            .Where(path => !string.IsNullOrWhiteSpace(path) && File.Exists(path))
+            .Where(path => Path.GetExtension(path).ToLowerInvariant() is ".csv" or ".xls" or ".xlsx")
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (files.Count == 0)
         {
             ImportStatusMessage = "請先選擇有效的 CSV/XLS/XLSX 檔案。";
             return;
@@ -229,14 +249,46 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
 
         await RunBusyAsync(async () =>
         {
-            SpreadsheetFilePath = filePath;
-            await LoadSpreadsheetCoreAsync(filePath);
+            _selectedFiles = files;
+            SpreadsheetFilePath = files.Count == 1 ? files[0] : $"{files.Count} 個檔案：" + string.Join("； ", files.Select(Path.GetFileName));
+            await LoadSpreadsheetCoreAsync(files);
+        });
+    }
+
+    /// <summary>重新解析目前已選取的檔案</summary>
+    public Task ReloadSelectedFilesAsync() => PreviewSpreadsheetsAsync(_selectedFiles);
+
+    /// <summary>下載網址上的題庫檔並載入預覽</summary>
+    [RelayCommand]
+    public async Task LoadFromUrlAsync()
+    {
+        if (string.IsNullOrWhiteSpace(ImportUrl))
+        {
+            ImportStatusMessage = "請先輸入題庫檔案的網址 (.csv / .xlsx)。";
+            return;
+        }
+
+        await RunBusyAsync(async () =>
+        {
+            SetProgress("下載題庫中...", indeterminate: true);
+            try
+            {
+                var path = await _importService.DownloadToTempAsync(ImportUrl);
+                _selectedFiles = new List<string> { path };
+                SpreadsheetFilePath = ImportUrl.Trim();
+                await LoadSpreadsheetCoreAsync(_selectedFiles);
+            }
+            catch (Exception ex)
+            {
+                LoggerService.LogError("下載題庫失敗", ex);
+                ImportStatusMessage = $"下載失敗：{ex.Message}";
+            }
         });
     }
 
     public async Task ImportSpreadsheetAsync()
     {
-        if (_allRows.Count == 0 && (string.IsNullOrWhiteSpace(SpreadsheetFilePath) || !File.Exists(SpreadsheetFilePath)))
+        if (_allRows.Count == 0 && !_selectedFiles.Any(File.Exists))
         {
             ImportStatusMessage = "請先選擇有效的 CSV/XLS/XLSX 檔案。";
             return;
@@ -252,7 +304,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
             {
                 if (_allRows.Count == 0)
                 {
-                    await LoadSpreadsheetCoreAsync(SpreadsheetFilePath);
+                    await LoadSpreadsheetCoreAsync(_selectedFiles);
                 }
 
                 // 1. 分塊驗證全部列
@@ -278,7 +330,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
                 // 3. 小批次寫入資料庫
                 var progress = new Progress<ImportProgressInfo>(info =>
                     SetProgress($"{info.Stage}：{info.Completed} / {info.Total} 題", info.Percent));
-                var result = await _importService.ImportProblemFormsAsync(forms, progress, token);
+                var result = await _importService.ImportProblemFormsAsync(forms, progress, token, OverwriteExisting);
 
                 ImportStatusMessage = result.Summary;
                 await LoadLoadedProblemsAsync();
@@ -558,12 +610,12 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>解析檔案 (背景執行緒) 並顯示第一頁</summary>
-    private async Task LoadSpreadsheetCoreAsync(string filePath)
+    private async Task LoadSpreadsheetCoreAsync(IReadOnlyList<string> filePaths)
     {
         SetProgress("解析檔案中...", indeterminate: true);
         try
         {
-            var preview = await _importService.PreviewSpreadsheetAsync(filePath);
+            var preview = await _importService.PreviewSpreadsheetsAsync(filePaths);
 
             DetachPageRows();
             _allRows.Clear();
