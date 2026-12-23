@@ -1,0 +1,83 @@
+EZCS 原創 EZPY041  簡易銀行帳戶
+
+難度：困難
+
+== 題目 ==
+模擬一個帳戶。第一行給初始餘額。指令有：DEPOSIT x（存入 x）、WITHDRAW x（提領 x，每次成功提領另收手續費 1 元；若餘額 < x + 1 則輸出 INSUFFICIENT 且餘額不變）、QUERY（輸出目前餘額）、END（結束，輸出「FINAL 餘額」）。
+輸入格式：
+第一行為初始餘額（非負整數）。
+之後每行一個指令，直到 END。
+輸出格式：
+QUERY 與提領失敗時各輸出一行；結束時輸出 FINAL 後接一個空白與最終餘額。
+範例輸入：
+100
+DEPOSIT 50
+QUERY
+WITHDRAW 100
+QUERY
+END
+範例輸出：
+150
+49
+FINAL 49
+
+== 參考解法 (Python) ==
+bal = int(input())
+while True:
+    p = input().split()
+    if p[0] == "END":
+        print("FINAL", bal)
+        break
+    elif p[0] == "DEPOSIT":
+        bal += int(p[1])
+    elif p[0] == "WITHDRAW":
+        x = int(p[1])
+        if bal >= x + 1:
+            bal -= x + 1
+        else:
+            print("INSUFFICIENT")
+    else:
+        print(bal)
+
+== 範例 1 輸入 ==
+100
+DEPOSIT 50
+QUERY
+WITHDRAW 100
+QUERY
+END
+== 範例 1 輸出 ==
+150
+49
+FINAL 49
+
+== 範例 2 輸入 ==
+10
+WITHDRAW 10
+WITHDRAW 9
+QUERY
+END
+== 範例 2 輸出 ==
+INSUFFICIENT
+0
+FINAL 0
+
+== 範例 3 輸入 ==
+0
+END
+== 範例 3 輸出 ==
+FINAL 0
+
+== 範例 4 輸入 ==
+500
+WITHDRAW 100
+WITHDRAW 100
+WITHDRAW 300
+DEPOSIT 1
+WITHDRAW 300
+END
+== 範例 4 輸出 ==
+INSUFFICIENT
+INSUFFICIENT
+FINAL 299
+

@@ -250,7 +250,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         if (CurrentView is ExamResultViewModel resultVM)
         {
-            resultVM.RequestHomeNavigation = () => NavigateTo("home");
+            resultVM.RequestHomeNavigation = () => NavigateToPage("home");
         }
 
         UpdateNavigationState();
@@ -292,7 +292,10 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
 
-            object newView = key switch
+        object newView;
+        try
+        {
+            newView = key switch
             {
                 "home" => new HomeViewModel(),
                 // 將 question 導向題目列表 ViewModel
@@ -305,6 +308,13 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
                 "settings" => new SettingsViewModel(),
             _ => new HomeViewModel()
         };
+        }
+        catch (Exception ex)
+        {
+            // 單一頁面的 ViewModel 建構失敗時保留目前頁面，不讓例外直接終止程式
+            LoggerService.LogError($"建立頁面失敗: {key}", ex);
+            return;
+        }
 
         // 如果是需要父引用的 ViewModel，設定其父 ViewModel 引用以支援導航
         if (newView is SettingsViewModel settingsVM)
@@ -356,12 +366,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     public async System.Threading.Tasks.Task StartExamFromCardAsync(ExamCard card)
     {
         var examVM = new ExamViewModel();
-        examVM.RequestHomeNavigation = () => NavigateTo("home");
+        examVM.RequestHomeNavigation = () => NavigateToPage("home");
         examVM.RequestResultNavigation = resultViewModel =>
         {
             if (resultViewModel != null)
             {
-                resultViewModel.RequestHomeNavigation = () => NavigateTo("home");
+                resultViewModel.RequestHomeNavigation = () => NavigateToPage("home");
                 CurrentView = resultViewModel;
                 SelectedMainItem = null;
                 SelectedToolItem = null;
@@ -371,7 +381,15 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         SelectedMainItem = null;
         SelectedToolItem = null;
 
-        await examVM.StartExamFromCardAsync(card);
+        try
+        {
+            await examVM.StartExamFromCardAsync(card);
+        }
+        catch (Exception ex)
+        {
+            LoggerService.LogError("載入考試資訊失敗", ex);
+            examVM.OutputResult = string.Format(LocalizationService.T("ExamInfoFailedFmt"), ex.Message);
+        }
     }
 
     /// <summary>顯示題目瀏覽列表</summary>

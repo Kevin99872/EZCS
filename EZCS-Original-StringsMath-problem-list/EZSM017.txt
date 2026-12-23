@@ -1,0 +1,98 @@
+EZCS 原創 EZSM017  帳號格式檢查
+
+難度：簡單
+
+== 題目 ==
+某系統的帳號規則如下（全部都符合才算合法）：
+1. 長度 6 到 12 個字元；
+2. 第一個字元必須是英文字母；
+3. 只能包含英文字母（A-Z、a-z）與數字（0-9）；
+4. 至少含一個數字；
+5. 至少含一個大寫英文字母。
+請逐一檢查每個帳號（不得使用正規表示式函式庫也可完成）。
+
+【輸入格式】
+第一行整數 N；接下來 N 行，每行一個不含空白的字串。
+
+【輸出格式】
+N 行，依序輸出 VALID 或 INVALID。
+
+【限制】
+1 ≤ N ≤ 50；每個字串長度 1 到 30，皆為可見 ASCII 字元。
+
+【範例】
+輸入：
+6
+Abc123
+abc123
+1Abcdef
+Abcdefgh
+Ab_1234
+Abcdefghij123
+輸出：
+VALID
+INVALID
+INVALID
+INVALID
+INVALID
+INVALID
+
+== 參考解法 (Python) ==
+n = int(input())
+for _ in range(n):
+    s = input().strip()
+    up = lambda c: "A" <= c <= "Z"
+    lo = lambda c: "a" <= c <= "z"
+    dg = lambda c: "0" <= c <= "9"
+    ok = 6 <= len(s) <= 12
+    ok = ok and (up(s[0]) or lo(s[0]))
+    ok = ok and all(up(c) or lo(c) or dg(c) for c in s)
+    ok = ok and any(dg(c) for c in s)
+    ok = ok and any(up(c) for c in s)
+    print("VALID" if ok else "INVALID")
+
+== 範例 1 輸入 ==
+6
+Abc123
+abc123
+1Abcdef
+Abcdefgh
+Ab_1234
+Abcdefghij123
+== 範例 1 輸出 ==
+VALID
+INVALID
+INVALID
+INVALID
+INVALID
+INVALID
+
+== 範例 2 輸入 ==
+3
+Short1
+A12345678901
+A123456789012
+== 範例 2 輸出 ==
+VALID
+VALID
+INVALID
+
+== 範例 3 輸入 ==
+4
+Zz9999
+AAAAAA
+abcdefg1
+Xy1
+== 範例 3 輸出 ==
+VALID
+INVALID
+INVALID
+INVALID
+
+== 範例 4 輸入 ==
+2
+Qwerty7
+A1b2C3d4E5f6
+== 範例 4 輸出 ==
+VALID
+VALID

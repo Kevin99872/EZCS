@@ -28,6 +28,15 @@ publish/
 __pycache__/
 *.pyc
 
+# --- 執行時產生的資料庫 (從原始碼執行時會放在 desktop/B3/Data)；作答紀錄不進版控 ---
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# --- 測試輸出 ---
+TestResults/
+
 # --- 執行紀錄 ---
 run-output.txt
 

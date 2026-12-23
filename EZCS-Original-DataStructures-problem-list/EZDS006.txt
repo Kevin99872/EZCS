@@ -1,0 +1,88 @@
+EZCS 原創 資料結構 EZDS006  單字頻率統計
+
+難度：簡單
+
+== 題目 ==
+【題目描述】
+給定一串單字，請用雜湊表（dictionary）統計每個不同單字出現的次數，並依「第一次出現的先後順序」輸出。
+
+【輸入格式】
+第一行為整數 n，代表單字個數。第二行有 n 個以空白分隔的單字（英文小寫字母）。
+
+【輸出格式】
+對每個不同的單字輸出一行「單字 次數」，順序依該單字在輸入中第一次出現的位置。
+
+【限制】
+1 ≤ n ≤ 1000；每個單字長度 1 ~ 10。
+
+【範例輸入】
+6
+to be or not to be
+
+【範例輸出】
+to 2
+be 2
+or 1
+not 1
+
+== 參考解法 (Python) ==
+import sys
+d = sys.stdin.read().split()
+n = int(d[0])
+cnt = {}
+for w in d[1:1 + n]:
+    cnt[w] = cnt.get(w, 0) + 1
+for w, c in cnt.items():
+    print(w, c)
+
+== 範例 1 輸入 ==
+6
+to be or not to be
+== 範例 1 輸出 ==
+to 2
+be 2
+or 1
+not 1
+
+== 範例 2 輸入 ==
+5
+cat bat apple cat cat
+== 範例 2 輸出 ==
+cat 3
+bat 1
+apple 1
+
+== 範例 3 輸入 ==
+20
+dog apple cat apple bat dog cat dog dog cat bat dog cat dog bat bat cat cat dog cat
+== 範例 3 輸出 ==
+dog 7
+apple 2
+cat 7
+bat 4
+
+== 範例 4 輸入 ==
+60
+bat eel fox fox cat cat gnu bat apple bat fox bat cat fox hen eel eel hen hen gnu dog cat cat hen dog cat dog dog fox dog cat fox eel cat fox hen gnu dog gnu dog fox gnu gnu cat cat apple fox bat bat hen hen dog apple dog bat gnu bat fox dog eel
+== 範例 4 輸出 ==
+bat 8
+eel 5
+fox 10
+cat 10
+gnu 7
+apple 3
+hen 7
+dog 10
+
+== 範例 5 輸入 ==
+200
+dog cat apple bat eel eel bat fox hen apple gnu dog bat eel eel apple eel apple hen dog eel cat apple fox apple cat fox fox bat apple eel apple bat dog fox gnu apple fox fox dog hen dog fox fox gnu apple gnu fox gnu apple eel cat hen gnu eel bat eel dog fox eel apple eel cat fox cat bat hen hen hen dog cat hen bat apple bat hen hen bat bat fox gnu dog dog bat dog apple eel gnu apple apple fox eel hen apple apple bat bat gnu eel fox hen cat hen eel dog dog apple cat cat fox hen apple apple dog bat fox eel eel gnu apple apple apple bat hen apple fox fox gnu bat bat hen gnu hen cat hen cat cat gnu hen fox fox hen apple bat bat dog hen cat gnu dog eel cat apple bat gnu fox hen dog bat fox dog dog gnu apple hen cat bat hen cat dog hen eel dog apple apple bat cat hen fox bat apple dog dog cat fox eel eel cat bat dog hen bat dog fox dog dog cat gnu hen cat
+== 範例 5 輸出 ==
+dog 27
+cat 22
+apple 31
+bat 27
+eel 22
+fox 26
+hen 28
+gnu 17

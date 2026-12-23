@@ -1,0 +1,539 @@
+EZCS 原創 資料結構 EZDS034  環狀佇列
+
+難度：中等
+
+== 題目 ==
+【題目描述】
+環狀佇列（ring buffer）使用固定大小 c 的陣列，搭配「隊首索引 head」與「元素個數 size」：新元素放在索引 (head + size) mod c，移除時 head 前進一格（mod c）。陣列起始每格皆為空，以 . 表示，head 起始為 0。指令：
+ENQ x：若佇列已滿（size = c）則輸出 FULL；否則把 x 放入。
+DEQ：若佇列為空輸出 EMPTY；否則輸出隊首元素，並把該格清回空（.）。
+STATE：輸出陣列由索引 0 到 c−1 的實際內容，以單一空格分隔，空格子用 . 表示。
+
+【輸入格式】
+第一行為兩個整數 c m（陣列大小與指令數）。接下來 m 行各一個指令。
+
+【輸出格式】
+依序輸出 FULL、EMPTY、DEQ 的結果與 STATE 的結果，每個結果一行。
+
+【限制】
+1 ≤ c ≤ 8；1 ≤ m ≤ 300；1 ≤ x ≤ 99；保證至少有一個會輸出的指令。
+
+【範例輸入】
+3 8
+ENQ 5
+ENQ 6
+ENQ 7
+ENQ 8
+DEQ
+ENQ 9
+STATE
+DEQ
+
+【範例輸出】
+FULL
+5
+9 6 7
+6
+
+== 參考解法 (Python) ==
+import sys
+L = sys.stdin.read().split('\n')
+c, m = map(int, L[0].split())
+arr = ['.'] * c
+head = size = 0
+for i in range(1, m + 1):
+    p = L[i].split()
+    if p[0] == 'ENQ':
+        if size == c:
+            print('FULL')
+        else:
+            arr[(head + size) % c] = p[1]
+            size += 1
+    elif p[0] == 'DEQ':
+        if size == 0:
+            print('EMPTY')
+        else:
+            print(arr[head])
+            arr[head] = '.'
+            head = (head + 1) % c
+            size -= 1
+    else:
+        print(' '.join(arr))
+
+== 範例 1 輸入 ==
+3 8
+ENQ 5
+ENQ 6
+ENQ 7
+ENQ 8
+DEQ
+ENQ 9
+STATE
+DEQ
+== 範例 1 輸出 ==
+FULL
+5
+9 6 7
+6
+
+== 範例 2 輸入 ==
+2 3
+DEQ
+STATE
+ENQ 1
+== 範例 2 輸出 ==
+EMPTY
+. .
+
+== 範例 3 輸入 ==
+3 13
+DEQ
+ENQ 72
+STATE
+DEQ
+STATE
+ENQ 98
+DEQ
+STATE
+ENQ 32
+DEQ
+STATE
+STATE
+STATE
+== 範例 3 輸出 ==
+EMPTY
+72 . .
+72
+. . .
+98
+. . .
+32
+. . .
+. . .
+. . .
+
+== 範例 4 輸入 ==
+5 51
+ENQ 94
+DEQ
+STATE
+DEQ
+ENQ 9
+DEQ
+DEQ
+ENQ 86
+STATE
+ENQ 92
+ENQ 86
+ENQ 46
+ENQ 93
+STATE
+ENQ 92
+STATE
+STATE
+DEQ
+DEQ
+DEQ
+ENQ 51
+ENQ 89
+ENQ 13
+STATE
+ENQ 46
+ENQ 34
+ENQ 81
+ENQ 93
+DEQ
+DEQ
+STATE
+ENQ 24
+ENQ 80
+STATE
+ENQ 68
+DEQ
+STATE
+ENQ 91
+ENQ 52
+ENQ 27
+DEQ
+ENQ 79
+DEQ
+DEQ
+DEQ
+DEQ
+ENQ 50
+STATE
+STATE
+ENQ 11
+STATE
+== 範例 4 輸出 ==
+94
+. . . . .
+EMPTY
+9
+EMPTY
+. . 86 . .
+46 93 86 92 86
+FULL
+46 93 86 92 86
+46 93 86 92 86
+86
+92
+86
+46 93 51 89 13
+FULL
+FULL
+FULL
+FULL
+46
+93
+. . 51 89 13
+24 80 51 89 13
+FULL
+51
+24 80 . 89 13
+FULL
+FULL
+89
+13
+24
+80
+91
+. . . 79 50
+. . . 79 50
+11 . . 79 50
+
+== 範例 5 輸入 ==
+8 201
+STATE
+STATE
+ENQ 89
+DEQ
+STATE
+ENQ 7
+ENQ 24
+ENQ 85
+ENQ 31
+DEQ
+ENQ 96
+ENQ 71
+STATE
+DEQ
+DEQ
+ENQ 33
+STATE
+ENQ 43
+ENQ 35
+ENQ 99
+ENQ 79
+DEQ
+ENQ 84
+ENQ 59
+STATE
+ENQ 29
+STATE
+DEQ
+DEQ
+STATE
+ENQ 8
+DEQ
+STATE
+DEQ
+ENQ 66
+STATE
+STATE
+DEQ
+DEQ
+DEQ
+DEQ
+ENQ 33
+STATE
+DEQ
+DEQ
+ENQ 41
+ENQ 91
+ENQ 87
+ENQ 1
+ENQ 16
+STATE
+ENQ 95
+ENQ 54
+DEQ
+DEQ
+DEQ
+ENQ 3
+STATE
+STATE
+DEQ
+DEQ
+ENQ 9
+ENQ 77
+ENQ 85
+ENQ 82
+DEQ
+DEQ
+DEQ
+ENQ 26
+DEQ
+STATE
+DEQ
+DEQ
+ENQ 80
+DEQ
+ENQ 67
+DEQ
+DEQ
+ENQ 53
+DEQ
+ENQ 40
+DEQ
+DEQ
+ENQ 92
+DEQ
+DEQ
+STATE
+STATE
+STATE
+ENQ 10
+DEQ
+ENQ 27
+DEQ
+DEQ
+DEQ
+DEQ
+ENQ 74
+ENQ 61
+DEQ
+ENQ 71
+ENQ 24
+ENQ 81
+STATE
+DEQ
+DEQ
+DEQ
+DEQ
+ENQ 69
+DEQ
+ENQ 48
+ENQ 80
+ENQ 3
+ENQ 91
+ENQ 64
+STATE
+DEQ
+STATE
+STATE
+ENQ 44
+ENQ 84
+DEQ
+ENQ 7
+ENQ 28
+DEQ
+ENQ 1
+ENQ 50
+ENQ 79
+ENQ 42
+STATE
+ENQ 40
+ENQ 30
+STATE
+ENQ 78
+ENQ 33
+ENQ 25
+STATE
+STATE
+ENQ 13
+DEQ
+DEQ
+DEQ
+ENQ 61
+ENQ 88
+ENQ 85
+DEQ
+ENQ 6
+DEQ
+ENQ 50
+DEQ
+ENQ 58
+ENQ 11
+DEQ
+STATE
+ENQ 66
+DEQ
+DEQ
+DEQ
+DEQ
+ENQ 7
+STATE
+STATE
+ENQ 92
+STATE
+STATE
+ENQ 70
+STATE
+STATE
+STATE
+ENQ 47
+DEQ
+ENQ 93
+DEQ
+STATE
+ENQ 94
+DEQ
+DEQ
+ENQ 36
+ENQ 67
+ENQ 4
+ENQ 97
+ENQ 8
+STATE
+ENQ 73
+STATE
+ENQ 5
+STATE
+DEQ
+ENQ 85
+STATE
+ENQ 98
+ENQ 13
+ENQ 71
+ENQ 75
+STATE
+DEQ
+DEQ
+STATE
+ENQ 49
+DEQ
+STATE
+STATE
+== 範例 5 輸出 ==
+. . . . . . . .
+. . . . . . . .
+89
+. . . . . . . .
+7
+. . 24 85 31 96 71 .
+24
+85
+. . . . 31 96 71 33
+31
+FULL
+43 35 99 79 84 96 71 33
+FULL
+43 35 99 79 84 96 71 33
+96
+71
+43 35 99 79 84 . . 33
+33
+43 35 99 79 84 8 . .
+43
+. 35 99 79 84 8 66 .
+. 35 99 79 84 8 66 .
+35
+99
+79
+84
+. . . . . 8 66 33
+8
+66
+41 91 87 1 16 . . 33
+33
+41
+91
+. . 87 1 16 95 54 3
+. . 87 1 16 95 54 3
+87
+1
+16
+95
+54
+3
+9 77 85 82 26 . . .
+9
+77
+85
+82
+26
+80
+67
+53
+40
+92
+. . . . . . . .
+. . . . . . . .
+. . . . . . . .
+10
+27
+EMPTY
+EMPTY
+EMPTY
+74
+81 . . . . 61 71 24
+61
+71
+24
+81
+69
+. . 48 80 3 91 64 .
+48
+. . . 80 3 91 64 .
+. . . 80 3 91 64 .
+80
+3
+FULL
+FULL
+84 7 28 1 50 91 64 44
+FULL
+FULL
+84 7 28 1 50 91 64 44
+FULL
+FULL
+FULL
+84 7 28 1 50 91 64 44
+84 7 28 1 50 91 64 44
+FULL
+91
+64
+44
+84
+7
+28
+FULL
+1
+6 50 58 . 50 61 88 85
+50
+61
+88
+85
+6 50 58 66 7 . . .
+6 50 58 66 7 . . .
+6 50 58 66 7 92 . .
+6 50 58 66 7 92 . .
+6 50 58 66 7 92 70 .
+6 50 58 66 7 92 70 .
+6 50 58 66 7 92 70 .
+6
+50
+93 . 58 66 7 92 70 47
+58
+66
+FULL
+FULL
+FULL
+93 94 36 67 7 92 70 47
+FULL
+93 94 36 67 7 92 70 47
+FULL
+93 94 36 67 7 92 70 47
+7
+93 94 36 67 85 92 70 47
+FULL
+FULL
+FULL
+FULL
+93 94 36 67 85 92 70 47
+92
+70
+93 94 36 67 85 . . 47
+47
+93 94 36 67 85 49 . .
+93 94 36 67 85 49 . .

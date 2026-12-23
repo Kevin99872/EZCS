@@ -9,7 +9,7 @@ namespace B3.Services;
 /// 因此資料庫必須放在使用者資料夾；升級或重新安裝都不會動到使用者的作答紀錄
 ///   Windows: %LOCALAPPDATA%\B3ExamSystem\data
 ///   Linux:   ~/.local/share/B3ExamSystem/data
-///   macOS:   ~/.local/share/B3ExamSystem/data
+///   macOS:   ~/Library/Application Support/B3ExamSystem/data
 /// (資料夾名稱沿用舊版的 B3ExamSystem，避免更名後使用者的作答紀錄找不到)
 /// 開發時 (往上找得到 B3.csproj) 維持舊行為：使用專案內的 data 資料夾
 /// 環境變數 B3_DATA_DIR 可強制指定位置 (測試用，避免動到真正的使用者資料)
@@ -24,14 +24,29 @@ public static class AppPaths
 
     /// <summary>使用者資料夾下的資料庫資料夾</summary>
     public static string UserDataDirectory => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppFolderName, "data");
+        GetUserFolder(Environment.SpecialFolder.LocalApplicationData), AppFolderName, "data");
+
+    /// <summary>
+    /// 取得使用者資料夾，不檢查是否存在 (之後會自行建立)：
+    /// 預設選項在 Linux 上遇到 ~/.local/share 或 ~/.config 尚未建立時會回傳空字串，資料就會寫到目前工作目錄
+    /// </summary>
+    private static string GetUserFolder(Environment.SpecialFolder folder) =>
+        Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
+
+    /// <summary>
+    /// 設定檔 (settings.json) 所在資料夾：%APPDATA%\B3ExamSystem (Linux 為 ~/.config、macOS 為 ~/Library/Application Support)
+    /// 指定 B3_DATA_DIR 時改放在該資料夾，否則測試會讀寫到使用者真正的設定
+    /// </summary>
+    public static string SettingsDirectory { get; } = string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("B3_DATA_DIR"))
+        ? Path.Combine(GetUserFolder(Environment.SpecialFolder.ApplicationData), AppFolderName)
+        : DataDirectory;
 
     private static string Resolve()
     {
         var overridePath = Environment.GetEnvironmentVariable("B3_DATA_DIR");
         if (!string.IsNullOrWhiteSpace(overridePath))
         {
-            return overridePath;
+            return Path.GetFullPath(overridePath);
         }
 
         if (!IsSourceTree())

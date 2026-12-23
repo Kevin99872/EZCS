@@ -24,7 +24,7 @@ public class TestCaseRepository
     public async Task<TestCase> AddAsync(TestCase testCase)
     {
         _context.TestCases.Add(testCase);
-        await _context.SaveChangesAsync();
+        await _context.SaveOrDiscardAsync();
         return testCase;
     }
 
@@ -32,7 +32,7 @@ public class TestCaseRepository
     public async Task<List<TestCase>> AddMultipleAsync(List<TestCase> testCases)
     {
         _context.TestCases.AddRange(testCases);
-        await _context.SaveChangesAsync();
+        await _context.SaveOrDiscardAsync();
         return testCases;
     }
 
@@ -82,7 +82,7 @@ public class TestCaseRepository
     public async Task<TestCase> UpdateAsync(TestCase testCase)
     {
         _context.TestCases.Update(testCase);
-        await _context.SaveChangesAsync();
+        await _context.SaveOrDiscardAsync();
         return testCase;
     }
 
@@ -93,7 +93,7 @@ public class TestCaseRepository
         if (testCase != null)
         {
             _context.TestCases.Remove(testCase);
-            await _context.SaveChangesAsync();
+            await _context.SaveOrDiscardAsync();
         }
     }
 
@@ -102,6 +102,6 @@ public class TestCaseRepository
     {
         var testCases = await GetByProblemIdAsync(problemId);
         _context.TestCases.RemoveRange(testCases);
-        await _context.SaveChangesAsync();
+        await _context.SaveOrDiscardAsync();
     }
 }

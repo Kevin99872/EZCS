@@ -1,0 +1,91 @@
+EZCS 原創 EZSM033  變位詞分組
+
+難度：中等
+
+== 題目 ==
+將一組小寫單字依「是否互為變位詞」分組（字母種類與次數完全相同者為同一組，重複出現的單字各自保留）。輸出時：每組一行，組內單字依字典序遞增排列、以空白分隔；各行依該組「字典序最小的單字」遞增排列（不同組的最小單字必不相同）。
+
+【輸入格式】
+第一行整數 N；接下來 N 行，各一個單字。
+
+【輸出格式】
+分組結果，每組一行。
+
+【限制】
+1 ≤ N ≤ 100；每個單字為 1 到 20 個小寫英文字母。
+
+【範例】
+輸入：
+6
+eat
+tea
+tan
+ate
+nat
+bat
+輸出：
+ate eat tea
+bat
+nat tan
+
+== 參考解法 (Python) ==
+n = int(input())
+groups = {}
+for _ in range(n):
+    w = input().strip()
+    groups.setdefault("".join(sorted(w)), []).append(w)
+rows = [sorted(g) for g in groups.values()]
+rows.sort(key=lambda g: g[0])
+for g in rows:
+    print(" ".join(g))
+
+== 範例 1 輸入 ==
+6
+eat
+tea
+tan
+ate
+nat
+bat
+== 範例 1 輸出 ==
+ate eat tea
+bat
+nat tan
+
+== 範例 2 輸入 ==
+3
+abc
+cba
+abc
+== 範例 2 輸出 ==
+abc abc cba
+
+== 範例 3 輸入 ==
+1
+z
+== 範例 3 輸出 ==
+z
+
+== 範例 4 輸入 ==
+7
+listen
+silent
+enlist
+google
+google
+elgoog
+cat
+== 範例 4 輸出 ==
+cat
+elgoog google google
+enlist listen silent
+
+== 範例 5 輸入 ==
+4
+ab
+ba
+aab
+baa
+== 範例 5 輸出 ==
+aab baa
+ab ba

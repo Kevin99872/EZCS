@@ -1,0 +1,369 @@
+EZCS 原創 資料結構 EZDS005  瀏覽器上一頁與下一頁
+
+難度：簡單
+
+== 題目 ==
+【題目描述】
+瀏覽器用兩個堆疊記錄歷史。起始時所在頁面為 home，歷史空白。指令：
+VISIT u：前往頁面 u（不輸出），目前頁面變成 u，並清除所有「下一頁」紀錄。
+BACK：回到上一頁；成功時輸出新的目前頁面名稱，若沒有上一頁則輸出 CANNOT 且狀態不變。
+FORWARD：前往下一頁；成功時輸出新的目前頁面名稱，若沒有下一頁則輸出 CANNOT 且狀態不變。
+
+【輸入格式】
+第一行為整數 m，代表指令數。接下來 m 行各一個指令，u 為不含空白的字串。
+
+【輸出格式】
+依序輸出每個 BACK 與 FORWARD 指令的結果，每個結果一行。
+
+【限制】
+1 ≤ m ≤ 300；保證至少有一個 BACK 或 FORWARD 指令。
+
+【範例輸入】
+6
+VISIT a
+VISIT b
+BACK
+BACK
+BACK
+FORWARD
+
+【範例輸出】
+a
+home
+CANNOT
+a
+
+== 參考解法 (Python) ==
+import sys
+L = sys.stdin.read().split('\n')
+m = int(L[0])
+back, fwd, cur = [], [], 'home'
+for i in range(1, m + 1):
+    p = L[i].split()
+    if p[0] == 'VISIT':
+        back.append(cur)
+        cur = p[1]
+        fwd = []
+    elif p[0] == 'BACK':
+        if back:
+            fwd.append(cur)
+            cur = back.pop()
+            print(cur)
+        else:
+            print('CANNOT')
+    else:
+        if fwd:
+            back.append(cur)
+            cur = fwd.pop()
+            print(cur)
+        else:
+            print('CANNOT')
+
+== 範例 1 輸入 ==
+6
+VISIT a
+VISIT b
+BACK
+BACK
+BACK
+FORWARD
+== 範例 1 輸出 ==
+a
+home
+CANNOT
+a
+
+== 範例 2 輸入 ==
+5
+VISIT x
+BACK
+VISIT y
+FORWARD
+BACK
+== 範例 2 輸出 ==
+home
+CANNOT
+home
+
+== 範例 3 輸入 ==
+10
+FORWARD
+VISIT p1
+FORWARD
+VISIT p5
+VISIT p2
+FORWARD
+VISIT p2
+VISIT p4
+VISIT p2
+FORWARD
+== 範例 3 輸出 ==
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+
+== 範例 4 輸入 ==
+40
+BACK
+FORWARD
+BACK
+FORWARD
+BACK
+FORWARD
+VISIT p3
+FORWARD
+FORWARD
+BACK
+VISIT p3
+FORWARD
+BACK
+VISIT p6
+FORWARD
+FORWARD
+FORWARD
+FORWARD
+FORWARD
+VISIT p5
+FORWARD
+BACK
+BACK
+BACK
+BACK
+VISIT p3
+FORWARD
+FORWARD
+FORWARD
+BACK
+VISIT p4
+VISIT p6
+VISIT p2
+FORWARD
+BACK
+FORWARD
+VISIT p3
+FORWARD
+BACK
+VISIT p2
+== 範例 4 輸出 ==
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+home
+CANNOT
+home
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+p6
+home
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+home
+CANNOT
+p6
+p2
+CANNOT
+p2
+
+== 範例 5 輸入 ==
+120
+VISIT p5
+FORWARD
+VISIT p6
+BACK
+FORWARD
+BACK
+VISIT p1
+VISIT p6
+VISIT p5
+FORWARD
+VISIT p2
+BACK
+VISIT p3
+VISIT p1
+FORWARD
+BACK
+VISIT p5
+VISIT p2
+FORWARD
+VISIT p2
+VISIT p1
+FORWARD
+VISIT p5
+VISIT p5
+FORWARD
+VISIT p1
+BACK
+BACK
+FORWARD
+BACK
+BACK
+VISIT p2
+FORWARD
+VISIT p2
+BACK
+VISIT p6
+BACK
+FORWARD
+VISIT p2
+BACK
+VISIT p3
+VISIT p3
+BACK
+VISIT p1
+VISIT p3
+FORWARD
+FORWARD
+VISIT p6
+FORWARD
+FORWARD
+VISIT p6
+VISIT p1
+VISIT p1
+BACK
+VISIT p6
+BACK
+BACK
+BACK
+BACK
+VISIT p2
+VISIT p4
+FORWARD
+VISIT p2
+VISIT p1
+VISIT p4
+FORWARD
+BACK
+FORWARD
+VISIT p4
+FORWARD
+FORWARD
+FORWARD
+BACK
+FORWARD
+VISIT p6
+BACK
+VISIT p5
+FORWARD
+BACK
+FORWARD
+BACK
+BACK
+FORWARD
+VISIT p1
+VISIT p5
+BACK
+BACK
+VISIT p1
+BACK
+BACK
+FORWARD
+VISIT p4
+VISIT p4
+BACK
+BACK
+BACK
+FORWARD
+VISIT p2
+VISIT p3
+VISIT p3
+VISIT p4
+VISIT p5
+BACK
+BACK
+BACK
+VISIT p3
+VISIT p5
+VISIT p1
+VISIT p6
+FORWARD
+VISIT p4
+FORWARD
+BACK
+FORWARD
+BACK
+FORWARD
+FORWARD
+FORWARD
+VISIT p4
+VISIT p4
+== 範例 5 輸出 ==
+CANNOT
+p5
+p6
+p5
+CANNOT
+p5
+CANNOT
+p3
+CANNOT
+CANNOT
+CANNOT
+p5
+p5
+p5
+p5
+p1
+CANNOT
+p2
+p2
+p6
+p6
+p3
+CANNOT
+CANNOT
+CANNOT
+CANNOT
+p1
+p1
+p6
+p6
+p3
+CANNOT
+CANNOT
+p1
+p4
+CANNOT
+CANNOT
+CANNOT
+p4
+p4
+p4
+CANNOT
+p4
+p5
+p4
+p4
+p4
+p1
+p4
+p4
+p4
+p4
+p4
+p4
+p4
+p4
+p4
+p3
+p3
+CANNOT
+CANNOT
+p6
+p4
+p6
+p4
+CANNOT
+CANNOT

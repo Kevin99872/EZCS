@@ -3,9 +3,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Win32.SafeHandles;
 
 namespace B3.Services;
 
@@ -15,21 +19,34 @@ namespace B3.Services;
 /// </summary>
 public sealed class CodeJudgeService : IDisposable
 {
-    /// <summary>一般執行逾時 (毫秒)</summary>
+    /// <summary>執行逾時 (毫秒) - 所有語言相同，不含編譯時間</summary>
     private const int RunTimeoutMs = 5000;
 
-    /// <summary>含編譯步驟的逾時 (毫秒) - dotnet / g++ / java 編譯較久</summary>
-    private const int CompiledTimeoutMs = 30000;
+    /// <summary>編譯逾時 (毫秒) - dotnet / g++ / javac 較久，首次執行或電腦忙碌時更久</summary>
+    private const int CompileTimeoutMs = 60000;
+
+    /// <summary>執行使用者程式的記憶體上限 (整個程序樹合計；僅 Windows)</summary>
+    private const long RunMemoryLimitBytes = 2L << 30;
+
+    /// <summary>編譯步驟的記憶體上限 (dotnet build / g++ 用量較大；僅 Windows)</summary>
+    private const long CompileMemoryLimitBytes = 4L << 30;
 
     /// <summary>原始碼以無 BOM 的 UTF-8 寫出 (BOM 會讓部分編譯器報錯)</summary>
     private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
 
-    private readonly LocalSettingsService _settingsService = new();
+    private readonly Func<AppSettings> _loadSettings;
     private readonly HttpClient _httpClient;
     private bool _isDisposed;
 
-    public CodeJudgeService()
+    public CodeJudgeService() : this(null)
     {
+    }
+
+    /// <summary>可注入設定來源 (測試用)；null 表示讀取本機設定檔</summary>
+    public CodeJudgeService(Func<AppSettings>? settingsProvider)
+    {
+        var settingsService = new LocalSettingsService();
+        _loadSettings = settingsProvider ?? settingsService.Load;
         // 共用 HttpClient 實例，避免頻繁建立/銷毀導致 Socket 耗盡
         _httpClient = new HttpClient(new HttpClientHandler
         {
@@ -45,7 +62,27 @@ public sealed class CodeJudgeService : IDisposable
     /// <summary>建立暫存工作目錄</summary>
     private string CreateWorkDir()
     {
-        var dir = Path.Combine(Path.GetTempPath(), "B3Exec", Guid.NewGuid().ToString("N"));
+        var name = Guid.NewGuid().ToString("N");
+        var dir = Path.Combine(Path.GetTempPath(), "B3Exec", name);
+        // Windows 上的 MinGW gcc 以 ANSI 讀命令列，使用者名稱含中文時暫存路徑會變成 '?' 而找不到檔案；
+        // 改用純 ASCII 的共用資料夾 (例如 C:\ProgramData)
+        if (OperatingSystem.IsWindows() && dir.Any(c => c > 127))
+        {
+            try
+            {
+                var alt = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "B3Exec", name);
+                if (!alt.Any(c => c > 127))
+                {
+                    Directory.CreateDirectory(alt);
+                    return alt;
+                }
+            }
+            catch
+            {
+                // 無法建立就沿用原本的暫存路徑
+            }
+        }
+
         Directory.CreateDirectory(dir);
         return dir;
     }
@@ -54,16 +91,22 @@ public sealed class CodeJudgeService : IDisposable
     private static void CleanupWorkDir(string? workDir)
     {
         if (string.IsNullOrWhiteSpace(workDir)) return;
-        try
+        // 剛被終止的程序可能還在釋放檔案鎖，短暫重試
+        for (var attempt = 0; attempt < 4; attempt++)
         {
-            if (Directory.Exists(workDir))
+            try
             {
-                Directory.Delete(workDir, true);
+                if (Directory.Exists(workDir))
+                {
+                    Directory.Delete(workDir, true);
+                }
+                return;
             }
-        }
-        catch
-        {
-            // 清理失敗不影響主流程
+            catch
+            {
+                // 清理失敗不影響主流程
+                System.Threading.Thread.Sleep(150);
+            }
         }
     }
 
@@ -72,7 +115,7 @@ public sealed class CodeJudgeService : IDisposable
     /// </summary>
     public async Task<string> ExecutePythonCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
     {
-        var settings = _settingsService.Load();
+        var settings = _loadSettings();
         var workDir = CreateWorkDir();
         try
         {
@@ -92,7 +135,7 @@ public sealed class CodeJudgeService : IDisposable
     /// </summary>
     public async Task<string> ExecuteCSharpCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
     {
-        var settings = _settingsService.Load();
+        var settings = _loadSettings();
         var workDir = CreateWorkDir();
         try
         {
@@ -101,10 +144,18 @@ public sealed class CodeJudgeService : IDisposable
 
             await File.WriteAllTextAsync(programPath, code, Utf8NoBom);
             await File.WriteAllTextAsync(projectPath, BuildCSharpProject(), Utf8NoBom);
-            await WriteExtraFilesAsync(workDir, extraFiles, "Program.cs", "B3Run.csproj");
+            await File.WriteAllTextAsync(Path.Combine(workDir, CSharpEncodingFile), CSharpEncodingSource, Utf8NoBom);
+            await WriteExtraFilesAsync(workDir, extraFiles, "Program.cs", "B3Run.csproj", CSharpEncodingFile);
 
-            var args = $"run --project \"{projectPath}\"";
-            return await RunProcessAsync(settings.DotNetPath, args, input, workDir, CompiledTimeoutMs);
+            // 不使用 dotnet run：編譯與執行會共用逾時，編譯警告也會混進程式輸出而誤判
+            var outDir = Path.Combine(workDir, "bin");
+            var build = await CompileAsync(settings.DotNetPath, $"build \"{projectPath}\" -o \"{outDir}\" --nologo -v q -clp:ErrorsOnly", workDir);
+            if (!build.Success)
+            {
+                return build.Output;
+            }
+
+            return await RunProcessAsync(settings.DotNetPath, $"\"{Path.Combine(outDir, "B3Run.dll")}\"", input, workDir);
         }
         finally
         {
@@ -121,7 +172,7 @@ public sealed class CodeJudgeService : IDisposable
     /// </summary>
     public async Task<string> ExecuteCppCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
     {
-        var settings = _settingsService.Load();
+        var settings = _loadSettings();
         var workDir = CreateWorkDir();
         try
         {
@@ -145,24 +196,24 @@ public sealed class CodeJudgeService : IDisposable
             // 這些 DLL 在編譯器目錄、不在 PATH 上，程式會直接啟動失敗且沒有任何輸出。
             // 因此優先靜態連結 (-static，執行檔可獨立執行)
             var useStatic = OperatingSystem.IsWindows();
-            var compileOutput = await RunProcessAsync(settings.CppCompilerPath, BuildCppArgs(sources.ToString(), exePath, useStatic), string.Empty, workDir, CompiledTimeoutMs);
-            if (!File.Exists(exePath) && useStatic && compileOutput.Contains("cannot find", StringComparison.OrdinalIgnoreCase))
+            var compile = await CompileAsync(settings.CppCompilerPath, BuildCppArgs(sources.ToString(), exePath, useStatic), workDir);
+            if (!compile.Success && useStatic && compile.Output.Contains("cannot find", StringComparison.OrdinalIgnoreCase))
             {
                 // 編譯器沒有附靜態函式庫：改用動態連結
                 useStatic = false;
-                compileOutput = await RunProcessAsync(settings.CppCompilerPath, BuildCppArgs(sources.ToString(), exePath, false), string.Empty, workDir, CompiledTimeoutMs);
+                compile = await CompileAsync(settings.CppCompilerPath, BuildCppArgs(sources.ToString(), exePath, false), workDir);
             }
 
-            if (!File.Exists(exePath))
+            if (!compile.Success)
             {
-                return string.IsNullOrWhiteSpace(compileOutput) ? "編譯失敗" : compileOutput;
+                return compile.Output;
             }
 
             // 動態連結時把編譯器目錄加入 PATH，讓執行檔找得到執行階段 DLL
             var compilerDir = OperatingSystem.IsWindows() && !useStatic && Path.IsPathRooted(settings.CppCompilerPath)
                 ? Path.GetDirectoryName(settings.CppCompilerPath)
                 : null;
-            return await RunProcessAsync(exePath, string.Empty, input, workDir, RunTimeoutMs, compilerDir);
+            return await RunProcessAsync(exePath, string.Empty, input, workDir, compilerDir);
         }
         finally
         {
@@ -175,7 +226,7 @@ public sealed class CodeJudgeService : IDisposable
     /// </summary>
     public async Task<string> ExecuteCCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
     {
-        var settings = _settingsService.Load();
+        var settings = _loadSettings();
         var workDir = CreateWorkDir();
         try
         {
@@ -195,22 +246,22 @@ public sealed class CodeJudgeService : IDisposable
 
             var useStatic = OperatingSystem.IsWindows();
             string Args(bool st) => $"{sources} -std=gnu11 -O2{(st ? " -static" : string.Empty)} -o \"{exePath}\" -lm";
-            var compileOutput = await RunProcessAsync(settings.CCompilerPath, Args(useStatic), string.Empty, workDir, CompiledTimeoutMs);
-            if (!File.Exists(exePath) && useStatic && compileOutput.Contains("cannot find", StringComparison.OrdinalIgnoreCase))
+            var compile = await CompileAsync(settings.CCompilerPath, Args(useStatic), workDir);
+            if (!compile.Success && useStatic && compile.Output.Contains("cannot find", StringComparison.OrdinalIgnoreCase))
             {
                 useStatic = false;
-                compileOutput = await RunProcessAsync(settings.CCompilerPath, Args(false), string.Empty, workDir, CompiledTimeoutMs);
+                compile = await CompileAsync(settings.CCompilerPath, Args(false), workDir);
             }
 
-            if (!File.Exists(exePath))
+            if (!compile.Success)
             {
-                return string.IsNullOrWhiteSpace(compileOutput) ? "編譯失敗" : compileOutput;
+                return compile.Output;
             }
 
             var compilerDir = OperatingSystem.IsWindows() && !useStatic && Path.IsPathRooted(settings.CCompilerPath)
                 ? Path.GetDirectoryName(settings.CCompilerPath)
                 : null;
-            return await RunProcessAsync(exePath, string.Empty, input, workDir, RunTimeoutMs, compilerDir);
+            return await RunProcessAsync(exePath, string.Empty, input, workDir, compilerDir);
         }
         finally
         {
@@ -219,7 +270,7 @@ public sealed class CodeJudgeService : IDisposable
     }
 
     /// <summary>直譯式語言共用流程：寫出主檔與附加檔，再以直譯器執行</summary>
-    private async Task<string> RunInterpretedAsync(string interpreter, string fileName, string code, string input, IReadOnlyDictionary<string, string>? extraFiles, string preArgs = "", int timeoutMs = RunTimeoutMs)
+    private async Task<string> RunInterpretedAsync(string interpreter, string fileName, string code, string input, IReadOnlyDictionary<string, string>? extraFiles, string preArgs = "")
     {
         var workDir = CreateWorkDir();
         try
@@ -227,7 +278,7 @@ public sealed class CodeJudgeService : IDisposable
             var filePath = Path.Combine(workDir, fileName);
             await File.WriteAllTextAsync(filePath, code, Utf8NoBom);
             await WriteExtraFilesAsync(workDir, extraFiles, fileName);
-            return await RunProcessAsync(interpreter, $"{preArgs}\"{filePath}\"", input, workDir, timeoutMs);
+            return await RunProcessAsync(interpreter, $"{preArgs}\"{filePath}\"", input, workDir);
         }
         finally
         {
@@ -237,24 +288,45 @@ public sealed class CodeJudgeService : IDisposable
 
     /// <summary>執行 JavaScript (Node.js)</summary>
     public Task<string> ExecuteJavaScriptCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
-        RunInterpretedAsync(_settingsService.Load().NodePath, "main.js", code, input, extraFiles);
+        RunInterpretedAsync(_loadSettings().NodePath, "main.js", code, input, extraFiles);
 
     /// <summary>執行 Ruby</summary>
     public Task<string> ExecuteRubyCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
-        RunInterpretedAsync(_settingsService.Load().RubyPath, "main.rb", code, input, extraFiles);
+        RunInterpretedAsync(_loadSettings().RubyPath, "main.rb", code, input, extraFiles, "-E UTF-8:UTF-8 ");
 
     /// <summary>執行 PHP (CLI 模式)</summary>
     public Task<string> ExecutePhpCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
-        RunInterpretedAsync(_settingsService.Load().PhpPath, "main.php", code, input, extraFiles, "-f ");
+        RunInterpretedAsync(_loadSettings().PhpPath, "main.php", code, input, extraFiles, "-f ");
 
-    /// <summary>執行 Go (go run，含編譯步驟)</summary>
-    public Task<string> ExecuteGoCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
-        RunInterpretedAsync(_settingsService.Load().GoPath, "main.go", code, input, extraFiles, "run ", CompiledTimeoutMs);
+    /// <summary>編譯並執行 Go (go build)</summary>
+    public async Task<string> ExecuteGoCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
+    {
+        var settings = _loadSettings();
+        var workDir = CreateWorkDir();
+        try
+        {
+            var sourcePath = Path.Combine(workDir, "main.go");
+            var exePath = Path.Combine(workDir, "main.exe");
+            await File.WriteAllTextAsync(sourcePath, code, Utf8NoBom);
+            await WriteExtraFilesAsync(workDir, extraFiles, "main.go", "main.exe");
+            var compile = await CompileAsync(settings.GoPath, $"build -o \"{exePath}\" \"{sourcePath}\"", workDir);
+            if (!compile.Success)
+            {
+                return compile.Output;
+            }
+
+            return await RunProcessAsync(exePath, string.Empty, input, workDir);
+        }
+        finally
+        {
+            CleanupWorkDir(workDir);
+        }
+    }
 
     /// <summary>編譯並執行 Rust (rustc)</summary>
     public async Task<string> ExecuteRustCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
     {
-        var settings = _settingsService.Load();
+        var settings = _loadSettings();
         var workDir = CreateWorkDir();
         try
         {
@@ -262,13 +334,13 @@ public sealed class CodeJudgeService : IDisposable
             var exePath = Path.Combine(workDir, "main.exe");
             await File.WriteAllTextAsync(sourcePath, code, Utf8NoBom);
             await WriteExtraFilesAsync(workDir, extraFiles, "main.rs", "main.exe");
-            var compileOutput = await RunProcessAsync(settings.RustcPath, $"\"{sourcePath}\" -O --edition 2021 -o \"{exePath}\"", string.Empty, workDir, CompiledTimeoutMs);
-            if (!File.Exists(exePath))
+            var compile = await CompileAsync(settings.RustcPath, $"\"{sourcePath}\" -O --edition 2021 -o \"{exePath}\"", workDir);
+            if (!compile.Success)
             {
-                return string.IsNullOrWhiteSpace(compileOutput) ? "編譯失敗" : compileOutput;
+                return compile.Output;
             }
 
-            return await RunProcessAsync(exePath, string.Empty, input, workDir, RunTimeoutMs);
+            return await RunProcessAsync(exePath, string.Empty, input, workDir);
         }
         finally
         {
@@ -277,25 +349,92 @@ public sealed class CodeJudgeService : IDisposable
     }
 
     /// <summary>
-    /// 執行Java程式碼並返回輸出結果 (單檔原始碼模式，需 Java 11 以上)
+    /// 執行Java程式碼並返回輸出結果 (先編譯再執行，需 JDK 11 以上)
     /// </summary>
     public async Task<string> ExecuteJavaCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
     {
-        var settings = _settingsService.Load();
+        var settings = _loadSettings();
         var workDir = CreateWorkDir();
         try
         {
-            var filePath = Path.Combine(workDir, "Main.java");
+            var (fileName, mainClass) = FindJavaMainClass(code);
+            var filePath = Path.Combine(workDir, fileName);
             await File.WriteAllTextAsync(filePath, code, Utf8NoBom);
-            await WriteExtraFilesAsync(workDir, extraFiles, "Main.java");
-            // 強制 Java 以 UTF-8 讀寫標準輸入 / 輸出 (預設為系統編碼，中文會變亂碼)
-            var args = $"-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 \"{filePath}\"";
-            return await RunProcessAsync(settings.JavaPath, args, input, workDir, CompiledTimeoutMs);
+            await WriteExtraFilesAsync(workDir, extraFiles, fileName);
+
+            // 不使用單檔原始碼模式 (java Main.java)：編譯與執行會共用逾時。
+            // 編譯器以 java -m 啟動，不必另外尋找 javac 的路徑
+            var outDir = Path.Combine(workDir, "out");
+            var compile = await CompileAsync(settings.JavaPath,
+                $"{JavaOptions} -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -proc:none -cp \"{workDir}\" -d \"{outDir}\" \"{filePath}\"", workDir);
+            if (!compile.Success)
+            {
+                return compile.Output;
+            }
+
+            return await RunProcessAsync(settings.JavaPath, $"{JavaOptions} -cp \"{outDir}{Path.PathSeparator}{workDir}\" {mainClass}", input, workDir);
         }
         finally
         {
             CleanupWorkDir(workDir);
         }
+    }
+
+    /// <summary>
+    /// Java 共用參數：強制以 UTF-8 讀寫標準輸入 / 輸出 (預設為系統編碼，中文會變亂碼)；
+    /// 限制堆積大小，否則 JVM 依實體記憶體決定初始用量，大記憶體電腦會直接超過 RunMemoryLimitBytes 而無法啟動
+    /// </summary>
+    private const string JavaOptions = "-Xmx1024m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8";
+
+    /// <summary>Java 的文字區塊 / 字串 / 字元 / 註解 (尋找類別前先移除，避免其中的大括號與關鍵字干擾)</summary>
+    private static readonly Regex JavaLiteralsAndComments = new(
+        """"
+        """(?:\\.|[^\\])*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|//[^\n]*|/\*.*?\*/
+        """", RegexOptions.Singleline);
+
+    private static readonly Regex JavaDeclarations = new(
+        @"[{}]|\bpackage\s+(?<package>[\w.]+)|(?<public>\bpublic\s+(?:(?:abstract|final|sealed|non-sealed|strictfp)\s+)*)?\b(?:class|interface|enum|record)\s+(?<type>\w+)|(?<main>\bvoid\s+main\s*\()");
+
+    /// <summary>
+    /// 找出 Java 原始檔應使用的檔名 (javac 要求與 public 類別同名) 與含有 main 的類別全名；
+    /// 使用者的類別不一定叫 Main，也不一定寫在檔案最前面
+    /// </summary>
+    private static (string FileName, string MainClass) FindJavaMainClass(string code)
+    {
+        string package = string.Empty;
+        string? publicType = null, current = null, mainType = null, firstType = null;
+        var depth = 0;
+        foreach (Match m in JavaDeclarations.Matches(JavaLiteralsAndComments.Replace(code, " ")))
+        {
+            if (m.Value == "{")
+            {
+                depth++;
+            }
+            else if (m.Value == "}")
+            {
+                depth--;
+            }
+            else if (m.Groups["package"].Success && depth == 0)
+            {
+                package = m.Groups["package"].Value + ".";
+            }
+            else if (m.Groups["type"].Success && depth == 0)
+            {
+                current = m.Groups["type"].Value;
+                firstType ??= current;
+                if (m.Groups["public"].Success)
+                {
+                    publicType ??= current;
+                }
+            }
+            else if (m.Groups["main"].Success && depth <= 1)
+            {
+                // depth 0：新版 Java 省略類別的寫法，類別名稱等於檔名
+                mainType ??= depth == 0 ? "Main" : current;
+            }
+        }
+
+        return ((publicType ?? "Main") + ".java", package + (mainType ?? firstType ?? "Main"));
     }
 
     /// <summary>
@@ -303,7 +442,11 @@ public sealed class CodeJudgeService : IDisposable
     /// extraFiles: 主要程式檔以外的檔案 (檔名 → 內容)，會寫入同一工作目錄
     /// 連結: EditorWorkspace.ExtraFiles
     /// </summary>
-    public async Task<string> ExecuteAsync(string language, string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
+    public Task<string> ExecuteAsync(string language, string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
+        // 移到背景執行：否則讀取輸出的每一小段都會排回介面執行緒，程式大量輸出時畫面會凍結
+        Task.Run(() => ExecuteCoreAsync(language, code, input, extraFiles));
+
+    private async Task<string> ExecuteCoreAsync(string language, string code, string input, IReadOnlyDictionary<string, string>? extraFiles)
     {
         try
         {
@@ -345,7 +488,8 @@ public sealed class CodeJudgeService : IDisposable
         {
             // 只取檔名，避免寫到工作目錄之外
             var name = Path.GetFileName(rawName);
-            if (string.IsNullOrWhiteSpace(name) ||
+            // 檔名含雙引號會破壞編譯器命令列 (Linux / macOS 允許此字元)，一併略過
+            if (string.IsNullOrWhiteSpace(name) || name.Contains('"') ||
                 Array.Exists(reserved, r => r.Equals(name, StringComparison.OrdinalIgnoreCase)))
             {
                 continue;
@@ -390,10 +534,48 @@ public sealed class CodeJudgeService : IDisposable
         return string.Join("\n", lines, 0, last + 1);
     }
 
+    /// <summary>執行結果；Success 表示在期限內結束且結束代碼為 0</summary>
+    private readonly record struct ProcessResult(bool Success, string Output, int ExitCode = 0);
+
+    /// <summary>執行編譯步驟；失敗時 Output 一定有可顯示的訊息</summary>
+    private static async Task<ProcessResult> CompileAsync(string fileName, string args, string workingDir)
+    {
+        var result = await RunProcessCoreAsync(fileName, args, string.Empty, workingDir, null, CompileTimeoutMs, CompileMemoryLimitBytes);
+        if (result.Success)
+        {
+            return result;
+        }
+
+        return result with
+        {
+            Output = result.Output switch
+            {
+                TimeoutMessage => "編譯逾時",
+                "" => "編譯失敗",
+                _ => result.Output
+            }
+        };
+    }
+
+    /// <summary>執行使用者程式並返回輸出 (或逾時 / 錯誤訊息)</summary>
+    private static async Task<string> RunProcessAsync(string fileName, string args, string input, string workingDir, string? extraPath = null)
+    {
+        var result = await RunProcessCoreAsync(fileName, args, input, workingDir, extraPath, RunTimeoutMs, RunMemoryLimitBytes);
+        if (result.Success || result.Output.Length > 0)
+        {
+            return result.Output;
+        }
+
+        // 崩潰但沒有任何訊息 (例如記憶體存取違規)：Windows 的例外代碼以十六進位顯示較易查詢
+        return $"程式異常結束 (結束代碼 {(result.ExitCode < 0 ? $"0x{result.ExitCode:X8}" : result.ExitCode)})";
+    }
+
+    private const string TimeoutMessage = "執行逾時";
+
     /// <summary>
     /// 執行程序並返回輸出
     /// </summary>
-    private async Task<string> RunProcessAsync(string fileName, string args, string input, string workingDir, int timeoutMs = RunTimeoutMs, string? extraPath = null)
+    private static async Task<ProcessResult> RunProcessCoreAsync(string fileName, string args, string input, string workingDir, string? extraPath, int timeoutMs, long memoryLimitBytes)
     {
         var startInfo = new ProcessStartInfo
         {
@@ -412,24 +594,40 @@ public sealed class CodeJudgeService : IDisposable
             StandardErrorEncoding = Utf8NoBom
         };
         startInfo.Environment["PYTHONIOENCODING"] = "utf-8";
+        startInfo.Environment["PYTHONUTF8"] = "1";
         startInfo.Environment["DOTNET_NOLOGO"] = "1";
+
+        // go run 需要可寫入的快取目錄；CI / 精簡環境沒有 HOME 時 go 會直接失敗
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GOCACHE")) &&
+            string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HOME")) &&
+            string.IsNullOrEmpty(Environment.GetEnvironmentVariable("LOCALAPPDATA")) &&
+            string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XDG_CACHE_HOME")))
+        {
+            startInfo.Environment["GOCACHE"] = Path.Combine(Path.GetTempPath(), "B3Exec", "gocache");
+        }
 
         if (!string.IsNullOrEmpty(extraPath))
         {
             startInfo.Environment["PATH"] = extraPath + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH");
         }
 
+        // 避免 dotnet 編譯常駐程序 (MSBuild 節點 / 編譯伺服器) 在逾時或結束後殘留並鎖住工作目錄
+        startInfo.Environment["MSBUILDDISABLENODEREUSE"] = "1";
+        startInfo.Environment["DOTNET_CLI_USE_MSBUILD_SERVER"] = "0";
+        startInfo.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
+
         using var process = new Process { StartInfo = startInfo };
+        // 宣告在 process 之後、方法結束時先釋放：關閉工作物件會一併終止使用者程式留下的子孫程序
+        using var job = OperatingSystem.IsWindows() ? JudgeJob.TryCreate(memoryLimitBytes) : null;
         process.Start();
+        job?.Add(process);
 
-        if (!string.IsNullOrWhiteSpace(input))
-        {
-            await process.StandardInput.WriteAsync(input);
-        }
-        process.StandardInput.Close();
-
-        var outputTask = process.StandardOutput.ReadToEndAsync();
-        var errorTask = process.StandardError.ReadToEndAsync();
+        var outputBuilder = new StringBuilder();
+        var errorBuilder = new StringBuilder();
+        var outputTask = ReadCappedAsync(process.StandardOutput, outputBuilder);
+        var errorTask = ReadCappedAsync(process.StandardError, errorBuilder);
+        // 輸入在獨立工作中寫出：程式不讀 stdin 時不會卡住主流程，也受逾時控制
+        var inputTask = WriteInputAsync(process, input);
 
         using var timeout = new System.Threading.CancellationTokenSource(timeoutMs);
         var completed = true;
@@ -441,29 +639,157 @@ public sealed class CodeJudgeService : IDisposable
         {
             completed = false;
         }
+        finally
+        {
+            // 逾時或任何例外都要終止整個程序樹，避免殭屍程序
+            if (!process.HasExited)
+            {
+                try
+                {
+                    process.Kill(true);
+                }
+                catch
+                {
+                    // ignore
+                }
+
+                try
+                {
+                    using var killWait = new System.Threading.CancellationTokenSource(2000);
+                    await process.WaitForExitAsync(killWait.Token);
+                }
+                catch
+                {
+                    // ignore
+                }
+            }
+        }
 
         if (!completed)
         {
+            return new ProcessResult(false, TimeoutMessage);
+        }
+
+        // 子孫程序若仍握著管線，ReadToEnd 可能不會結束；給短暫寬限後直接使用已收集的內容
+        try
+        {
+            await Task.WhenAny(Task.WhenAll(outputTask, errorTask, inputTask), Task.Delay(2000));
+        }
+        catch
+        {
+            // ignore
+        }
+
+        string output;
+        string error;
+        lock (outputBuilder) { output = outputBuilder.ToString(); }
+        lock (errorBuilder) { error = errorBuilder.ToString(); }
+        if (process.ExitCode == 0)
+        {
+            return new ProcessResult(true, output.Trim());
+        }
+
+        var detail = string.IsNullOrWhiteSpace(error) ? output.Trim() : error.Trim();
+        // .NET 與 Java 會自行遵守上限並回報 OutOfMemory (.NET 有時只印出 Out of memory.)，不會觸發工作物件的通知
+        if (job?.MemoryLimitExceeded() == true || detail.Contains("OutOfMemoryE", StringComparison.Ordinal) ||
+            detail.StartsWith("Out of memory.", StringComparison.Ordinal))
+        {
+            detail = $"記憶體超過上限\n{detail}".Trim();
+        }
+
+        return new ProcessResult(false, detail, process.ExitCode);
+    }
+
+    /// <summary>單一輸出串流最多保留的字元數，避免無限輸出吃光記憶體</summary>
+    private const int MaxOutputChars = 1_000_000;
+
+    /// <summary>讀取串流並限制保留長度；超過上限仍持續排空管線，避免子程序被阻塞</summary>
+    private static async Task ReadCappedAsync(StreamReader reader, StringBuilder sink)
+    {
+        var buffer = new char[4096];
+        var truncated = false;
+        try
+        {
+            int n;
+            while ((n = await reader.ReadAsync(buffer, 0, buffer.Length)) > 0)
+            {
+                lock (sink)
+                {
+                    var room = MaxOutputChars - sink.Length;
+                    if (room > 0)
+                    {
+                        sink.Append(buffer, 0, Math.Min(n, room));
+                    }
+                    if (n > room)
+                    {
+                        truncated = true;
+                    }
+                }
+            }
+        }
+        catch (IOException)
+        {
+            // 程序被終止時管線中斷
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+
+        if (truncated)
+        {
+            lock (sink)
+            {
+                sink.Append("\n...(輸出過長，已截斷)");
+            }
+        }
+    }
+
+    /// <summary>寫入標準輸入後關閉；程式提早結束造成的管線錯誤直接忽略</summary>
+    private static async Task WriteInputAsync(Process process, string input)
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(input))
+            {
+                await process.StandardInput.WriteAsync(input);
+                await process.StandardInput.FlushAsync();
+            }
+        }
+        catch (IOException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+        finally
+        {
             try
             {
-                process.Kill(true);
+                process.StandardInput.Close();
             }
             catch
             {
                 // ignore
             }
-            return "執行逾時";
         }
-
-        var output = await outputTask;
-        var error = await errorTask;
-        if (process.ExitCode != 0)
-        {
-            return string.IsNullOrWhiteSpace(error) ? output.Trim() : error.Trim();
-        }
-
-        return output.Trim();
     }
+
+    private const string CSharpEncodingFile = "B3ConsoleEncoding.g.cs";
+
+    /// <summary>
+    /// 一併編譯進使用者 C# 程式的初始化碼：.NET 的主控台預設使用系統編碼 (繁體中文 Windows 為 Big5)，改為 UTF-8 中文才不會變亂碼
+    /// </summary>
+    private const string CSharpEncodingSource = """
+internal static class B3ConsoleEncoding
+{
+    [global::System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void Init()
+    {
+        global::System.Console.OutputEncoding = new global::System.Text.UTF8Encoding(false);
+        global::System.Console.InputEncoding = new global::System.Text.UTF8Encoding(false);
+    }
+}
+""";
 
     /// <summary>
     /// 產生 C# 專案檔
@@ -477,6 +803,7 @@ public sealed class CodeJudgeService : IDisposable
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <UseSharedCompilation>false</UseSharedCompilation>
   </PropertyGroup>
 </Project>
 """;
@@ -491,4 +818,152 @@ public sealed class CodeJudgeService : IDisposable
         _httpClient?.Dispose();
         GC.SuppressFinalize(this);
     }
+}
+
+/// <summary>
+/// Windows 工作物件 (Job Object) - 限制判題程序樹的記憶體總量，並在關閉時終止其中所有程序
+/// 控制代碼由作業系統在本程式結束 (含當機) 時關閉，因此使用者的程式不會殘留
+/// 建立或加入失敗時不影響判題，只是沒有這層保護
+/// 連結: CodeJudgeService.RunProcessCoreAsync
+/// </summary>
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+internal sealed class JudgeJob : IDisposable
+{
+    private const int AssociateCompletionPortInformation = 7;
+    private const int ExtendedLimitInformation = 9;
+    private const uint LimitJobMemory = 0x200;
+    private const uint LimitKillOnJobClose = 0x2000;
+    private const uint MessageJobMemoryLimit = 10;
+
+    private readonly SafeFileHandle _job;
+
+    /// <summary>接收「超過記憶體上限」通知的完成埠</summary>
+    private readonly SafeFileHandle _port;
+
+    private JudgeJob(SafeFileHandle job, SafeFileHandle port)
+    {
+        _job = job;
+        _port = port;
+    }
+
+    /// <summary>建立工作物件；失敗回傳 null</summary>
+    public static JudgeJob? TryCreate(long memoryLimitBytes)
+    {
+        var job = CreateJobObject(IntPtr.Zero, null);
+        var port = CreateIoCompletionPort(new IntPtr(-1), IntPtr.Zero, UIntPtr.Zero, 1);
+        var limits = new ExtendedLimits { JobMemoryLimit = (nuint)memoryLimitBytes };
+        limits.Basic.LimitFlags = LimitKillOnJobClose | LimitJobMemory;
+        if (job.IsInvalid || !SetInformationJobObject(job, ExtendedLimitInformation, ref limits, (uint)Marshal.SizeOf<ExtendedLimits>()))
+        {
+            job.Dispose();
+            port.Dispose();
+            return null;
+        }
+
+        if (!port.IsInvalid)
+        {
+            // 失敗時只是收不到超過上限的通知，上限本身仍有效
+            var association = new CompletionPortAssociation { Port = port.DangerousGetHandle() };
+            SetInformationJobObject(job, AssociateCompletionPortInformation, ref association, (uint)Marshal.SizeOf<CompletionPortAssociation>());
+        }
+
+        return new JudgeJob(job, port);
+    }
+
+    /// <summary>加入程序，之後它產生的子程序也會自動納入 (程序已結束時會失敗，可忽略)</summary>
+    public void Add(Process process)
+    {
+        try
+        {
+            AssignProcessToJobObject(_job, process.SafeHandle);
+        }
+        catch (InvalidOperationException)
+        {
+            // 程序已結束
+        }
+    }
+
+    /// <summary>是否曾有程序因超過上限而配置記憶體失敗</summary>
+    public bool MemoryLimitExceeded()
+    {
+        if (_port.IsInvalid)
+        {
+            return false;
+        }
+
+        while (GetQueuedCompletionStatus(_port, out var message, out _, out _, 0))
+        {
+            if (message == MessageJobMemoryLimit)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void Dispose()
+    {
+        _job.Dispose();
+        _port.Dispose();
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct BasicLimits
+    {
+        public long PerProcessUserTimeLimit;
+        public long PerJobUserTimeLimit;
+        public uint LimitFlags;
+        public nuint MinimumWorkingSetSize;
+        public nuint MaximumWorkingSetSize;
+        public uint ActiveProcessLimit;
+        public nuint Affinity;
+        public uint PriorityClass;
+        public uint SchedulingClass;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ExtendedLimits
+    {
+        public BasicLimits Basic;
+        public ulong ReadOperationCount;
+        public ulong WriteOperationCount;
+        public ulong OtherOperationCount;
+        public ulong ReadTransferCount;
+        public ulong WriteTransferCount;
+        public ulong OtherTransferCount;
+        public nuint ProcessMemoryLimit;
+        public nuint JobMemoryLimit;
+        public nuint PeakProcessMemoryUsed;
+        public nuint PeakJobMemoryUsed;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct CompletionPortAssociation
+    {
+        public IntPtr Key;
+        public IntPtr Port;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern SafeFileHandle CreateJobObject(IntPtr attributes, string? name);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetInformationJobObject(SafeFileHandle job, int infoClass, ref ExtendedLimits info, uint length);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetInformationJobObject(SafeFileHandle job, int infoClass, ref CompletionPortAssociation info, uint length);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AssignProcessToJobObject(SafeFileHandle job, SafeProcessHandle process);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern SafeFileHandle CreateIoCompletionPort(IntPtr file, IntPtr existingPort, UIntPtr key, uint threads);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetQueuedCompletionStatus(SafeFileHandle port, out uint bytes, out UIntPtr key, out IntPtr overlapped, uint milliseconds);
 }

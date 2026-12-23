@@ -1,0 +1,662 @@
+EZCS 原創 資料結構 EZDS021  LRU 快取模擬
+
+難度：中等
+
+== 題目 ==
+【題目描述】
+快取最多存放 c 組（鍵, 值）。每次存取（成功的 GET 或任何 PUT）都會使該鍵成為「最近使用」。指令：
+GET k：若鍵 k 存在，輸出其值並使它成為最近使用；否則輸出 -1。
+PUT k v：把鍵 k 的值設為 v 並成為最近使用（鍵已存在則更新值）；若放入後組數超過 c，移除「最久未使用」的那一組。
+所有指令處理完畢後，再輸出一行：由「最近使用」到「最久未使用」依序列出目前所有的鍵，以單一空格分隔；若快取為空輸出 EMPTY。
+
+【輸入格式】
+第一行為兩個整數 c m（容量與指令數）。接下來 m 行各一個指令。
+
+【輸出格式】
+依序輸出每個 GET 的結果（每個一行），最後再輸出上述的鍵列表一行。
+
+【限制】
+1 ≤ c ≤ 10；1 ≤ m ≤ 400；鍵與值皆為 1 ~ 99 的整數。
+
+【範例輸入】
+2 7
+PUT 1 10
+PUT 2 20
+GET 1
+PUT 3 30
+GET 2
+GET 3
+GET 1
+
+【範例輸出】
+10
+-1
+30
+10
+1 3
+
+== 參考解法 (Python) ==
+import sys
+from collections import OrderedDict
+L = sys.stdin.read().split('\n')
+c, m = map(int, L[0].split())
+od = OrderedDict()
+for i in range(1, m + 1):
+    p = L[i].split()
+    if p[0] == 'GET':
+        k = int(p[1])
+        if k in od:
+            od.move_to_end(k)
+            print(od[k])
+        else:
+            print(-1)
+    else:
+        k, v = int(p[1]), int(p[2])
+        od[k] = v
+        od.move_to_end(k)
+        if len(od) > c:
+            od.popitem(last=False)
+print(' '.join(map(str, reversed(list(od.keys())))) if od else 'EMPTY')
+
+== 範例 1 輸入 ==
+2 7
+PUT 1 10
+PUT 2 20
+GET 1
+PUT 3 30
+GET 2
+GET 3
+GET 1
+== 範例 1 輸出 ==
+10
+-1
+30
+10
+1 3
+
+== 範例 2 輸入 ==
+1 3
+GET 5
+PUT 5 6
+PUT 7 8
+== 範例 2 輸出 ==
+-1
+7
+
+== 範例 3 輸入 ==
+3 13
+GET 1
+PUT 4 23
+PUT 5 23
+GET 3
+GET 4
+GET 5
+GET 2
+PUT 4 97
+PUT 3 30
+GET 2
+PUT 4 42
+PUT 2 68
+GET 1
+== 範例 3 輸出 ==
+-1
+-1
+23
+23
+-1
+-1
+-1
+2 4 3
+
+== 範例 4 輸入 ==
+4 61
+GET 8
+GET 6
+GET 1
+PUT 6 48
+PUT 1 2
+GET 5
+PUT 1 28
+GET 3
+GET 7
+PUT 2 24
+GET 4
+PUT 4 3
+GET 6
+PUT 7 44
+PUT 8 42
+PUT 5 35
+PUT 7 50
+PUT 8 47
+PUT 7 74
+PUT 4 20
+GET 7
+GET 2
+GET 1
+GET 8
+PUT 5 85
+GET 5
+PUT 4 36
+GET 4
+GET 2
+GET 5
+PUT 7 99
+GET 1
+PUT 4 7
+GET 1
+PUT 4 48
+PUT 3 81
+PUT 4 91
+GET 2
+PUT 7 34
+GET 2
+PUT 1 68
+GET 3
+PUT 8 49
+GET 4
+GET 2
+PUT 5 22
+PUT 8 74
+PUT 3 57
+PUT 3 48
+PUT 6 42
+GET 7
+GET 5
+GET 1
+GET 1
+GET 1
+PUT 2 69
+PUT 4 54
+GET 1
+PUT 5 51
+GET 7
+GET 1
+== 範例 4 輸出 ==
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+48
+74
+-1
+-1
+47
+85
+36
+-1
+85
+-1
+-1
+-1
+-1
+81
+-1
+-1
+-1
+22
+-1
+-1
+-1
+-1
+-1
+-1
+5 4 2 6
+
+== 範例 5 輸入 ==
+10 301
+GET 5
+GET 16
+GET 11
+GET 13
+PUT 6 85
+GET 3
+GET 20
+PUT 13 84
+PUT 9 25
+GET 17
+PUT 16 71
+PUT 15 28
+GET 16
+PUT 19 43
+PUT 18 67
+PUT 4 46
+PUT 8 13
+GET 13
+PUT 5 57
+PUT 8 46
+PUT 9 20
+PUT 7 40
+PUT 1 29
+GET 8
+GET 6
+PUT 1 86
+PUT 17 52
+GET 10
+GET 3
+GET 16
+PUT 14 13
+GET 9
+GET 2
+PUT 18 89
+PUT 7 11
+GET 2
+GET 6
+PUT 20 13
+PUT 15 21
+PUT 15 40
+PUT 2 82
+GET 18
+PUT 17 11
+GET 8
+GET 16
+GET 13
+PUT 2 1
+PUT 17 22
+PUT 12 24
+GET 3
+PUT 11 25
+GET 18
+GET 9
+GET 16
+GET 9
+GET 2
+PUT 14 20
+PUT 9 16
+PUT 10 13
+GET 6
+PUT 2 61
+GET 13
+PUT 11 30
+PUT 2 32
+PUT 12 90
+PUT 14 83
+PUT 7 1
+GET 2
+PUT 8 63
+GET 5
+PUT 3 99
+PUT 19 41
+GET 10
+PUT 19 70
+GET 4
+PUT 5 36
+GET 18
+GET 2
+GET 14
+GET 5
+GET 7
+PUT 1 76
+PUT 3 49
+GET 19
+GET 18
+PUT 10 10
+GET 18
+GET 10
+GET 2
+GET 8
+GET 17
+GET 3
+PUT 9 52
+PUT 2 40
+GET 2
+PUT 16 67
+PUT 11 31
+GET 6
+GET 8
+PUT 16 50
+GET 12
+PUT 7 95
+GET 13
+PUT 18 20
+PUT 11 51
+GET 6
+GET 4
+PUT 6 23
+PUT 7 57
+PUT 4 75
+PUT 18 19
+PUT 4 9
+PUT 6 78
+GET 20
+PUT 13 44
+GET 3
+GET 16
+PUT 11 8
+GET 14
+PUT 20 82
+GET 17
+PUT 11 66
+PUT 3 1
+GET 20
+PUT 18 63
+PUT 19 27
+PUT 19 76
+PUT 12 48
+GET 6
+GET 7
+GET 8
+GET 8
+PUT 18 86
+GET 14
+PUT 10 63
+PUT 9 69
+PUT 13 59
+PUT 10 85
+GET 18
+GET 15
+GET 13
+PUT 3 95
+GET 13
+GET 18
+GET 13
+GET 20
+GET 18
+GET 13
+PUT 20 60
+GET 6
+PUT 12 60
+GET 20
+GET 16
+PUT 4 86
+GET 4
+GET 16
+GET 11
+PUT 12 68
+PUT 3 28
+PUT 7 90
+PUT 4 98
+PUT 16 78
+PUT 19 29
+PUT 13 66
+PUT 19 20
+PUT 15 43
+PUT 5 42
+PUT 6 44
+PUT 6 23
+PUT 11 53
+GET 14
+GET 11
+PUT 17 7
+GET 6
+GET 3
+PUT 1 63
+PUT 12 96
+PUT 17 30
+PUT 4 82
+GET 6
+PUT 18 76
+PUT 4 81
+PUT 6 6
+GET 16
+GET 7
+GET 12
+GET 2
+GET 16
+PUT 8 88
+GET 1
+PUT 5 26
+PUT 9 45
+PUT 1 18
+PUT 9 22
+GET 10
+PUT 2 17
+GET 3
+GET 1
+PUT 2 82
+GET 12
+GET 9
+GET 14
+PUT 15 81
+PUT 11 88
+PUT 14 2
+PUT 10 25
+PUT 8 99
+GET 16
+GET 17
+PUT 20 36
+PUT 11 6
+PUT 3 31
+GET 6
+PUT 14 82
+PUT 8 23
+GET 6
+PUT 12 6
+PUT 13 30
+GET 18
+PUT 20 90
+PUT 5 23
+GET 13
+GET 17
+PUT 10 6
+GET 15
+PUT 12 48
+GET 4
+GET 18
+PUT 4 57
+GET 2
+GET 7
+GET 7
+GET 16
+PUT 9 92
+GET 11
+PUT 6 6
+GET 14
+GET 20
+PUT 9 21
+GET 5
+GET 12
+GET 12
+GET 17
+GET 20
+PUT 5 66
+PUT 1 76
+PUT 5 21
+PUT 4 65
+PUT 8 6
+PUT 4 34
+PUT 18 62
+PUT 10 82
+GET 14
+PUT 2 42
+GET 20
+PUT 1 37
+GET 18
+GET 18
+GET 12
+PUT 14 19
+GET 13
+GET 17
+GET 15
+GET 2
+GET 5
+PUT 5 48
+GET 2
+GET 13
+PUT 4 2
+PUT 8 37
+GET 13
+PUT 7 33
+PUT 4 45
+PUT 9 72
+GET 3
+GET 9
+GET 17
+GET 12
+PUT 18 74
+GET 5
+GET 1
+GET 2
+PUT 2 6
+GET 18
+GET 11
+PUT 15 90
+PUT 13 2
+GET 3
+GET 3
+GET 11
+GET 16
+GET 9
+GET 3
+GET 19
+PUT 15 17
+PUT 18 91
+GET 19
+PUT 5 84
+PUT 7 29
+PUT 3 16
+GET 1
+== 範例 5 輸出 ==
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+71
+84
+46
+-1
+-1
+-1
+-1
+20
+-1
+-1
+-1
+89
+46
+-1
+-1
+-1
+89
+20
+-1
+20
+1
+-1
+-1
+32
+-1
+13
+-1
+-1
+32
+83
+36
+1
+70
+-1
+-1
+10
+32
+63
+-1
+49
+40
+-1
+63
+-1
+-1
+-1
+-1
+-1
+-1
+50
+-1
+-1
+82
+78
+-1
+-1
+-1
+-1
+86
+-1
+59
+59
+86
+59
+82
+86
+59
+78
+60
+-1
+86
+-1
+-1
+-1
+53
+23
+-1
+23
+-1
+-1
+96
+-1
+-1
+63
+-1
+-1
+18
+96
+22
+-1
+-1
+-1
+-1
+-1
+-1
+30
+-1
+81
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+90
+23
+48
+48
+-1
+90
+-1
+90
+62
+62
+48
+-1
+-1
+-1
+42
+21
+42
+-1
+-1
+-1
+72
+-1
+48
+48
+37
+42
+74
+-1
+-1
+-1
+-1
+-1
+72
+-1
+-1
+-1
+37
+1 3 7 5 18 15 9 13 2 12

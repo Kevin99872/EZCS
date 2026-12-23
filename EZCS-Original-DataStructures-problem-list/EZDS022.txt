@@ -1,0 +1,475 @@
+EZCS 原創 資料結構 EZDS022  優先權任務排程
+
+難度：中等
+
+== 題目 ==
+【題目描述】
+排程器維護待辦任務，每個任務有名稱與優先權（整數越大越優先）。指令：
+ADD name p：加入名為 name、優先權為 p 的任務（不輸出）。
+RUN：執行並移除目前優先權最高的任務，輸出其名稱；若優先權相同，先被加入者先執行；若沒有任務輸出 IDLE。
+
+【輸入格式】
+第一行為整數 m，代表指令數。接下來 m 行各一個指令。name 為不含空白的字串，且各任務名稱互不相同。
+
+【輸出格式】
+依序輸出每個 RUN 指令的結果，每個結果一行。
+
+【限制】
+1 ≤ m ≤ 300；1 ≤ p ≤ 5；保證至少有一個 RUN 指令。
+
+【範例輸入】
+6
+ADD a 2
+ADD b 5
+ADD c 5
+RUN
+RUN
+RUN
+
+【範例輸出】
+b
+c
+a
+
+== 參考解法 (Python) ==
+import sys
+import heapq
+L = sys.stdin.read().split('\n')
+m = int(L[0])
+h = []
+seq = 0
+for i in range(1, m + 1):
+    p = L[i].split()
+    if p[0] == 'ADD':
+        seq += 1
+        heapq.heappush(h, (-int(p[2]), seq, p[1]))
+    else:
+        print(heapq.heappop(h)[2] if h else 'IDLE')
+
+== 範例 1 輸入 ==
+6
+ADD a 2
+ADD b 5
+ADD c 5
+RUN
+RUN
+RUN
+== 範例 1 輸出 ==
+b
+c
+a
+
+== 範例 2 輸入 ==
+3
+RUN
+ADD z 1
+RUN
+== 範例 2 輸出 ==
+IDLE
+z
+
+== 範例 3 輸入 ==
+13
+ADD task1 5
+RUN
+RUN
+ADD task2 3
+RUN
+ADD task3 5
+ADD task4 3
+ADD task5 2
+RUN
+ADD task6 2
+RUN
+ADD task7 4
+RUN
+== 範例 3 輸出 ==
+task1
+IDLE
+task2
+task3
+task4
+task7
+
+== 範例 4 輸入 ==
+51
+ADD task1 1
+ADD task2 4
+RUN
+ADD task3 4
+RUN
+ADD task4 5
+ADD task5 3
+ADD task6 2
+RUN
+ADD task7 4
+ADD task8 5
+ADD task9 2
+RUN
+ADD task10 3
+ADD task11 5
+ADD task12 2
+RUN
+ADD task13 4
+RUN
+RUN
+ADD task14 2
+ADD task15 1
+RUN
+RUN
+RUN
+RUN
+RUN
+ADD task16 5
+RUN
+RUN
+RUN
+ADD task17 5
+RUN
+ADD task18 2
+RUN
+RUN
+ADD task19 4
+RUN
+ADD task20 3
+ADD task21 4
+RUN
+ADD task22 5
+RUN
+RUN
+RUN
+ADD task23 1
+ADD task24 2
+ADD task25 5
+ADD task26 5
+ADD task27 3
+RUN
+== 範例 4 輸出 ==
+task2
+task3
+task4
+task8
+task11
+task7
+task13
+task5
+task10
+task6
+task9
+task12
+task16
+task14
+task1
+task17
+task18
+task15
+task19
+task21
+task22
+task20
+IDLE
+task25
+
+== 範例 5 輸入 ==
+201
+ADD task1 1
+RUN
+RUN
+RUN
+RUN
+RUN
+RUN
+ADD task2 5
+ADD task3 5
+ADD task4 3
+ADD task5 5
+RUN
+ADD task6 5
+RUN
+ADD task7 2
+RUN
+RUN
+ADD task8 5
+RUN
+RUN
+ADD task9 4
+ADD task10 3
+ADD task11 3
+ADD task12 4
+RUN
+ADD task13 1
+RUN
+ADD task14 1
+RUN
+RUN
+RUN
+ADD task15 3
+ADD task16 1
+ADD task17 3
+ADD task18 3
+RUN
+RUN
+RUN
+RUN
+RUN
+RUN
+ADD task19 3
+ADD task20 4
+ADD task21 3
+ADD task22 5
+RUN
+ADD task23 3
+ADD task24 2
+ADD task25 1
+ADD task26 2
+ADD task27 3
+ADD task28 2
+ADD task29 1
+ADD task30 4
+RUN
+RUN
+RUN
+ADD task31 4
+RUN
+RUN
+RUN
+RUN
+ADD task32 3
+ADD task33 4
+RUN
+ADD task34 3
+RUN
+ADD task35 2
+RUN
+ADD task36 4
+RUN
+ADD task37 3
+ADD task38 2
+ADD task39 4
+ADD task40 2
+RUN
+ADD task41 4
+RUN
+ADD task42 1
+RUN
+RUN
+RUN
+ADD task43 3
+RUN
+RUN
+ADD task44 3
+ADD task45 3
+RUN
+ADD task46 4
+ADD task47 1
+ADD task48 1
+ADD task49 4
+ADD task50 5
+ADD task51 4
+RUN
+RUN
+ADD task52 3
+ADD task53 4
+ADD task54 3
+ADD task55 3
+RUN
+ADD task56 1
+ADD task57 3
+ADD task58 3
+RUN
+ADD task59 3
+RUN
+RUN
+RUN
+RUN
+RUN
+RUN
+RUN
+ADD task60 2
+RUN
+RUN
+RUN
+ADD task61 3
+ADD task62 2
+ADD task63 4
+ADD task64 1
+ADD task65 3
+ADD task66 1
+RUN
+RUN
+RUN
+ADD task67 1
+RUN
+ADD task68 2
+RUN
+RUN
+RUN
+RUN
+ADD task69 2
+ADD task70 1
+RUN
+RUN
+RUN
+RUN
+RUN
+ADD task71 1
+ADD task72 1
+ADD task73 3
+ADD task74 4
+RUN
+RUN
+RUN
+RUN
+RUN
+ADD task75 2
+ADD task76 4
+RUN
+ADD task77 5
+RUN
+ADD task78 4
+RUN
+RUN
+RUN
+ADD task79 3
+RUN
+ADD task80 1
+ADD task81 4
+RUN
+RUN
+RUN
+ADD task82 3
+ADD task83 4
+RUN
+RUN
+RUN
+RUN
+ADD task84 4
+ADD task85 4
+RUN
+ADD task86 3
+ADD task87 4
+ADD task88 2
+RUN
+RUN
+ADD task89 5
+ADD task90 2
+ADD task91 5
+ADD task92 1
+ADD task93 5
+RUN
+RUN
+ADD task94 1
+RUN
+ADD task95 1
+RUN
+ADD task96 5
+RUN
+ADD task97 5
+RUN
+ADD task98 1
+RUN
+ADD task99 2
+ADD task100 3
+ADD task101 4
+ADD task102 4
+RUN
+== 範例 5 輸出 ==
+task1
+IDLE
+IDLE
+IDLE
+IDLE
+IDLE
+task2
+task3
+task5
+task6
+task8
+task4
+task9
+task12
+task10
+task11
+task7
+task15
+task17
+task18
+task13
+task14
+task16
+task22
+task20
+task30
+task19
+task31
+task21
+task23
+task27
+task33
+task32
+task34
+task36
+task39
+task41
+task37
+task24
+task26
+task43
+task28
+task44
+task50
+task46
+task49
+task51
+task53
+task45
+task52
+task54
+task55
+task57
+task58
+task59
+task35
+task38
+task63
+task61
+task65
+task40
+task60
+task62
+task68
+task25
+task69
+task29
+task42
+task47
+task48
+task74
+task73
+task56
+task64
+task66
+task76
+task77
+task78
+task75
+task67
+task79
+task81
+task70
+task71
+task83
+task82
+task72
+task80
+task84
+task85
+task87
+task89
+task91
+task93
+task86
+task96
+task97
+task88
+task101

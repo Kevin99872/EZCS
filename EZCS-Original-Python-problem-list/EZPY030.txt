@@ -1,0 +1,52 @@
+EZCS 原創 EZPY030  連續字元壓縮
+
+難度：中等
+
+== 題目 ==
+請將字串中連續相同的字元壓縮成「字元+次數」。例如 aaabcc 變成 a3b1c2。
+輸入格式：
+一行，長度 1~100 的字串，不含空白。
+輸出格式：
+一行，壓縮後的結果。
+範例輸入：
+aaabcc
+範例輸出：
+a3b1c2
+
+== 參考解法 (Python) ==
+s = input().strip()
+res = []
+i = 0
+while i < len(s):
+    j = i
+    while j < len(s) and s[j] == s[i]:
+        j += 1
+    res.append(f"{s[i]}{j - i}")
+    i = j
+print("".join(res))
+
+== 範例 1 輸入 ==
+aaabcc
+== 範例 1 輸出 ==
+a3b1c2
+
+== 範例 2 輸入 ==
+z
+== 範例 2 輸出 ==
+z1
+
+== 範例 3 輸入 ==
+abc
+== 範例 3 輸出 ==
+a1b1c1
+
+== 範例 4 輸入 ==
+xxxxxxxxxxxx
+== 範例 4 輸出 ==
+x12
+
+== 範例 5 輸入 ==
+aabbaa
+== 範例 5 輸出 ==
+a2b2a2
+

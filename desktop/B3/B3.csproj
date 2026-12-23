@@ -32,21 +32,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 開發用資料庫只複製到建置輸出；發布 (安裝包) 不附帶，避免把開發者的作答紀錄打包出去，
-         安裝後的第一次啟動會在使用者資料夾建立空資料庫並匯入下方的 TQC 種子題庫 -->
-    <Content Include="Data\exam.db" Condition="Exists('Data\exam.db')">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
-    </Content>
-    <!-- 種子題庫在專案外 (repo 根目錄)；Program.FindSeedFolder 會在執行檔旁找到它 -->
-    <Content Include="..\..\TQC-problem-list\**\*.*" Condition="Exists('..\..\TQC-problem-list')"
-             Link="TQC-problem-list\%(RecursiveDir)%(Filename)%(Extension)">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </Content>
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.0.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.0.2" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.0.2" />
@@ -59,9 +44,9 @@
        <RuntimeIdentifiers>win-x64;linux-x64;osx-x64;osx-arm64</RuntimeIdentifiers>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.1" />
-    <PackageReference Include="NPOI" Version="2.7.5" />
-    <!-- NPOI 2.7.5 相依於有已知弱點的 System.Security.Cryptography.Xml 8.0.2 (NU1903)，直接指定版本以覆寫 -->
-    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.11" />
+    <PackageReference Include="NPOI" Version="2.8.2" />
+    <!-- NPOI 相依的 System.Security.Cryptography.Xml 舊版有已知弱點 (NU1903)，直接指定新版以覆寫 -->
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.11" />

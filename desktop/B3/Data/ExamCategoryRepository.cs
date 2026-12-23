@@ -66,6 +66,13 @@ public class ExamCategoryRepository
             SortOrder = nextSortOrder
         });
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveOrDiscardAsync();
+        }
+        catch (DbUpdateException) when (_context.ExamCategories.Any(c => c.ExamType == examType))
+        {
+            // 查詢後、寫入前已被另一個頁面 (首頁 / 匯入) 建立，結果相同，不算失敗
+        }
     }
 }

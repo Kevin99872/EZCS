@@ -1,0 +1,403 @@
+EZCS 原創 資料結構 EZDS011  最小堆積指令
+
+難度：簡單
+
+== 題目 ==
+【題目描述】
+請使用最小堆積（min-heap）處理下列指令：
+PUSH x：加入整數 x（不輸出）。
+POP：移除並輸出目前最小的數；若堆積為空，輸出 EMPTY。
+TOP：輸出目前最小的數但不移除；若堆積為空，輸出 EMPTY。
+
+【輸入格式】
+第一行為整數 m，代表指令數。接下來 m 行各一個指令。
+
+【輸出格式】
+依序輸出 POP 與 TOP 指令的結果，每個結果一行。
+
+【限制】
+1 ≤ m ≤ 300；1 ≤ x ≤ 50（可重複加入相同的數）；保證至少有一個會輸出的指令。
+
+【範例輸入】
+7
+PUSH 5
+PUSH 2
+TOP
+POP
+POP
+POP
+TOP
+
+【範例輸出】
+2
+2
+5
+EMPTY
+EMPTY
+
+== 參考解法 (Python) ==
+import sys
+import heapq
+L = sys.stdin.read().split('\n')
+m = int(L[0])
+h = []
+for i in range(1, m + 1):
+    p = L[i].split()
+    if p[0] == 'PUSH':
+        heapq.heappush(h, int(p[1]))
+    elif p[0] == 'POP':
+        print(heapq.heappop(h) if h else 'EMPTY')
+    else:
+        print(h[0] if h else 'EMPTY')
+
+== 範例 1 輸入 ==
+7
+PUSH 5
+PUSH 2
+TOP
+POP
+POP
+POP
+TOP
+== 範例 1 輸出 ==
+2
+2
+5
+EMPTY
+EMPTY
+
+== 範例 2 輸入 ==
+3
+POP
+PUSH 4
+TOP
+== 範例 2 輸出 ==
+EMPTY
+4
+
+== 範例 3 輸入 ==
+11
+TOP
+PUSH 21
+PUSH 26
+PUSH 11
+POP
+POP
+POP
+PUSH 30
+PUSH 25
+POP
+TOP
+== 範例 3 輸出 ==
+EMPTY
+11
+21
+26
+25
+30
+
+== 範例 4 輸入 ==
+41
+PUSH 46
+POP
+POP
+PUSH 3
+PUSH 49
+POP
+TOP
+PUSH 5
+TOP
+POP
+PUSH 7
+PUSH 14
+PUSH 33
+TOP
+PUSH 2
+PUSH 33
+TOP
+TOP
+POP
+POP
+PUSH 32
+TOP
+POP
+POP
+POP
+POP
+TOP
+PUSH 32
+TOP
+POP
+PUSH 38
+TOP
+PUSH 45
+PUSH 45
+PUSH 10
+POP
+POP
+POP
+POP
+PUSH 37
+TOP
+== 範例 4 輸出 ==
+46
+EMPTY
+3
+49
+5
+5
+7
+2
+2
+2
+7
+14
+14
+32
+33
+33
+49
+32
+32
+38
+10
+38
+45
+45
+37
+
+== 範例 5 輸入 ==
+151
+POP
+POP
+PUSH 49
+TOP
+POP
+PUSH 37
+POP
+PUSH 29
+PUSH 24
+POP
+POP
+TOP
+PUSH 27
+PUSH 46
+PUSH 39
+POP
+PUSH 34
+PUSH 14
+POP
+PUSH 8
+PUSH 9
+PUSH 6
+POP
+PUSH 4
+PUSH 15
+PUSH 39
+PUSH 4
+POP
+PUSH 14
+TOP
+TOP
+POP
+PUSH 12
+PUSH 18
+POP
+PUSH 33
+POP
+TOP
+PUSH 38
+PUSH 26
+TOP
+POP
+POP
+POP
+PUSH 1
+POP
+POP
+POP
+PUSH 37
+PUSH 36
+POP
+TOP
+TOP
+POP
+TOP
+TOP
+PUSH 44
+TOP
+POP
+POP
+POP
+PUSH 30
+PUSH 17
+PUSH 36
+PUSH 2
+TOP
+POP
+PUSH 41
+PUSH 19
+TOP
+POP
+PUSH 1
+POP
+POP
+TOP
+PUSH 30
+PUSH 45
+TOP
+PUSH 34
+POP
+POP
+POP
+TOP
+TOP
+PUSH 44
+POP
+POP
+PUSH 9
+TOP
+POP
+PUSH 29
+TOP
+POP
+PUSH 47
+TOP
+PUSH 17
+PUSH 35
+POP
+PUSH 20
+PUSH 17
+POP
+PUSH 31
+TOP
+POP
+POP
+PUSH 12
+PUSH 28
+PUSH 15
+POP
+PUSH 39
+PUSH 45
+POP
+TOP
+PUSH 17
+PUSH 49
+PUSH 45
+PUSH 43
+PUSH 46
+PUSH 29
+TOP
+PUSH 45
+POP
+PUSH 31
+POP
+POP
+PUSH 3
+POP
+TOP
+PUSH 46
+PUSH 50
+POP
+PUSH 4
+TOP
+PUSH 28
+PUSH 47
+POP
+PUSH 15
+TOP
+POP
+PUSH 5
+PUSH 41
+PUSH 2
+PUSH 2
+TOP
+TOP
+TOP
+POP
+POP
+TOP
+PUSH 49
+TOP
+== 範例 5 輸出 ==
+EMPTY
+EMPTY
+49
+49
+37
+24
+29
+EMPTY
+27
+14
+6
+4
+4
+4
+4
+8
+9
+12
+12
+12
+14
+15
+1
+18
+26
+33
+34
+34
+34
+36
+36
+36
+36
+37
+38
+2
+2
+17
+17
+1
+19
+30
+30
+30
+30
+34
+36
+36
+36
+39
+9
+9
+29
+29
+39
+17
+17
+20
+20
+31
+12
+15
+28
+17
+17
+28
+29
+3
+31
+31
+4
+4
+15
+15
+2
+2
+2
+2
+2
+5
+5

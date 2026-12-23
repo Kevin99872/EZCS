@@ -1,0 +1,60 @@
+EZCS 原創 EZAL040  回文拆字
+
+難度：困難
+
+== 題目 ==
+一個字串可以切成若干段連續子字串，若每一段本身都是回文 (正讀反讀相同)，這種切法稱為合法。請求出把給定字串切成合法段落所需的最少「切割刀數」(整串本身已是回文時為 0 刀)。
+
+【輸入格式】
+一行一個小寫字母字串。
+
+【輸出格式】
+一個整數，為最少切割次數。
+
+【限制】
+字串長度 1 到 1000。
+
+【範例】
+輸入：
+aabaa
+輸出：
+0
+
+== 參考解法 (Python) ==
+s = input().strip()
+n = len(s)
+pal = [[False] * n for _ in range(n)]
+dp = [0] * n
+for r in range(n):
+    best = r
+    for l in range(r + 1):
+        if s[l] == s[r] and (r - l < 2 or pal[l + 1][r - 1]):
+            pal[l][r] = True
+            best = 0 if l == 0 else min(best, dp[l - 1] + 1)
+    dp[r] = best
+print(dp[n - 1])
+
+== 範例 1 輸入 ==
+aabaa
+== 範例 1 輸出 ==
+0
+
+== 範例 2 輸入 ==
+abcde
+== 範例 2 輸出 ==
+4
+
+== 範例 3 輸入 ==
+acbabaaaabaacbabbacabbbbbfbaacaffecabbbbbabbcbaacaacbcaafabcbabfafbbacccabbabaaaaaaacdgbgcaagbccaadbababcbbacaababaabbbaaccbbbbdafbbabfaeaabbfabbcacdbebbababbbaefbcabacbbbfbdadagebbabbbabaaaabbdabbbbaeaggababdbbbcgaabaaabbbbacbacbbadabbbabfbgaccgbgacccbacaaaabaabacaaaafbbbfaabdacaabbeacbeabcaabcbabaageaacbgcacbegccccfabfbbbeaabbgaddbaacfcbbcebbcbagaaabcafcbbafaabacaccabacdebbaababbbbaeababbcaaabbdbafgcbdcbbcbaaabbacaccaaccccfbccacgaaabacbbgbaaafbabbgcafbdcbcgcgbbbfaabaadcbfbbbccabcaaebcbaaadbaacbdbeceabfaebcaffaabccacbbabbbbbbeafabdcabbagcaabcaefcbcabacacbfccaaccdegbaafbcacbabcbacebbbbcbcadcaeabbbebafacagabebbbadccadbcbbbcbccbaefaacaceacbacbefcbbafabaaabaacabcbdaebaceacadabcfecbfebadbacabbbedfcfabbaagbaabcabbabbabbaadacgbdbbcbaaebbabbabaadabagccbbbbbcaacaaccaabdafgabbfbbebaccbbbaabacgcaebcbcbcbaababdaaebbaaabeaccbabbfacabbaaabbcabcacgaaababbbbabcaabgaaaaaaaacbaacfacababaabaabaeddaadbabbabacbbcbbbabbbacacbaacabfcabbcbagcdegaaacabgecaabbbbbaabacfabdcbbacdbgagbbcbbcgbabbcbbbcbgcabcaadcbcc
+== 範例 3 輸出 ==
+476
+
+== 範例 4 輸入 ==
+cabbaedbcaaabcbaacdacbafadcacbababbcbabbcfcaaabcebcacacbcbbaabagbbbaccbcaaafbabaafbeabbbbbaafbafbbabbaccbfacbbaaagcbfegaacbaaacbabbcfafacbbbacabbgceaaebeaaefabacacefabbbbafabbbcbcbbababacagaabbcdbbbbaabbaabdbafabbbaabbfbacabbbbbbbcaadbbcbbbddbcfaaafaabaaabbabgdbbabbbagbcecabbbacbdbaacaccbbaaacccbafabdbbaababbbcbafaefababacfabbbbcaacabgaabbcbbabccacababbeacbcbbcbbfacbcabbbbaeacacbgeccbgddbaafbbacadacgdfaaaabafeabfccgbaaaaacabbbcbfafacbbceabbaaaaabaabbdaaabbbaeaaadabacbedbcbabagbacfabccbaecaabbbedadabadfadababaabbbcbbbcababbaabbcccaccabadbcfcabfcbbcccbcabccbegadbabcbaceabagaacadbagacbebaaabagaaagbgcccaacgbabbabbabbbbbabaabgaaaabaaaaecbaabaccbabbgbbdccfabgaabccabbcbbbababcabaaacdggeaegbabaaffcaacbdfbbaaagdaaceabcceeagbbbgadadaafabccbbccaaaacbagacebagbfbdacbbbaeaeebbcccdbgfbbcabbcabccabcadbbbccbaacbcabdcbcaaceagbcfafbbbbaacgbbbbcfabbbababcaacfcaabbbbbcbafaaaabacbccbabdbcfbbagcafbcaceacbbbaacbaababbabadccacbgabbaacababababgbdaaecafbababddafabbagbabbbfacbcdbbgcafaacagacbbaebeaabaacbbaaabaaab
+== 範例 4 輸出 ==
+461
+
+== 範例 5 輸入 ==
+acccbabbacgcbdcbcfbabbabadgabaecdbcbfabbdbbabaagabbaabaccbacbbbbaaaafabcccacaabeaabdceagdaacbcbbaaacacdbbbbabbbbabfaacafabaccfbcfecaccffbbddabfedbaaeabacbbbccaabaabbaabaaaaeccbbfabaababaacaaccabbabababaacbbcdaeaagbcaabgeeeabcbaeabgcbbaaaaabecfbagcbbeafbbgaaaaebcabecaabbaaaacccbaacabdabbgbaaaadebbgccedadcaaaabbcaffcabbbbcfcbbdabacbdcbdabbcbeabaabcbagbbaafabaagaabgaecaacfacabaaacaacacbbabaaccaabcbbcaccbafcadbcabaabcbbcdbcaebbbacaaaabbacdaegbaabbabbgcddeafbdbdgaaaaacabagbaacgbddbceafggfcbbeabdabbadebbcaagfgbcaccaaadaeabbdaabdabcabbcbaacbaafagaadagbccfadbbbbbadegbfdabbbbabacaabbfaagagbeafbbbabdbaacaeagagaafedagbbagegaccabaabdbbbbaaababcaaaabcabaacbaabbcbbbcbbbgabcbcbbbbbdeabaaabbgebcaaaeeabaacadcaeacaaaabbcbaeabbbdbbbaebecacabacbabeaaebgccaabbaccaaaaabafcaaaaabbbabddbacababbbaeeacacacabddeagdbbbaafbbbbbgaadbcabbbgaabfcccbbbaagfaaadfcbfabgacfbababaabcacaebaabaafbadacbcababaaafdbcbbdcdccbebcbcbebbcbgbcdgeebadabbcbbcbbbbacaaaaaabbabacabbaaabfgbcbbbabaabbafaaacabccbabbacaabdaecaabbaabacbaceegf
+== 範例 5 輸出 ==
+486

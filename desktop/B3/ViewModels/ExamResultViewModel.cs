@@ -105,6 +105,8 @@ public partial class ExamResultViewModel : ViewModelBase, IDisposable
         if (_isDisposed) return;
         _isDisposed = true;
 
+        // 離開結算畫面時中止進行中的 AI 回答
+        Chat.StopCommand.Execute(null);
         _ollamaService?.Dispose();
         GC.SuppressFinalize(this);
     }

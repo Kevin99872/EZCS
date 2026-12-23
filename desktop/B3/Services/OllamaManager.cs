@@ -76,7 +76,7 @@ public static class OllamaManager
             using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
             return doc.RootElement.TryGetProperty("version", out var v) ? v.GetString() ?? "?" : "?";
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
+        catch (Exception ex) when (IsConnectionError(ex) || ex is OperationCanceledException)
         {
             if (ct.IsCancellationRequested)
             {
@@ -86,6 +86,10 @@ public static class OllamaManager
             return null;
         }
     }
+
+    /// <summary>連線失敗、中途斷線、端點格式錯誤或回應內容不符預期 (都視為服務無法使用)</summary>
+    private static bool IsConnectionError(Exception ex) =>
+        ex is HttpRequestException or IOException or JsonException or InvalidOperationException or NotSupportedException or UriFormatException;
 
     // ==================== 模型 ====================
 
@@ -102,15 +106,16 @@ public static class OllamaManager
 
             using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
             var list = new List<OllamaModelInfo>();
-            if (doc.RootElement.TryGetProperty("models", out var models))
+            // 沒有任何模型時，舊版 Ollama 會回傳 "models": null
+            if (doc.RootElement.TryGetProperty("models", out var models) && models.ValueKind == JsonValueKind.Array)
             {
                 foreach (var m in models.EnumerateArray())
                 {
                     var name = m.TryGetProperty("name", out var n) ? n.GetString() ?? string.Empty : string.Empty;
-                    var size = m.TryGetProperty("size", out var s) ? s.GetInt64() : 0;
-                    var modified = m.TryGetProperty("modified_at", out var md) && md.TryGetDateTime(out var dt) ? dt : DateTime.MinValue;
+                    var size = m.TryGetProperty("size", out var s) && s.ValueKind == JsonValueKind.Number ? s.GetInt64() : 0;
+                    var modified = m.TryGetProperty("modified_at", out var md) && md.ValueKind == JsonValueKind.String && md.TryGetDateTime(out var dt) ? dt : DateTime.MinValue;
                     string parameter = string.Empty, quant = string.Empty;
-                    if (m.TryGetProperty("details", out var details))
+                    if (m.TryGetProperty("details", out var details) && details.ValueKind == JsonValueKind.Object)
                     {
                         parameter = details.TryGetProperty("parameter_size", out var ps) ? ps.GetString() ?? string.Empty : string.Empty;
                         quant = details.TryGetProperty("quantization_level", out var q) ? q.GetString() ?? string.Empty : string.Empty;
@@ -125,7 +130,7 @@ public static class OllamaManager
 
             return list.OrderByDescending(m => m.Modified).ToList();
         }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException && !ct.IsCancellationRequested)
+        catch (Exception ex) when (IsConnectionError(ex) || ex is OperationCanceledException && !ct.IsCancellationRequested)
         {
             throw new AiException(string.Format(T("AiConnectFailedFmt"), "Ollama", endpoint, ex.InnerException?.Message ?? ex.Message), ex);
         }
@@ -167,7 +172,7 @@ public static class OllamaManager
                 var root = doc.RootElement;
                 if (root.TryGetProperty("error", out var error))
                 {
-                    throw new AiException(error.GetString() ?? error.ToString());
+                    throw new AiException(error.ToString());
                 }
 
                 var status = root.TryGetProperty("status", out var st) ? st.GetString() ?? string.Empty : string.Empty;
@@ -182,7 +187,7 @@ public static class OllamaManager
                 throw new AiException(T("OllamaPullIncomplete"));
             }
         }
-        catch (HttpRequestException ex)
+        catch (Exception ex) when (IsConnectionError(ex))
         {
             throw new AiException(string.Format(T("AiConnectFailedFmt"), "Ollama", endpoint, ex.InnerException?.Message ?? ex.Message), ex);
         }
@@ -205,7 +210,7 @@ public static class OllamaManager
                 throw new AiException(ReadError(await response.Content.ReadAsStringAsync(ct)) ?? $"HTTP {(int)response.StatusCode}");
             }
         }
-        catch (HttpRequestException ex)
+        catch (Exception ex) when (IsConnectionError(ex))
         {
             throw new AiException(string.Format(T("AiConnectFailedFmt"), "Ollama", endpoint, ex.InnerException?.Message ?? ex.Message), ex);
         }
@@ -216,7 +221,7 @@ public static class OllamaManager
         try
         {
             using var doc = JsonDocument.Parse(body);
-            return doc.RootElement.TryGetProperty("error", out var e) ? e.GetString() : null;
+            return doc.RootElement.TryGetProperty("error", out var e) ? e.ToString() : null;
         }
         catch (JsonException)
         {

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-Hant" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EZCS — 簡易 IT 程式設計考照系統</title>
+<meta name="description" content="EZCS：離線優先、跨平台的 IT 認證（TQC、CPE、APCS、工科賽）練習系統，內建 10 種語言程式評測與 AI 助教。">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/app-icon.png" type="image/png">
+<style>
+:root{
+  --accent:#2B3AC4; --accent-ink:#2B3AC4; --on-accent:#fff;
+  --bg:#fff; --bg-alt:#f4f5fb; --text:#16181f; --muted:#555b6b; --border:#dcdfec;
+  --radius:12px; --max:1040px;
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--accent-ink:#9ba6ff; --bg:#0f111a; --bg-alt:#171a27; --text:#eceef7; --muted:#a4a9bd; --border:#2a2e44}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.65;font-size:1rem}
+html[data-lang="zh"] .en, html[data-lang="en"] .zh{display:none}
+a{color:var(--accent-ink)}
+:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:.5rem 1rem;z-index:10}
+.skip:focus{left:0}
+header.top{border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:5}
+header.top .wrap{display:flex;align-items:center;gap:1rem;min-height:3.5rem;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;color:var(--text);text-decoration:none}
+.brand img{width:32px;height:32px;border-radius:8px}
+nav{margin-left:auto;display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+nav a{color:var(--muted);text-decoration:none;font-size:.95rem}
+nav a:hover{color:var(--accent-ink)}
+.lang{border:1px solid var(--accent);background:transparent;color:var(--accent-ink);border-radius:999px;padding:.25rem .8rem;font:inherit;font-size:.9rem;cursor:pointer}
+.lang:hover{background:var(--accent);color:#fff}
+.hero{padding:4rem 0 3rem;text-align:center}
+.hero img.logo{width:96px;height:96px;border-radius:22px}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.2;margin:1rem 0 .5rem}
+.lead{max-width:40rem;margin:0 auto 1.75rem;color:var(--muted);font-size:1.15rem}
+.btns{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:.75rem 1.5rem;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid var(--accent)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.ghost{color:var(--accent-ink);border-color:var(--accent-ink)}
+.btn.ghost:hover{background:var(--bg-alt)}
+.platforms{margin:1rem 0 0;color:var(--muted);font-size:.9rem}
+.shot{margin:2.5rem auto 0;max-width:900px}
+.shot img{width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--border);box-shadow:0 10px 30px rgba(20,25,80,.15)}
+section{padding:3.5rem 0}
+section.alt{background:var(--bg-alt)}
+h2{font-size:1.7rem;margin:0 0 1.5rem;line-height:1.3}
+h2::after{content:"";display:block;width:48px;height:4px;border-radius:2px;background:var(--accent);margin-top:.5rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));list-style:none;margin:0;padding:0}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem}
+section.alt .card{background:var(--bg)}
+.card h3{margin:0 0 .4rem;font-size:1.05rem;color:var(--accent-ink)}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;margin:0;padding:0}
+.chips li{border:1px solid var(--accent-ink);color:var(--accent-ink);border-radius:999px;padding:.3rem 1rem;font-weight:600}
+.gallery{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:2rem}
+.gallery figure{margin:0}
+.gallery img{width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--border)}
+.gallery figcaption{font-size:.9rem;color:var(--muted);margin-top:.4rem}
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{padding:.7rem 1rem;text-align:left;border-bottom:1px solid var(--border)}
+thead th{background:var(--bg-alt);font-size:.9rem}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+tbody th{font-weight:600}
+details{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1.2rem;margin-bottom:.75rem}
+summary{cursor:pointer;font-weight:600}
+details p{margin:.7rem 0 0;color:var(--muted)}
+footer{border-top:1px solid var(--border);padding:2rem 0;color:var(--muted);font-size:.9rem}
+footer p{margin:.3rem 0}
+@media (max-width:600px){
+  .hero{padding:2.5rem 0 2rem}
+  nav{margin-left:0;width:100%;gap:.75rem}
+  header.top{position:static}
+  section{padding:2.5rem 0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main"><span class="zh">跳到主要內容</span><span class="en">Skip to content</span></a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/app-icon.png" alt="" width="32" height="32"><span>EZCS</span></a>
+    <nav aria-label="Main">
+      <a href="#features"><span class="zh">功能</span><span class="en">Features</span></a>
+      <a href="#languages"><span class="zh">語言</span><span class="en">Languages</span></a>
+      <a href="#banks"><span class="zh">題庫</span><span class="en">Question banks</span></a>
+      <a href="#faq">FAQ</a>
+      <button class="lang" id="langBtn" type="button" aria-label="Switch language / 切換語言">English</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div id="top" class="hero">
+  <div class="wrap">
+    <img class="logo" src="assets/app-icon.png" alt="EZCS app icon" width="96" height="96" data-alt-zh="EZCS 應用程式圖示" data-alt-en="EZCS app icon">
+    <h1>EZCS</h1>
+    <p class="lead">
+      <span class="zh">簡易 IT 程式設計考照系統。離線優先、跨平台的桌面應用程式，練習 TQC、CPE、APCS、工科賽等 IT 認證，內建程式評測與 AI 助教，免費使用。</span>
+      <span class="en">Easy IT certification practice. An offline-first, cross-platform desktop app for TQC, CPE, APCS and skills-contest practice, with a built-in code judge and AI tutor — free to use.</span>
+    </p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/Kevin99872/EZCS/releases/latest"><span class="zh">下載最新版（v2.1.0）</span><span class="en">Download latest (v2.1.0)</span></a>
+      <a class="btn ghost" href="https://github.com/Kevin99872/EZCS"><span class="zh">GitHub 原始碼</span><span class="en">View on GitHub</span></a>
+    </div>
+    <p class="platforms">
+      <span class="zh">Windows（MSI／zip）· Debian／Ubuntu（.deb）· Linux（tar.gz）· macOS（dmg，Apple Silicon 與 Intel）</span>
+      <span class="en">Windows (MSI / zip) · Debian / Ubuntu (.deb) · Linux (tar.gz) · macOS (dmg, Apple Silicon &amp; Intel)</span>
+    </p>
+    <div class="shot">
+      <img src="assets/home.png" alt="EZCS 首頁：快速模擬考試" width="1280" height="800" data-alt-zh="EZCS 首頁：快速模擬考試" data-alt-en="EZCS home page: quick simulation exam">
+    </div>
+  </div>
+</div>
+
+<section id="features" class="alt" aria-labelledby="h-features">
+  <div class="wrap">
+    <h2 id="h-features"><span class="zh">功能特色</span><span class="en">Features</span></h2>
+    <ul class="grid">
+      <li class="card"><h3><span class="zh">完全離線</span><span class="en">Works fully offline</span></h3><p><span class="zh">匯入的題庫儲存在本機，以 SQLite 管理，作答與評測不需要網路。</span><span class="en">Imported question banks are stored locally and managed with SQLite. Practising and judging need no network.</span></p></li>
+      <li class="card"><h3><span class="zh">真正跨平台</span><span class="en">Truly cross-platform</span></h3><p><span class="zh">以 Avalonia 打造，每次發布都提供 Windows、Linux、macOS（Intel 與 Apple Silicon）版本。</span><span class="en">Built on Avalonia — every release ships builds for Windows, Linux and macOS (Intel &amp; Apple Silicon).</span></p></li>
+      <li class="card"><h3><span class="zh">多語言程式評測</span><span class="en">Multi-language code runner</span></h3><p><span class="zh">支援 Python、C、C++、C#、Java、JavaScript、Go、Rust、Ruby、PHP；評測系統會執行你的程式並比對實際與預期輸出。</span><span class="en">Compile and test Python, C, C++, C#, Java, JavaScript, Go, Rust, Ruby and PHP; the judge runs your code and compares actual output with expected output.</span></p></li>
+      <li class="card"><h3><span class="zh">內建 AI 助教</span><span class="en">Built-in AI tutor</span></h3><p><span class="zh">可與本機 Ollama 模型對話（免 API 金鑰），或連接 OpenAI、Claude 及任何相容 OpenAI 的服務。</span><span class="en">Chat with a local Ollama model (no API key), or connect OpenAI, Claude or any OpenAI-compatible service.</span></p></li>
+      <li class="card"><h3><span class="zh">學習進度追蹤</span><span class="en">Progress tracking</span></h3><p><span class="zh">一眼掌握各題庫進度、作答次數與整體正確率。</span><span class="en">Per-bank progress, attempt counts and overall accuracy at a glance.</span></p></li>
+      <li class="card"><h3><span class="zh">彈性匯入</span><span class="en">Flexible import</span></h3><p><span class="zh">逐題新增，或從 CSV／XLS／XLSX 批次匯入，每題可有多組測試資料。</span><span class="en">Add questions one at a time or bulk-import from CSV / XLS / XLSX, including multiple test cases per question.</span></p></li>
+      <li class="card"><h3><span class="zh">大型題庫</span><span class="en">Large question banks</span></h3><p><span class="zh">13 份題庫、共 1,202 題可下載匯入，其中 CPE 500 題。</span><span class="en">1,202 problems in 13 downloadable banks, 500 of them CPE.</span></p></li>
+      <li class="card"><h3><span class="zh">主題與語言</span><span class="en">Themes &amp; languages</span></h3><p><span class="zh">多種主題，介面提供繁體中文與英文。</span><span class="en">Multiple themes, with a Traditional Chinese or English interface.</span></p></li>
+    </ul>
+    <div class="gallery">
+      <figure><img loading="lazy" src="assets/problem-list.png" alt="題目瀏覽器與程式碼編輯區" data-alt-zh="題目瀏覽器與程式碼編輯區" data-alt-en="Question browser and code editor"><figcaption><span class="zh">題目與程式碼空間</span><span class="en">Questions &amp; code space</span></figcaption></figure>
+      <figure><img loading="lazy" src="assets/loaded-banks.png" alt="已載入的題庫" data-alt-zh="已載入的題庫" data-alt-en="Loaded question banks"><figcaption><span class="zh">已載入題庫</span><span class="en">Loaded banks</span></figcaption></figure>
+      <figure><img loading="lazy" src="assets/local-ai.png" alt="本機 AI 模型管理" data-alt-zh="本機 AI 模型管理" data-alt-en="Local AI model management"><figcaption><span class="zh">本機 AI</span><span class="en">Local AI</span></figcaption></figure>
+      <figure><img loading="lazy" src="assets/themes.png" alt="主題設定" data-alt-zh="主題設定" data-alt-en="Theme settings"><figcaption><span class="zh">主題</span><span class="en">Themes</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="languages" aria-labelledby="h-lang">
+  <div class="wrap">
+    <h2 id="h-lang"><span class="zh">支援的程式語言</span><span class="en">Supported languages</span></h2>
+    <ul class="chips">
+        <li>Python</li>
+        <li>C</li>
+        <li>C++</li>
+        <li>C#</li>
+        <li>Java</li>
+        <li>JavaScript</li>
+        <li>Go</li>
+        <li>Rust</li>
+        <li>Ruby</li>
+        <li>PHP</li>
+    </ul>
+    <p style="color:var(--muted)"><span class="zh">評測會呼叫你電腦上的編譯器／直譯器；「設定 → 資料管理 → 執行環境」的「自動安裝」可協助安裝 Python、C++、.NET 與 Java，其他語言請自行安裝工具鏈。</span><span class="en">The judge calls the compilers/interpreters on your machine. Auto Install under Settings → Data Management → Runtime Environment can set up Python, C++, .NET and Java; for the other languages, install the toolchain yourself.</span></p>
+  </div>
+</section>
+
+<section id="banks" class="alt" aria-labelledby="h-banks">
+  <div class="wrap">
+    <h2 id="h-banks"><span class="zh">題庫下載</span><span class="en">Question bank downloads</span></h2>
+    <p><span class="zh">應用程式不內附題庫，第一次啟動時資料庫是空的，請匯入需要的題庫。最簡單的方式：複製下方 CSV 連結，貼到應用程式「匯入」頁面的網址欄（從網址載入）；也可儲存檔案後選取或拖曳到該頁面。</span><span class="en">The app does not bundle any bank and starts with an empty database; import the ones you want. Easiest: copy a CSV link below and paste it into the Import page's URL box (Load from URL). Or save the file and pick / drag it onto the page.</span></p>
+    <div class="tablewrap">
+      <table>
+        <caption class="zh" style="text-align:left;padding:.5rem 1rem;color:var(--muted)">題庫 CSV（來自 GitHub 儲存庫）</caption>
+        <caption class="en" style="text-align:left;padding:.5rem 1rem;color:var(--muted)">Question bank CSVs (from the GitHub repository)</caption>
+        <thead><tr><th scope="col"><span class="zh">題庫</span><span class="en">Bank</span></th><th scope="col"><span class="zh">題數</span><span class="en">Questions</span></th><th scope="col"><span class="zh">下載</span><span class="en">Download</span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="zh">TQC+ Python</span><span class="en">TQC+ Python</span></th><td>90</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/TQC-problem-list/TQC-problems.csv" download>TQC-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">TQC+ C#</span><span class="en">TQC+ C#</span></th><td>60</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/TQC-CSharp-problem-list/TQC-CSharp-problems.csv" download>TQC-CSharp-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">TQC+ Java</span><span class="en">TQC+ Java</span></th><td>54</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/TQC-Java-problem-list/TQC-Java-problems.csv" download>TQC-Java-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">CPE</span><span class="en">CPE</span></th><td>500</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/CPE-problem-list/CPE-problems.csv" download>CPE-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">APCS 觀念題</span><span class="en">APCS Concepts</span></th><td>57</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/APCS-concept-problem-list/APCS-concept-problems.csv" download>APCS-concept-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">APCS 實作題</span><span class="en">APCS Implementation</span></th><td>52</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/APCS-implementation-problem-list/APCS-implementation-problems.csv" download>APCS-implementation-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">軟體設計 丙級</span><span class="en">Software Design, Class C</span></th><td>55</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/SWD-C-problem-list/SWD-C-problems.csv" download>SWD-C-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">軟體設計 乙級</span><span class="en">Software Design, Class B</span></th><td>20</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/SWD-B-problem-list/SWD-B-problems.csv" download>SWD-B-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">工科賽 軟體設計</span><span class="en">Skills Competition, Software Design</span></th><td>114</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/Skills-Contest-problem-list/Skills-Contest-problems.csv" download>Skills-Contest-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">EZCS 原創 · Python 基礎</span><span class="en">EZCS Original · Python Basics</span></th><td>50</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/EZCS-Original-Python-problem-list/EZCS-Original-Python-problems.csv" download>EZCS-Original-Python-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">EZCS 原創 · 演算法</span><span class="en">EZCS Original · Algorithms</span></th><td>50</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/EZCS-Original-Algorithms-problem-list/EZCS-Original-Algorithms-problems.csv" download>EZCS-Original-Algorithms-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">EZCS 原創 · 資料結構</span><span class="en">EZCS Original · Data Structures</span></th><td>50</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/EZCS-Original-DataStructures-problem-list/EZCS-Original-DataStructures-problems.csv" download>EZCS-Original-DataStructures-problems.csv</a></td></tr>
+          <tr><th scope="row"><span class="zh">EZCS 原創 · 字串處理與數學</span><span class="en">EZCS Original · Strings &amp; Math</span></th><td>50</td><td><a href="https://github.com/Kevin99872/EZCS/raw/main/EZCS-Original-StringsMath-problem-list/EZCS-Original-StringsMath-problems.csv" download>EZCS-Original-StringsMath-problems.csv</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="faq" aria-labelledby="h-faq">
+  <div class="wrap">
+    <h2 id="h-faq">FAQ</h2>
+    <details><summary><span class="zh">可以離線使用嗎？</span><span class="en">Does it work offline?</span></summary>
+      <p><span class="zh">可以。題庫都存在本機，作答與評測不需要網路。只有使用雲端 AI（OpenAI、Claude 等）、從網址載入題庫，或下載本機 AI 模型時才需要連線。</span><span class="en">Yes. Question banks are stored locally, so practising and judging need no network. You only need a connection for cloud AI (OpenAI, Claude, etc.), loading banks from a URL, or downloading local AI models.</span></p></details>
+    <details><summary><span class="zh">要付費嗎？</span><span class="en">Is it free?</span></summary>
+      <p><span class="zh">應用程式可免費下載使用。</span><span class="en">The app is free to download and use.</span></p></details>
+    <details><summary><span class="zh">資料存在哪裡？</span><span class="en">Where is my data stored?</span></summary>
+      <p><span class="zh">題庫與作答紀錄都存放在你的電腦上（SQLite 資料庫），不會上傳。只有使用雲端 AI 助教時，題目、程式碼與評測輸出會傳送給你設定的服務。</span><span class="en">Question banks and your records live on your own computer (a SQLite database) and are not uploaded. Only when you use a cloud AI tutor are the problem, your code and the judge output sent to the service you configured.</span></p></details>
+    <details><summary><span class="zh">如何匯入題庫？</span><span class="en">How do I import question banks?</span></summary>
+      <p><span class="zh">開啟「匯入」頁面：可逐題新增，或一次選取多個 .csv／.xls／.xlsx 檔、拖曳到頁面，或貼上網址批次匯入。每列是一組測試資料，相同 ProblemCode 的列會合併為一題；取消勾選「題目代碼已存在時覆蓋」可略過已存在的題號。頁面也提供可下載的 CSV 範本。</span><span class="en">Open the Import page: add a single question, or pick several .csv / .xls / .xlsx files, drag them onto the page, or paste a URL. Each row is one test case; rows sharing a ProblemCode merge into one question. Untick Overwrite to skip existing codes. A downloadable CSV template is available on the page.</span></p></details>
+    <figure style="margin:1.25rem 0 0;max-width:640px"><img loading="lazy" style="width:100%;height:auto;border-radius:12px;border:1px solid var(--border)" src="assets/import.png" alt="匯入題目頁面" data-alt-zh="匯入題目頁面" data-alt-en="Import questions page"></figure>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© EZCS · <a href="https://github.com/Kevin99872/EZCS">GitHub</a> · <a href="https://github.com/Kevin99872/EZCS/releases/latest">Releases</a></p>
+    <p><span class="zh">授權：目前尚未指定授權條款。TQC、CPE、APCS 等為各自主辦單位的名稱，本專案與其無隸屬關係。</span><span class="en">Licence: no licence has been specified yet. TQC, CPE, APCS etc. are names of their respective organisers; this project is not affiliated with them.</span></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById("langBtn");
+  function apply(l) {
+    root.dataset.lang = l;
+    root.lang = l === "en" ? "en" : "zh-Hant";
+    btn.textContent = l === "en" ? "繁體中文" : "English";
+    document.title = l === "en" ? "EZCS — Easy IT certification practice" : "EZCS — 簡易 IT 程式設計考照系統";
+    document.querySelectorAll("[data-alt-zh]").forEach(function (i) { i.alt = i.getAttribute("data-alt-" + l); });
+    try { localStorage.setItem("ezcs-lang", l); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("ezcs-lang"); } catch (e) {}
+  var q = new URLSearchParams(location.search).get("lang");
+  apply(q === "en" || q === "zh" ? q : (saved || "zh"));
+  btn.addEventListener("click", function () { apply(root.dataset.lang === "en" ? "zh" : "en"); });
+})();
+</script>
+</body>
+</html>

@@ -61,7 +61,17 @@ public class RuntimeInstallerService
         }
 
         progress?.Report(string.Format(LocalizationService.T("RtInstallingFmt"), command.Value.FileName, command.Value.Args));
-        var (exitCode, output) = await RunAsync(command.Value.FileName, command.Value.Args, InstallTimeout, line => progress?.Report(line), cancellationToken);
+        int exitCode;
+        string output;
+        try
+        {
+            (exitCode, output) = await RunAsync(command.Value.FileName, command.Value.Args, InstallTimeout, line => progress?.Report(line), cancellationToken);
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            // 套件管理員無法啟動 (例如被取消授權或檔案損毀)
+            return new RuntimeConfigureResult(false, null, string.Format(LocalizationService.T("RtErrorFmt"), ex.Message));
+        }
 
         progress?.Report(LocalizationService.T("RtVerifying"));
         var installed = await DetectAsync(kind, currentPath, cancellationToken);
@@ -304,7 +314,8 @@ public class RuntimeInstallerService
         var args = kind switch
         {
             RuntimeKind.DotNet => "--list-sdks",
-            RuntimeKind.Java => "-version",
+            // 判題需要編譯器：Java 8 不認得此參數，只有執行環境 (JRE) 則不含 jdk.compiler
+            RuntimeKind.Java => "--list-modules",
             _ => "--version"
         };
 
@@ -319,9 +330,10 @@ public class RuntimeInstallerService
             return kind switch
             {
                 RuntimeKind.Python => output.Contains("Python 3", StringComparison.OrdinalIgnoreCase),
-                // 需要 SDK 才能編譯 C#，只有 runtime 不算
-                RuntimeKind.DotNet => output.Split('\n').Any(line => line.Contains('[')),
-                RuntimeKind.Java => output.Contains("version", StringComparison.OrdinalIgnoreCase),
+                // 需要 SDK 才能編譯 C#，只有 runtime 不算；判題專案的目標是 net10.0，舊版 SDK 無法編譯
+                RuntimeKind.DotNet => output.Split('\n').Any(line => line.Contains('[')
+                                      && int.TryParse(line.Trim().Split('.')[0], out var major) && major >= 10),
+                RuntimeKind.Java => output.Contains("jdk.compiler", StringComparison.Ordinal),
                 RuntimeKind.Cpp => output.Contains("g++", StringComparison.OrdinalIgnoreCase)
                                    || output.Contains("gcc", StringComparison.OrdinalIgnoreCase)
                                    || output.Contains("clang", StringComparison.OrdinalIgnoreCase),
@@ -409,6 +421,10 @@ public class RuntimeInstallerService
             // pkexec --version 等指令部分版本回傳非 0，存在即視為可用
             return exitCode == 0 || fileName == "pkexec";
         }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
         catch
         {
             return false;
@@ -443,7 +459,11 @@ public class RuntimeInstallerService
 
             lock (sync)
             {
-                output.AppendLine(line);
+                // 限制保留長度，避免輸出過多時記憶體無限成長
+                if (output.Length < 1_000_000)
+                {
+                    output.AppendLine(line);
+                }
             }
 
             // winget 會輸出進度條字元，過濾掉只剩符號的行
@@ -490,4 +510,5 @@ public class RuntimeInstallerService
         {
             return (process.ExitCode, output.ToString());
         }
-    }}
+    }
+}

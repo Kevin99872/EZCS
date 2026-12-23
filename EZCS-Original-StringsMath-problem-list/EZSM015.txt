@@ -1,0 +1,49 @@
+EZCS 原創 EZSM015  最長單字
+
+難度：簡單
+
+== 題目 ==
+找出一行文字中最長的單字（長度相同時取最先出現者），輸出該單字與它的長度。
+
+【輸入格式】
+一行以空白分隔的單字，每個單字只含英文字母。
+
+【輸出格式】
+一行：單字、長度，以一個空白分隔。
+
+【限制】
+至少一個單字，總長度不超過 300。
+
+【範例】
+輸入：
+I love programming contests
+輸出：
+programming 11
+
+== 參考解法 (Python) ==
+w = input().split()
+best = w[0]
+for x in w:
+    if len(x) > len(best):
+        best = x
+print(best, len(best))
+
+== 範例 1 輸入 ==
+I love programming contests
+== 範例 1 輸出 ==
+programming 11
+
+== 範例 2 輸入 ==
+cat dog bird
+== 範例 2 輸出 ==
+bird 4
+
+== 範例 3 輸入 ==
+a
+== 範例 3 輸出 ==
+a 1
+
+== 範例 4 輸入 ==
+abc xyz pqr ab
+== 範例 4 輸出 ==
+abc 3

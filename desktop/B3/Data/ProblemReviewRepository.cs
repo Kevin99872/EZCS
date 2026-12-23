@@ -25,7 +25,7 @@ public class ProblemReviewRepository
     {
         review.Status = "Pending";
         _context.ProblemReviews.Add(review);
-        await _context.SaveChangesAsync();
+        await _context.SaveOrDiscardAsync();
         return review;
     }
 
@@ -77,7 +77,7 @@ public class ProblemReviewRepository
             review.ReviewedAt = DateTime.Now;
             // TODO: 同時更新對應Problem的Status為Active
             _context.ProblemReviews.Update(review);
-            await _context.SaveChangesAsync();
+            await _context.SaveOrDiscardAsync();
         }
         return review;
     }
@@ -93,7 +93,7 @@ public class ProblemReviewRepository
             review.Comments = comments;
             review.ReviewedAt = DateTime.Now;
             _context.ProblemReviews.Update(review);
-            await _context.SaveChangesAsync();
+            await _context.SaveOrDiscardAsync();
         }
         return review;
     }
@@ -106,7 +106,7 @@ public class ProblemReviewRepository
         {
             review.Comments = comments;
             _context.ProblemReviews.Update(review);
-            await _context.SaveChangesAsync();
+            await _context.SaveOrDiscardAsync();
         }
         return review;
     }
@@ -126,7 +126,7 @@ public class ProblemReviewRepository
         if (review != null)
         {
             _context.ProblemReviews.Remove(review);
-            await _context.SaveChangesAsync();
+            await _context.SaveOrDiscardAsync();
         }
     }
 }

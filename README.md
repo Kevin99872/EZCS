@@ -23,14 +23,14 @@
 
 As the software industry evolves, engineers are increasingly measured against certifications — LeetCode, CPE, TQC, and the like. But preparing for them is expensive and time-consuming: registration fees, prep-course costs, and hours that working professionals simply don't have.
 
-**EZCS** removes those barriers. Every question bank lives locally, the whole app runs without an internet connection, and an integrated AI tutor reviews your code — so you can practice anytime, on any OS, for free.
+**EZCS** removes those barriers. The question banks you import live locally, the whole app runs without an internet connection, and an integrated AI tutor reviews your code — so you can practice anytime, on any OS, for free.
 
 ---
 
 ## Screenshots
 
 ### Home — Quick Simulation
-Pick a certification and start practicing right away. Each question bank card shows its size, time limit, and progress.
+Pick a certification and start practicing right away. Each question bank card shows its size and time limit.
 
 ![Home page](Assart/home.png)
 
@@ -62,12 +62,12 @@ Dark, light, follow-system, and frosted-glass themes, with font settings and a l
 | Import Questions | Language |
 | :---: | :---: |
 | ![Import](Assart/import.png) | ![General settings](Assart/settings-general.png) |
-| Add single questions or bulk-import via CSV / XLS / XLSX / TXT. | Switch between Traditional Chinese and English. |
+| Add single questions or bulk-import via CSV / XLS / XLSX. | Switch between Traditional Chinese and English. |
 
 | Exam Behavior | AI Model | Data & Runtimes |
 | :---: | :---: | :---: |
 | ![Exam settings](Assart/settings-exam.png) | ![AI settings](Assart/settings-ai.png) | ![Data settings](Assart/settings-data.png) |
-| Toggle instant answers, countdown, shuffle, question count, and difficulty. | Choose Ollama, OpenAI, Claude, or a custom API. | Export records, back up banks, and auto-install runtimes. |
+| Toggle instant answers, countdown, shuffle, question count, and difficulty. | Choose Ollama, OpenAI, Claude, or a custom API. | Set runtime paths, or auto-install Python, C++, .NET and Java. |
 
 </details>
 
@@ -75,18 +75,20 @@ Dark, light, follow-system, and frosted-glass themes, with font settings and a l
 
 ## Features
 
-- ** Works fully offline** — Every question bank is stored locally and managed with **SQLite**. No network required.
-- ** Truly cross-platform** — Built on **Avalonia**, a single release runs on **Windows, Linux, and macOS** (Intel & Apple Silicon).
-- ** Multi-language code runner** — Compile and test with **Python, C, C++, C#, Java, JavaScript, Go, Rust, Ruby, and PHP** (v2.1.0 added C, JavaScript, Go, Rust, Ruby and PHP); the judge runs your code and compares actual output against expected output.
+- **Works fully offline** — Imported question banks are stored locally and managed with **SQLite**. Practising and judging need no network.
+- **Truly cross-platform** — Built on **Avalonia**; every release ships builds for **Windows, Linux, and macOS** (Intel & Apple Silicon).
+- **Multi-language code runner** — Compile and test with **Python, C, C++, C#, Java, JavaScript, Go, Rust, Ruby, and PHP** (v2.1.0 added C, JavaScript, Go, Rust, Ruby and PHP); the judge runs your code and compares actual output against expected output.
 - **Built-in AI tutor** — Chat with a local **Ollama** model (no API key required), or connect OpenAI, Claude, or any OpenAI-compatible service.
-- ** Progress tracking** — Per-bank progress, attempt counts, and overall accuracy at a glance.
-- ** Flexible import** — Add questions one at a time or bulk-import from `CSV` / `XLS` / `XLSX` / `TXT`, including multiple test cases per question.
-- ** Large question banks** — Includes 500 CPE problems.
-- ** Themes & languages** — Multiple themes, with a Traditional Chinese or English interface.
+- **Progress tracking** — Per-bank progress, attempt counts, and overall accuracy at a glance.
+- **Flexible import** — Add questions one at a time or bulk-import from `CSV` / `XLS` / `XLSX`, including multiple test cases per question.
+- **Large question banks** — 1,202 problems in 13 downloadable banks, 500 of them CPE. The app itself starts empty; import the banks you want.
+- **Themes & languages** — Multiple themes, with a Traditional Chinese or English interface.
 
 ---
 
 ## Question Bank Downloads
+
+The app does not bundle any question bank: on first launch the database is empty, and you import the banks you want.
 
 Easiest: copy a CSV link below and paste it into the **Import** page's URL box (**Load from URL**; GitHub file links work). Or save the file and pick / drag it onto the page.
 
@@ -101,6 +103,10 @@ Easiest: copy a CSV link below and paste it into the **Import** page's URL box (
 | Software Design, Class C | 55 | [SWD-C-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/SWD-C-problem-list/SWD-C-problems.csv) | [Browse](SWD-C-problem-list) |
 | Software Design, Class B | 20 | [SWD-B-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/SWD-B-problem-list/SWD-B-problems.csv) | [Browse](SWD-B-problem-list) |
 | Skills Competition, Software Design | 114 | [Skills-Contest-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/Skills-Contest-problem-list/Skills-Contest-problems.csv) | [Browse](Skills-Contest-problem-list) |
+| EZCS Original · Python Basics | 50 | [EZCS-Original-Python-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/EZCS-Original-Python-problem-list/EZCS-Original-Python-problems.csv) | [Browse](EZCS-Original-Python-problem-list) |
+| EZCS Original · Algorithms | 50 | [EZCS-Original-Algorithms-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/EZCS-Original-Algorithms-problem-list/EZCS-Original-Algorithms-problems.csv) | [Browse](EZCS-Original-Algorithms-problem-list) |
+| EZCS Original · Data Structures | 50 | [EZCS-Original-DataStructures-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/EZCS-Original-DataStructures-problem-list/EZCS-Original-DataStructures-problems.csv) | [Browse](EZCS-Original-DataStructures-problem-list) |
+| EZCS Original · Strings & Math | 50 | [EZCS-Original-StringsMath-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/EZCS-Original-StringsMath-problem-list/EZCS-Original-StringsMath-problems.csv) | [Browse](EZCS-Original-StringsMath-problem-list) |
 
 ---
 
@@ -115,9 +121,13 @@ Download the installer for your OS from the **[Releases](../../releases)** page 
 | Windows 10/11 (x64) | `EZCS-<version>-windows-x64.msi` | Double-click and follow the wizard (per-user install, no admin rights needed). A portable `.zip` is also provided. |
 | Debian / Ubuntu (x64) | `ezcs_<version>_amd64.deb` | `sudo apt install ./ezcs_<version>_amd64.deb` |
 | Other Linux (x64) | `EZCS-<version>-linux-x64.tar.gz` | Extract, then run `./install.sh` (installs to `~/.local`; run with `sudo` for all users). |
-| macOS (Apple Silicon / Intel) | `EZCS-<version>-macos-arm64.dmg` / `-x64.dmg` | Open the `.dmg` and drag the app to Applications. The app is not notarized: right-click → Open the first time. |
+| macOS (Apple Silicon / Intel) | `EZCS-<version>-macos-arm64.dmg` / `-x64.dmg` | Open the `.dmg` and drag the app to Applications. The app is not notarized: open it once (macOS blocks it), then go to **System Settings → Privacy & Security** and click **Open Anyway**. |
 
 Your progress and settings are stored in your user profile, so upgrading or uninstalling never deletes them.
+
+### First launch: import a question bank
+
+The app starts with an empty database. Open the **Import** page, paste a CSV link from [Question Bank Downloads](#question-bank-downloads) and choose **Load from URL** (or pick / drag a downloaded file), then import. The bank appears on the home page right after.
 
 ### Configure compiler paths
 
@@ -126,10 +136,12 @@ Go to **Settings → Data Management → Runtime Environment** and set the paths
 | Runtime | Default | Notes |
 | --- | --- | --- |
 | Python | `python` / full path to `python.exe` | Required for Python questions |
-| C++ | `g++` | Required for C/C++ questions. On Windows, **Settings → Runtime → Auto configure** downloads and installs the compiler for you. |
+| C++ | `g++` | Required for C++ questions. On Windows, **Auto Install** downloads and installs the compiler (WinLibs GCC) for you. |
 | .NET | `dotnet` | Required for C# questions |
 | Java | `java` | Required for Java questions (Java 11 or later) |
-| C / JavaScript / Go / Rust / Ruby / PHP | `gcc` / `node` / `go` / `rustc` / `ruby` / `php` | Install the toolchain yourself; set the path under **Settings → Runtime → Other languages** if it is not on PATH |
+| C / JavaScript / Go / Rust / Ruby / PHP | `gcc` / `node` / `go` / `rustc` / `ruby` / `php` | Install the toolchain yourself; set the path under **Other languages** in the same section if it is not on PATH |
+
+**Auto Install** next to Python, C++, .NET and Java (or **Auto Setup All**) first looks for an existing installation, then installs through winget (Windows), Homebrew (macOS) or apt (Debian / Ubuntu).
 
 ### (Optional) Enable the AI tutor
 
@@ -141,16 +153,17 @@ Go to **Settings → Data Management → Runtime Environment** and set the paths
 
 ## Build from Source
 
-**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download).
+**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download). Building installers also needs Python 3.
 
 ```bash
-git clone https://github.com/<your-account>/EZCS.git
+git clone https://github.com/Kevin99872/EZCS.git
 cd EZCS/desktop/B3
 
-# Run
+# Run (from source, the app uses the database in desktop/B3/Data)
 dotnet run
 
 # Build installers (from the repo root; output goes to dist/<version>/, which is git-ignored)
+cd ../..
 python scripts/package/package.py all
 ```
 
@@ -166,7 +179,7 @@ The version number lives in one place: `<Version>` in `desktop/B3/B3.csproj`. Th
 | --- | --- |
 | UI framework | Avalonia 12.0 (Fluent theme), MVVM via CommunityToolkit.Mvvm |
 | Runtime | .NET 10.0 |
-| Database | SQLite via Entity Framework Core 8 |
+| Database | SQLite via Entity Framework Core 10 |
 | Spreadsheet import | NPOI |
 | AI backend | Ollama / OpenAI / Claude / OpenAI-compatible APIs / local Transformers |
 | Code judging | External Python / g++ / gcc / dotnet / Java / Node.js / Go / Rust / Ruby / PHP processes |
@@ -195,11 +208,11 @@ SolutionLanguage, SolutionCode, OrderIndex, IsExample, TestInput, ExpectedOutput
 | --- | --- |
 | `ProblemCode` | `PYD101` |
 | `ExamType` | `TQC` |
-| `Difficulty` | `1 / 2 / 3` or `Easy / Medium / Hard` |
-| `Status` | `Draft` or `Active` |
+| `Difficulty` | `1 / 2 / 3` (easy / medium / hard) or `簡單 / 中等 / 困難` |
+| `Status` | `Draft` or `Active` (only `Active` questions appear in exams) |
 | `IsExample` | `True / False` |
 
->  You can download a ready-made CSV template directly from the **Import** page, edit it in Excel / LibreOffice, and re-import it.
+> You can download a ready-made CSV template directly from the **Import** page, edit it in Excel / LibreOffice, and re-import it.
 
 ---
 

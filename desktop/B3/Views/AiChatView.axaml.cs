@@ -100,7 +100,14 @@ public partial class AiChatView : UserControl
     {
         if (sender is Button { Tag: string code } && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
         {
-            await clipboard.SetTextAsync(code);
+            try
+            {
+                await clipboard.SetTextAsync(code);
+            }
+            catch (Exception ex)
+            {
+                B3.Services.LoggerService.LogError("複製程式碼失敗", ex);
+            }
         }
     }
 }

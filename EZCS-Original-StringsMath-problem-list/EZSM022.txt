@@ -1,0 +1,67 @@
+EZCS 原創 EZSM022  維吉尼亞加密
+
+難度：中等
+
+== 題目 ==
+維吉尼亞加密使用一組關鍵字：明文中的第 1 個英文字母依關鍵字第 1 個字母位移，第 2 個英文字母依關鍵字第 2 個字母位移，依此類推，關鍵字用完後從頭循環。關鍵字字母 a/A 代表位移 0，b/B 代表 1，……，z/Z 代表 25（不分大小寫）。明文字母往後位移對應格數（超過字母表尾端則循環），大小寫維持不變。非英文字母的字元原樣保留，且不消耗關鍵字。
+
+【輸入格式】
+第一行關鍵字（只含英文字母）；第二行明文。
+
+【輸出格式】
+密文一行。
+
+【限制】
+關鍵字長 1 到 20；明文長度 1 到 300，為可見 ASCII 字元與空白。
+
+【範例】
+輸入：
+key
+Hello, World!
+輸出：
+Rijvs, Uyvjn!
+
+== 參考解法 (Python) ==
+key = input().strip()
+text = input()
+ks = [ord(c.lower()) - 97 for c in key]
+n = 0
+out = []
+for ch in text:
+    if ch.isascii() and ch.isalpha():
+        base = 65 if ch.isupper() else 97
+        out.append(chr((ord(ch) - base + ks[n % len(ks)]) % 26 + base))
+        n += 1
+    else:
+        out.append(ch)
+print("".join(out))
+
+== 範例 1 輸入 ==
+key
+Hello, World!
+== 範例 1 輸出 ==
+Rijvs, Uyvjn!
+
+== 範例 2 輸入 ==
+a
+unchanged
+== 範例 2 輸出 ==
+unchanged
+
+== 範例 3 輸入 ==
+Zz
+attack at dawn
+== 範例 3 輸出 ==
+zsszbj zs czvm
+
+== 範例 4 輸入 ==
+lemon
+ATTACKATDAWN
+== 範例 4 輸出 ==
+LXFOPVEFRNHR
+
+== 範例 5 輸入 ==
+b
+xyz-XYZ 123
+== 範例 5 輸出 ==
+yza-YZA 123

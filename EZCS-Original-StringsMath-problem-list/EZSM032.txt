@@ -1,0 +1,64 @@
+EZCS 原創 EZSM032  最長迴文子字串
+
+難度：中等
+
+== 題目 ==
+給定字串 S，找出 S 中最長的迴文子字串（連續片段，正讀反讀相同，區分大小寫）。若有多個長度相同者，輸出起始位置最前面的那一個。
+
+【輸入格式】
+一行字串 S（不含空白）。
+
+【輸出格式】
+最長的迴文子字串。
+
+【限制】
+1 ≤ |S| ≤ 1000，S 由英文字母與數字組成。
+
+【範例】
+輸入：
+babad
+輸出：
+bab
+
+== 參考解法 (Python) ==
+s = input().strip()
+n = len(s)
+best_l, best_r = 0, 0
+for c in range(n):
+    for l, r in ((c, c), (c, c + 1)):
+        while l >= 0 and r < n and s[l] == s[r]:
+            l -= 1
+            r += 1
+        if r - l - 1 > best_r - best_l:
+            best_l, best_r = l + 1, r
+print(s[best_l:best_r])
+
+== 範例 1 輸入 ==
+babad
+== 範例 1 輸出 ==
+bab
+
+== 範例 2 輸入 ==
+forgeeksskeegfor
+== 範例 2 輸出 ==
+geeksskeeg
+
+== 範例 3 輸入 ==
+abcd
+== 範例 3 輸出 ==
+a
+
+== 範例 4 輸入 ==
+Aa
+== 範例 4 輸出 ==
+A
+
+== 範例 5 輸入 ==
+xyzzyabcba12321
+== 範例 5 輸出 ==
+abcba
+
+== 範例 6 輸入 ==
+aaaaaaaaaabaaaaaaaaaac
+== 範例 6 輸出 ==
+aaaaaaaaaabaaaaaaaaaa

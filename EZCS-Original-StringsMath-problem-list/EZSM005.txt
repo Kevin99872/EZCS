@@ -1,0 +1,45 @@
+EZCS 原創 EZSM005  單字順序倒轉
+
+難度：簡單
+
+== 題目 ==
+給定一行以空白分隔的英文單字，將單字的順序顛倒輸出（單字本身不變）。輸出時單字之間只留一個空白，行首行尾無空白。
+
+【輸入格式】
+一行文字，單字之間可能有多個空白，行首行尾也可能有空白。
+
+【輸出格式】
+單字順序顛倒後的一行。
+
+【限制】
+至少有一個單字；總長度不超過 300。
+
+【範例】
+輸入：
+one two three
+輸出：
+three two one
+
+== 參考解法 (Python) ==
+w = input().split()
+print(" ".join(reversed(w)))
+
+== 範例 1 輸入 ==
+one two three
+== 範例 1 輸出 ==
+three two one
+
+== 範例 2 輸入 ==
+  hello    brave   new world  
+== 範例 2 輸出 ==
+world new brave hello
+
+== 範例 3 輸入 ==
+single
+== 範例 3 輸出 ==
+single
+
+== 範例 4 輸入 ==
+a b a b c
+== 範例 4 輸出 ==
+c b a b a

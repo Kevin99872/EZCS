@@ -1,0 +1,52 @@
+EZCS 原創 EZPY018  大小寫互換
+
+難度：簡單
+
+== 題目 ==
+輸入一行字串，請把大寫字母轉小寫、小寫轉大寫，其他字元不變，並輸出原字串中大寫字母的數量。
+輸入格式：
+一行，長度 1~100 的字串。
+輸出格式：
+第一行為互換後的字串。
+第二行為原字串的大寫字母個數。
+範例輸入：
+Hello World
+範例輸出：
+hELLO wORLD
+2
+
+== 參考解法 (Python) ==
+s = input()
+print(s.swapcase())
+print(sum(1 for c in s if c.isupper()))
+
+== 範例 1 輸入 ==
+Hello World
+== 範例 1 輸出 ==
+hELLO wORLD
+2
+
+== 範例 2 輸入 ==
+abc
+== 範例 2 輸出 ==
+ABC
+0
+
+== 範例 3 輸入 ==
+ABC def 123
+== 範例 3 輸出 ==
+abc DEF 123
+3
+
+== 範例 4 輸入 ==
+EZCS-Python
+== 範例 4 輸出 ==
+ezcs-pYTHON
+5
+
+== 範例 5 輸入 ==
+x
+== 範例 5 輸出 ==
+X
+0
+

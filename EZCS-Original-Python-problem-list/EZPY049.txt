@@ -1,0 +1,82 @@
+EZCS 原創 EZPY049  倉庫進出貨管理
+
+難度：困難
+
+== 題目 ==
+模擬倉庫庫存。指令：IN 品名 數量（入庫）、OUT 品名 數量（出貨；若庫存不足或品項不存在，輸出 ERROR 品名，庫存不變）、REPORT（依品名字典序列出庫存大於 0 的品項「品名 數量」；若無任何品項輸出 EMPTY）、END（結束）。
+輸入格式：
+每行一個指令，直到 END 為止。品名不含空白，數量為正整數。
+輸出格式：
+ERROR 與 REPORT 的輸出依指令順序逐行輸出。
+範例輸入：
+IN apple 10
+IN pear 5
+OUT apple 3
+REPORT
+END
+範例輸出：
+apple 7
+pear 5
+
+== 參考解法 (Python) ==
+stock = {}
+while True:
+    p = input().split()
+    if p[0] == "END":
+        break
+    if p[0] == "IN":
+        stock[p[1]] = stock.get(p[1], 0) + int(p[2])
+    elif p[0] == "OUT":
+        if stock.get(p[1], 0) >= int(p[2]):
+            stock[p[1]] -= int(p[2])
+        else:
+            print("ERROR", p[1])
+    else:
+        items = sorted((k, v) for k, v in stock.items() if v > 0)
+        if not items:
+            print("EMPTY")
+        for k, v in items:
+            print(k, v)
+
+== 範例 1 輸入 ==
+IN apple 10
+IN pear 5
+OUT apple 3
+REPORT
+END
+== 範例 1 輸出 ==
+apple 7
+pear 5
+
+== 範例 2 輸入 ==
+REPORT
+OUT x 1
+END
+== 範例 2 輸出 ==
+EMPTY
+ERROR x
+
+== 範例 3 輸入 ==
+IN a 2
+OUT a 2
+REPORT
+IN b 1
+OUT b 5
+REPORT
+END
+== 範例 3 輸出 ==
+EMPTY
+ERROR b
+b 1
+
+== 範例 4 輸入 ==
+IN z 1
+IN y 2
+IN x 3
+REPORT
+END
+== 範例 4 輸出 ==
+x 3
+y 2
+z 1
+

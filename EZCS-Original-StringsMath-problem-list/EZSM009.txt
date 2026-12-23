@@ -1,0 +1,65 @@
+EZCS 原創 EZSM009  質數判斷
+
+難度：簡單
+
+== 題目 ==
+判斷一個正整數是否為質數（大於 1 且只有 1 與自身兩個正因數）。
+
+【輸入格式】
+一行一個整數 N。
+
+【輸出格式】
+是質數輸出 PRIME，否則輸出 NOT PRIME（1 也輸出 NOT PRIME）。
+
+【限制】
+1 ≤ N ≤ 10^9。逐一試除到 √N 即可在時限內完成。
+
+【範例】
+輸入：
+97
+輸出：
+PRIME
+
+== 參考解法 (Python) ==
+n = int(input())
+if n < 2:
+    print("NOT PRIME")
+else:
+    i = 2
+    ok = True
+    while i * i <= n:
+        if n % i == 0:
+            ok = False
+            break
+        i += 1
+    print("PRIME" if ok else "NOT PRIME")
+
+== 範例 1 輸入 ==
+97
+== 範例 1 輸出 ==
+PRIME
+
+== 範例 2 輸入 ==
+1
+== 範例 2 輸出 ==
+NOT PRIME
+
+== 範例 3 輸入 ==
+1000000000
+== 範例 3 輸出 ==
+NOT PRIME
+
+== 範例 4 輸入 ==
+999999937
+== 範例 4 輸出 ==
+PRIME
+
+== 範例 5 輸入 ==
+91
+== 範例 5 輸出 ==
+NOT PRIME
+
+== 範例 6 輸入 ==
+2
+== 範例 6 輸出 ==
+PRIME

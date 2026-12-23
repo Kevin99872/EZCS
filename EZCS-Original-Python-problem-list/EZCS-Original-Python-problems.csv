@@ -1,0 +1,4917 @@
+﻿ProblemCode,ExamType,Title,Description,Difficulty,Status,SolutionLanguage,SolutionCode,OrderIndex,IsExample,TestInput,ExpectedOutput
+EZPY001,EZCS 原創,攝氏轉華氏,"氣象站給你一個整數攝氏溫度 C，請依公式 F = C × 9 / 5 + 32 換算成華氏溫度。
+輸入格式：
+一行，一個整數 C（-300 ≤ C ≤ 300）。
+輸出格式：
+一行，華氏溫度 F，四捨五入顯示到小數點後 1 位（本題結果必為恰好 1 位小數，無進位爭議）。
+範例輸入：
+100
+範例輸出：
+212.0",1,Active,Python,"c = int(input())
+print(f""{c * 9 / 5 + 32:.1f}"")
+",1,True,100,212.0
+EZPY001,EZCS 原創,攝氏轉華氏,"氣象站給你一個整數攝氏溫度 C，請依公式 F = C × 9 / 5 + 32 換算成華氏溫度。
+輸入格式：
+一行，一個整數 C（-300 ≤ C ≤ 300）。
+輸出格式：
+一行，華氏溫度 F，四捨五入顯示到小數點後 1 位（本題結果必為恰好 1 位小數，無進位爭議）。
+範例輸入：
+100
+範例輸出：
+212.0",1,Active,Python,"c = int(input())
+print(f""{c * 9 / 5 + 32:.1f}"")
+",2,True,37,98.6
+EZPY001,EZCS 原創,攝氏轉華氏,"氣象站給你一個整數攝氏溫度 C，請依公式 F = C × 9 / 5 + 32 換算成華氏溫度。
+輸入格式：
+一行，一個整數 C（-300 ≤ C ≤ 300）。
+輸出格式：
+一行，華氏溫度 F，四捨五入顯示到小數點後 1 位（本題結果必為恰好 1 位小數，無進位爭議）。
+範例輸入：
+100
+範例輸出：
+212.0",1,Active,Python,"c = int(input())
+print(f""{c * 9 / 5 + 32:.1f}"")
+",3,False,-40,-40.0
+EZPY001,EZCS 原創,攝氏轉華氏,"氣象站給你一個整數攝氏溫度 C，請依公式 F = C × 9 / 5 + 32 換算成華氏溫度。
+輸入格式：
+一行，一個整數 C（-300 ≤ C ≤ 300）。
+輸出格式：
+一行，華氏溫度 F，四捨五入顯示到小數點後 1 位（本題結果必為恰好 1 位小數，無進位爭議）。
+範例輸入：
+100
+範例輸出：
+212.0",1,Active,Python,"c = int(input())
+print(f""{c * 9 / 5 + 32:.1f}"")
+",4,False,0,32.0
+EZPY001,EZCS 原創,攝氏轉華氏,"氣象站給你一個整數攝氏溫度 C，請依公式 F = C × 9 / 5 + 32 換算成華氏溫度。
+輸入格式：
+一行，一個整數 C（-300 ≤ C ≤ 300）。
+輸出格式：
+一行，華氏溫度 F，四捨五入顯示到小數點後 1 位（本題結果必為恰好 1 位小數，無進位爭議）。
+範例輸入：
+100
+範例輸出：
+212.0",1,Active,Python,"c = int(input())
+print(f""{c * 9 / 5 + 32:.1f}"")
+",5,False,25,77.0
+EZPY002,EZCS 原創,三數的極值與總和,"輸入三個整數，請找出其中最大值、最小值，並計算三者總和。
+輸入格式：
+一行，三個以空白分隔的整數（絕對值不超過 10000）。
+輸出格式：
+一行，依序輸出最大值、最小值、總和，以一個空白分隔。
+範例輸入：
+3 9 5
+範例輸出：
+9 3 17",1,Active,Python,"a, b, c = map(int, input().split())
+print(max(a, b, c), min(a, b, c), a + b + c)
+",1,True,3 9 5,9 3 17
+EZPY002,EZCS 原創,三數的極值與總和,"輸入三個整數，請找出其中最大值、最小值，並計算三者總和。
+輸入格式：
+一行，三個以空白分隔的整數（絕對值不超過 10000）。
+輸出格式：
+一行，依序輸出最大值、最小值、總和，以一個空白分隔。
+範例輸入：
+3 9 5
+範例輸出：
+9 3 17",1,Active,Python,"a, b, c = map(int, input().split())
+print(max(a, b, c), min(a, b, c), a + b + c)
+",2,True,-4 -10 7,7 -10 -7
+EZPY002,EZCS 原創,三數的極值與總和,"輸入三個整數，請找出其中最大值、最小值，並計算三者總和。
+輸入格式：
+一行，三個以空白分隔的整數（絕對值不超過 10000）。
+輸出格式：
+一行，依序輸出最大值、最小值、總和，以一個空白分隔。
+範例輸入：
+3 9 5
+範例輸出：
+9 3 17",1,Active,Python,"a, b, c = map(int, input().split())
+print(max(a, b, c), min(a, b, c), a + b + c)
+",3,False,5 5 5,5 5 15
+EZPY002,EZCS 原創,三數的極值與總和,"輸入三個整數，請找出其中最大值、最小值，並計算三者總和。
+輸入格式：
+一行，三個以空白分隔的整數（絕對值不超過 10000）。
+輸出格式：
+一行，依序輸出最大值、最小值、總和，以一個空白分隔。
+範例輸入：
+3 9 5
+範例輸出：
+9 3 17",1,Active,Python,"a, b, c = map(int, input().split())
+print(max(a, b, c), min(a, b, c), a + b + c)
+",4,False,0 -1 1,1 -1 0
+EZPY002,EZCS 原創,三數的極值與總和,"輸入三個整數，請找出其中最大值、最小值，並計算三者總和。
+輸入格式：
+一行，三個以空白分隔的整數（絕對值不超過 10000）。
+輸出格式：
+一行，依序輸出最大值、最小值、總和，以一個空白分隔。
+範例輸入：
+3 9 5
+範例輸出：
+9 3 17",1,Active,Python,"a, b, c = map(int, input().split())
+print(max(a, b, c), min(a, b, c), a + b + c)
+",5,False,10000 -10000 123,10000 -10000 123
+EZPY003,EZCS 原創,奇偶與個位數,"輸入一個整數 n，判斷它是奇數還是偶數，並輸出其個位數字（負數取絕對值的個位）。
+輸入格式：
+一行，一個整數 n（絕對值不超過 10^9）。
+輸出格式：
+第一行輸出「奇數」或「偶數」。
+第二行輸出 n 的個位數字。
+範例輸入：
+27
+範例輸出：
+奇數
+7",1,Active,Python,"n = int(input())
+print(""偶數"" if n % 2 == 0 else ""奇數"")
+print(abs(n) % 10)
+",1,True,27,"奇數
+7"
+EZPY003,EZCS 原創,奇偶與個位數,"輸入一個整數 n，判斷它是奇數還是偶數，並輸出其個位數字（負數取絕對值的個位）。
+輸入格式：
+一行，一個整數 n（絕對值不超過 10^9）。
+輸出格式：
+第一行輸出「奇數」或「偶數」。
+第二行輸出 n 的個位數字。
+範例輸入：
+27
+範例輸出：
+奇數
+7",1,Active,Python,"n = int(input())
+print(""偶數"" if n % 2 == 0 else ""奇數"")
+print(abs(n) % 10)
+",2,True,130,"偶數
+0"
+EZPY003,EZCS 原創,奇偶與個位數,"輸入一個整數 n，判斷它是奇數還是偶數，並輸出其個位數字（負數取絕對值的個位）。
+輸入格式：
+一行，一個整數 n（絕對值不超過 10^9）。
+輸出格式：
+第一行輸出「奇數」或「偶數」。
+第二行輸出 n 的個位數字。
+範例輸入：
+27
+範例輸出：
+奇數
+7",1,Active,Python,"n = int(input())
+print(""偶數"" if n % 2 == 0 else ""奇數"")
+print(abs(n) % 10)
+",3,False,-45,"奇數
+5"
+EZPY003,EZCS 原創,奇偶與個位數,"輸入一個整數 n，判斷它是奇數還是偶數，並輸出其個位數字（負數取絕對值的個位）。
+輸入格式：
+一行，一個整數 n（絕對值不超過 10^9）。
+輸出格式：
+第一行輸出「奇數」或「偶數」。
+第二行輸出 n 的個位數字。
+範例輸入：
+27
+範例輸出：
+奇數
+7",1,Active,Python,"n = int(input())
+print(""偶數"" if n % 2 == 0 else ""奇數"")
+print(abs(n) % 10)
+",4,False,0,"偶數
+0"
+EZPY003,EZCS 原創,奇偶與個位數,"輸入一個整數 n，判斷它是奇數還是偶數，並輸出其個位數字（負數取絕對值的個位）。
+輸入格式：
+一行，一個整數 n（絕對值不超過 10^9）。
+輸出格式：
+第一行輸出「奇數」或「偶數」。
+第二行輸出 n 的個位數字。
+範例輸入：
+27
+範例輸出：
+奇數
+7",1,Active,Python,"n = int(input())
+print(""偶數"" if n % 2 == 0 else ""奇數"")
+print(abs(n) % 10)
+",5,False,-8,"偶數
+8"
+EZPY004,EZCS 原創,成績等級換算,"某社團依分數給等級：90 以上為 A，80~89 為 B，70~79 為 C，60~69 為 D，其餘為 F。請輸出等級。
+輸入格式：
+一行，一個整數分數（0 ≤ score ≤ 100）。
+輸出格式：
+一行，一個大寫英文字母等級。
+範例輸入：
+95
+範例輸出：
+A",1,Active,Python,"s = int(input())
+if s >= 90:
+    print(""A"")
+elif s >= 80:
+    print(""B"")
+elif s >= 70:
+    print(""C"")
+elif s >= 60:
+    print(""D"")
+else:
+    print(""F"")
+",1,True,95,A
+EZPY004,EZCS 原創,成績等級換算,"某社團依分數給等級：90 以上為 A，80~89 為 B，70~79 為 C，60~69 為 D，其餘為 F。請輸出等級。
+輸入格式：
+一行，一個整數分數（0 ≤ score ≤ 100）。
+輸出格式：
+一行，一個大寫英文字母等級。
+範例輸入：
+95
+範例輸出：
+A",1,Active,Python,"s = int(input())
+if s >= 90:
+    print(""A"")
+elif s >= 80:
+    print(""B"")
+elif s >= 70:
+    print(""C"")
+elif s >= 60:
+    print(""D"")
+else:
+    print(""F"")
+",2,True,80,B
+EZPY004,EZCS 原創,成績等級換算,"某社團依分數給等級：90 以上為 A，80~89 為 B，70~79 為 C，60~69 為 D，其餘為 F。請輸出等級。
+輸入格式：
+一行，一個整數分數（0 ≤ score ≤ 100）。
+輸出格式：
+一行，一個大寫英文字母等級。
+範例輸入：
+95
+範例輸出：
+A",1,Active,Python,"s = int(input())
+if s >= 90:
+    print(""A"")
+elif s >= 80:
+    print(""B"")
+elif s >= 70:
+    print(""C"")
+elif s >= 60:
+    print(""D"")
+else:
+    print(""F"")
+",3,False,69,D
+EZPY004,EZCS 原創,成績等級換算,"某社團依分數給等級：90 以上為 A，80~89 為 B，70~79 為 C，60~69 為 D，其餘為 F。請輸出等級。
+輸入格式：
+一行，一個整數分數（0 ≤ score ≤ 100）。
+輸出格式：
+一行，一個大寫英文字母等級。
+範例輸入：
+95
+範例輸出：
+A",1,Active,Python,"s = int(input())
+if s >= 90:
+    print(""A"")
+elif s >= 80:
+    print(""B"")
+elif s >= 70:
+    print(""C"")
+elif s >= 60:
+    print(""D"")
+else:
+    print(""F"")
+",4,False,70,C
+EZPY004,EZCS 原創,成績等級換算,"某社團依分數給等級：90 以上為 A，80~89 為 B，70~79 為 C，60~69 為 D，其餘為 F。請輸出等級。
+輸入格式：
+一行，一個整數分數（0 ≤ score ≤ 100）。
+輸出格式：
+一行，一個大寫英文字母等級。
+範例輸入：
+95
+範例輸出：
+A",1,Active,Python,"s = int(input())
+if s >= 90:
+    print(""A"")
+elif s >= 80:
+    print(""B"")
+elif s >= 70:
+    print(""C"")
+elif s >= 60:
+    print(""D"")
+else:
+    print(""F"")
+",5,False,59,F
+EZPY004,EZCS 原創,成績等級換算,"某社團依分數給等級：90 以上為 A，80~89 為 B，70~79 為 C，60~69 為 D，其餘為 F。請輸出等級。
+輸入格式：
+一行，一個整數分數（0 ≤ score ≤ 100）。
+輸出格式：
+一行，一個大寫英文字母等級。
+範例輸入：
+95
+範例輸出：
+A",1,Active,Python,"s = int(input())
+if s >= 90:
+    print(""A"")
+elif s >= 80:
+    print(""B"")
+elif s >= 70:
+    print(""C"")
+elif s >= 60:
+    print(""D"")
+else:
+    print(""F"")
+",6,False,100,A
+EZPY005,EZCS 原創,閏年判斷,"西元年份若能被 4 整除且不能被 100 整除，或能被 400 整除，即為閏年。請判斷輸入年份。
+輸入格式：
+一行，一個正整數年份。
+輸出格式：
+一行，閏年輸出「閏年」，否則輸出「平年」。
+範例輸入：
+2024
+範例輸出：
+閏年",1,Active,Python,"y = int(input())
+print(""閏年"" if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0 else ""平年"")
+",1,True,2024,閏年
+EZPY005,EZCS 原創,閏年判斷,"西元年份若能被 4 整除且不能被 100 整除，或能被 400 整除，即為閏年。請判斷輸入年份。
+輸入格式：
+一行，一個正整數年份。
+輸出格式：
+一行，閏年輸出「閏年」，否則輸出「平年」。
+範例輸入：
+2024
+範例輸出：
+閏年",1,Active,Python,"y = int(input())
+print(""閏年"" if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0 else ""平年"")
+",2,True,1900,平年
+EZPY005,EZCS 原創,閏年判斷,"西元年份若能被 4 整除且不能被 100 整除，或能被 400 整除，即為閏年。請判斷輸入年份。
+輸入格式：
+一行，一個正整數年份。
+輸出格式：
+一行，閏年輸出「閏年」，否則輸出「平年」。
+範例輸入：
+2024
+範例輸出：
+閏年",1,Active,Python,"y = int(input())
+print(""閏年"" if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0 else ""平年"")
+",3,False,2000,閏年
+EZPY005,EZCS 原創,閏年判斷,"西元年份若能被 4 整除且不能被 100 整除，或能被 400 整除，即為閏年。請判斷輸入年份。
+輸入格式：
+一行，一個正整數年份。
+輸出格式：
+一行，閏年輸出「閏年」，否則輸出「平年」。
+範例輸入：
+2024
+範例輸出：
+閏年",1,Active,Python,"y = int(input())
+print(""閏年"" if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0 else ""平年"")
+",4,False,2023,平年
+EZPY005,EZCS 原創,閏年判斷,"西元年份若能被 4 整除且不能被 100 整除，或能被 400 整除，即為閏年。請判斷輸入年份。
+輸入格式：
+一行，一個正整數年份。
+輸出格式：
+一行，閏年輸出「閏年」，否則輸出「平年」。
+範例輸入：
+2024
+範例輸出：
+閏年",1,Active,Python,"y = int(input())
+print(""閏年"" if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0 else ""平年"")
+",5,False,2100,平年
+EZPY006,EZCS 原創,偶數累加,"給定正整數 n，請用迴圈計算 1 到 n 之間（含 n）所有偶數的總和。
+輸入格式：
+一行，一個正整數 n（n ≤ 100000）。
+輸出格式：
+一行，偶數總和。
+範例輸入：
+10
+範例輸出：
+30",1,Active,Python,"n = int(input())
+t = 0
+for i in range(1, n + 1):
+    if i % 2 == 0:
+        t += i
+print(t)
+",1,True,10,30
+EZPY006,EZCS 原創,偶數累加,"給定正整數 n，請用迴圈計算 1 到 n 之間（含 n）所有偶數的總和。
+輸入格式：
+一行，一個正整數 n（n ≤ 100000）。
+輸出格式：
+一行，偶數總和。
+範例輸入：
+10
+範例輸出：
+30",1,Active,Python,"n = int(input())
+t = 0
+for i in range(1, n + 1):
+    if i % 2 == 0:
+        t += i
+print(t)
+",2,True,1,0
+EZPY006,EZCS 原創,偶數累加,"給定正整數 n，請用迴圈計算 1 到 n 之間（含 n）所有偶數的總和。
+輸入格式：
+一行，一個正整數 n（n ≤ 100000）。
+輸出格式：
+一行，偶數總和。
+範例輸入：
+10
+範例輸出：
+30",1,Active,Python,"n = int(input())
+t = 0
+for i in range(1, n + 1):
+    if i % 2 == 0:
+        t += i
+print(t)
+",3,False,7,12
+EZPY006,EZCS 原創,偶數累加,"給定正整數 n，請用迴圈計算 1 到 n 之間（含 n）所有偶數的總和。
+輸入格式：
+一行，一個正整數 n（n ≤ 100000）。
+輸出格式：
+一行，偶數總和。
+範例輸入：
+10
+範例輸出：
+30",1,Active,Python,"n = int(input())
+t = 0
+for i in range(1, n + 1):
+    if i % 2 == 0:
+        t += i
+print(t)
+",4,False,100,2550
+EZPY006,EZCS 原創,偶數累加,"給定正整數 n，請用迴圈計算 1 到 n 之間（含 n）所有偶數的總和。
+輸入格式：
+一行，一個正整數 n（n ≤ 100000）。
+輸出格式：
+一行，偶數總和。
+範例輸入：
+10
+範例輸出：
+30",1,Active,Python,"n = int(input())
+t = 0
+for i in range(1, n + 1):
+    if i % 2 == 0:
+        t += i
+print(t)
+",5,False,99999,2499950000
+EZPY007,EZCS 原創,單列乘法表,"輸入整數 n（1~9），請輸出 n 乘以 1 到 9 的結果，全部排在同一行。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 9）。
+輸出格式：
+一行，共 9 個整數，以一個空白分隔。
+範例輸入：
+3
+範例輸出：
+3 6 9 12 15 18 21 24 27",1,Active,Python,"n = int(input())
+print("" "".join(str(n * i) for i in range(1, 10)))
+",1,True,3,3 6 9 12 15 18 21 24 27
+EZPY007,EZCS 原創,單列乘法表,"輸入整數 n（1~9），請輸出 n 乘以 1 到 9 的結果，全部排在同一行。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 9）。
+輸出格式：
+一行，共 9 個整數，以一個空白分隔。
+範例輸入：
+3
+範例輸出：
+3 6 9 12 15 18 21 24 27",1,Active,Python,"n = int(input())
+print("" "".join(str(n * i) for i in range(1, 10)))
+",2,True,9,9 18 27 36 45 54 63 72 81
+EZPY007,EZCS 原創,單列乘法表,"輸入整數 n（1~9），請輸出 n 乘以 1 到 9 的結果，全部排在同一行。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 9）。
+輸出格式：
+一行，共 9 個整數，以一個空白分隔。
+範例輸入：
+3
+範例輸出：
+3 6 9 12 15 18 21 24 27",1,Active,Python,"n = int(input())
+print("" "".join(str(n * i) for i in range(1, 10)))
+",3,False,1,1 2 3 4 5 6 7 8 9
+EZPY007,EZCS 原創,單列乘法表,"輸入整數 n（1~9），請輸出 n 乘以 1 到 9 的結果，全部排在同一行。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 9）。
+輸出格式：
+一行，共 9 個整數，以一個空白分隔。
+範例輸入：
+3
+範例輸出：
+3 6 9 12 15 18 21 24 27",1,Active,Python,"n = int(input())
+print("" "".join(str(n * i) for i in range(1, 10)))
+",4,False,7,7 14 21 28 35 42 49 56 63
+EZPY007,EZCS 原創,單列乘法表,"輸入整數 n（1~9），請輸出 n 乘以 1 到 9 的結果，全部排在同一行。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 9）。
+輸出格式：
+一行，共 9 個整數，以一個空白分隔。
+範例輸入：
+3
+範例輸出：
+3 6 9 12 15 18 21 24 27",1,Active,Python,"n = int(input())
+print("" "".join(str(n * i) for i in range(1, 10)))
+",5,False,5,5 10 15 20 25 30 35 40 45
+EZPY008,EZCS 原創,字串反轉與長度,"輸入一行字串（可含空白），請輸出反轉後的字串以及原字串的字元數（空白也算）。
+輸入格式：
+一行，長度 1~100 的字串，不含前後多餘空白。
+輸出格式：
+第一行為反轉後的字串。
+第二行為字元數。
+範例輸入：
+hello world
+範例輸出：
+dlrow olleh
+11",1,Active,Python,"s = input()
+print(s[::-1])
+print(len(s))
+",1,True,hello world,"dlrow olleh
+11"
+EZPY008,EZCS 原創,字串反轉與長度,"輸入一行字串（可含空白），請輸出反轉後的字串以及原字串的字元數（空白也算）。
+輸入格式：
+一行，長度 1~100 的字串，不含前後多餘空白。
+輸出格式：
+第一行為反轉後的字串。
+第二行為字元數。
+範例輸入：
+hello world
+範例輸出：
+dlrow olleh
+11",1,Active,Python,"s = input()
+print(s[::-1])
+print(len(s))
+",2,True,Python,"nohtyP
+6"
+EZPY008,EZCS 原創,字串反轉與長度,"輸入一行字串（可含空白），請輸出反轉後的字串以及原字串的字元數（空白也算）。
+輸入格式：
+一行，長度 1~100 的字串，不含前後多餘空白。
+輸出格式：
+第一行為反轉後的字串。
+第二行為字元數。
+範例輸入：
+hello world
+範例輸出：
+dlrow olleh
+11",1,Active,Python,"s = input()
+print(s[::-1])
+print(len(s))
+",3,False,a b c,"c b a
+5"
+EZPY008,EZCS 原創,字串反轉與長度,"輸入一行字串（可含空白），請輸出反轉後的字串以及原字串的字元數（空白也算）。
+輸入格式：
+一行，長度 1~100 的字串，不含前後多餘空白。
+輸出格式：
+第一行為反轉後的字串。
+第二行為字元數。
+範例輸入：
+hello world
+範例輸出：
+dlrow olleh
+11",1,Active,Python,"s = input()
+print(s[::-1])
+print(len(s))
+",4,False,12345,"54321
+5"
+EZPY008,EZCS 原創,字串反轉與長度,"輸入一行字串（可含空白），請輸出反轉後的字串以及原字串的字元數（空白也算）。
+輸入格式：
+一行，長度 1~100 的字串，不含前後多餘空白。
+輸出格式：
+第一行為反轉後的字串。
+第二行為字元數。
+範例輸入：
+hello world
+範例輸出：
+dlrow olleh
+11",1,Active,Python,"s = input()
+print(s[::-1])
+print(len(s))
+",5,False,EZCS 2024,"4202 SCZE
+9"
+EZPY009,EZCS 原創,母音計數,"輸入一行英文字串，計算其中母音字母（a, e, i, o, u，不分大小寫）出現的總次數。
+輸入格式：
+一行，長度 1~200 的字串。
+輸出格式：
+一行，母音個數。
+範例輸入：
+Information Technology
+範例輸出：
+8",1,Active,Python,"s = input().lower()
+print(sum(1 for ch in s if ch in ""aeiou""))
+",1,True,Information Technology,8
+EZPY009,EZCS 原創,母音計數,"輸入一行英文字串，計算其中母音字母（a, e, i, o, u，不分大小寫）出現的總次數。
+輸入格式：
+一行，長度 1~200 的字串。
+輸出格式：
+一行，母音個數。
+範例輸入：
+Information Technology
+範例輸出：
+8",1,Active,Python,"s = input().lower()
+print(sum(1 for ch in s if ch in ""aeiou""))
+",2,True,rhythm,0
+EZPY009,EZCS 原創,母音計數,"輸入一行英文字串，計算其中母音字母（a, e, i, o, u，不分大小寫）出現的總次數。
+輸入格式：
+一行，長度 1~200 的字串。
+輸出格式：
+一行，母音個數。
+範例輸入：
+Information Technology
+範例輸出：
+8",1,Active,Python,"s = input().lower()
+print(sum(1 for ch in s if ch in ""aeiou""))
+",3,False,AEIOU aeiou,10
+EZPY009,EZCS 原創,母音計數,"輸入一行英文字串，計算其中母音字母（a, e, i, o, u，不分大小寫）出現的總次數。
+輸入格式：
+一行，長度 1~200 的字串。
+輸出格式：
+一行，母音個數。
+範例輸入：
+Information Technology
+範例輸出：
+8",1,Active,Python,"s = input().lower()
+print(sum(1 for ch in s if ch in ""aeiou""))
+",4,False,"Hello, World!",3
+EZPY009,EZCS 原創,母音計數,"輸入一行英文字串，計算其中母音字母（a, e, i, o, u，不分大小寫）出現的總次數。
+輸入格式：
+一行，長度 1~200 的字串。
+輸出格式：
+一行，母音個數。
+範例輸入：
+Information Technology
+範例輸出：
+8",1,Active,Python,"s = input().lower()
+print(sum(1 for ch in s if ch in ""aeiou""))
+",5,False,xyz 123,0
+EZPY010,EZCS 原創,秒數轉時分秒,"輸入一個非負整數秒數，請轉換為「時:分:秒」格式，分與秒固定兩位數，小時不補零。
+輸入格式：
+一行，一個整數 s（0 ≤ s ≤ 1000000）。
+輸出格式：
+一行，格式為 H:MM:SS。
+範例輸入：
+3661
+範例輸出：
+1:01:01",1,Active,Python,"s = int(input())
+print(f""{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}"")
+",1,True,3661,1:01:01
+EZPY010,EZCS 原創,秒數轉時分秒,"輸入一個非負整數秒數，請轉換為「時:分:秒」格式，分與秒固定兩位數，小時不補零。
+輸入格式：
+一行，一個整數 s（0 ≤ s ≤ 1000000）。
+輸出格式：
+一行，格式為 H:MM:SS。
+範例輸入：
+3661
+範例輸出：
+1:01:01",1,Active,Python,"s = int(input())
+print(f""{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}"")
+",2,True,59,0:00:59
+EZPY010,EZCS 原創,秒數轉時分秒,"輸入一個非負整數秒數，請轉換為「時:分:秒」格式，分與秒固定兩位數，小時不補零。
+輸入格式：
+一行，一個整數 s（0 ≤ s ≤ 1000000）。
+輸出格式：
+一行，格式為 H:MM:SS。
+範例輸入：
+3661
+範例輸出：
+1:01:01",1,Active,Python,"s = int(input())
+print(f""{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}"")
+",3,False,0,0:00:00
+EZPY010,EZCS 原創,秒數轉時分秒,"輸入一個非負整數秒數，請轉換為「時:分:秒」格式，分與秒固定兩位數，小時不補零。
+輸入格式：
+一行，一個整數 s（0 ≤ s ≤ 1000000）。
+輸出格式：
+一行，格式為 H:MM:SS。
+範例輸入：
+3661
+範例輸出：
+1:01:01",1,Active,Python,"s = int(input())
+print(f""{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}"")
+",4,False,86399,23:59:59
+EZPY010,EZCS 原創,秒數轉時分秒,"輸入一個非負整數秒數，請轉換為「時:分:秒」格式，分與秒固定兩位數，小時不補零。
+輸入格式：
+一行，一個整數 s（0 ≤ s ≤ 1000000）。
+輸出格式：
+一行，格式為 H:MM:SS。
+範例輸入：
+3661
+範例輸出：
+1:01:01",1,Active,Python,"s = int(input())
+print(f""{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}"")
+",5,False,360000,100:00:00
+EZPY011,EZCS 原創,平均與總和,"第一行給整數個數 n，第二行給 n 個整數。請輸出總和與平均數。
+輸入格式：
+第一行為 n（n 只會是 3、4 或 5）。
+第二行為 n 個整數，以空白分隔。
+輸出格式：
+一行，總和與平均數以一個空白分隔，平均數四捨五入到小數點後 2 位（本題數據不會剛好落在 0.005 邊界）。
+範例輸入：
+3
+10 20 25
+範例輸出：
+55 18.33",1,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+print(sum(a), f""{sum(a) / n:.2f}"")
+",1,True,"3
+10 20 25",55 18.33
+EZPY011,EZCS 原創,平均與總和,"第一行給整數個數 n，第二行給 n 個整數。請輸出總和與平均數。
+輸入格式：
+第一行為 n（n 只會是 3、4 或 5）。
+第二行為 n 個整數，以空白分隔。
+輸出格式：
+一行，總和與平均數以一個空白分隔，平均數四捨五入到小數點後 2 位（本題數據不會剛好落在 0.005 邊界）。
+範例輸入：
+3
+10 20 25
+範例輸出：
+55 18.33",1,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+print(sum(a), f""{sum(a) / n:.2f}"")
+",2,True,"4
+1 2 3 5",11 2.75
+EZPY011,EZCS 原創,平均與總和,"第一行給整數個數 n，第二行給 n 個整數。請輸出總和與平均數。
+輸入格式：
+第一行為 n（n 只會是 3、4 或 5）。
+第二行為 n 個整數，以空白分隔。
+輸出格式：
+一行，總和與平均數以一個空白分隔，平均數四捨五入到小數點後 2 位（本題數據不會剛好落在 0.005 邊界）。
+範例輸入：
+3
+10 20 25
+範例輸出：
+55 18.33",1,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+print(sum(a), f""{sum(a) / n:.2f}"")
+",3,False,"5
+-3 4 8 0 11",20 4.00
+EZPY011,EZCS 原創,平均與總和,"第一行給整數個數 n，第二行給 n 個整數。請輸出總和與平均數。
+輸入格式：
+第一行為 n（n 只會是 3、4 或 5）。
+第二行為 n 個整數，以空白分隔。
+輸出格式：
+一行，總和與平均數以一個空白分隔，平均數四捨五入到小數點後 2 位（本題數據不會剛好落在 0.005 邊界）。
+範例輸入：
+3
+10 20 25
+範例輸出：
+55 18.33",1,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+print(sum(a), f""{sum(a) / n:.2f}"")
+",4,False,"3
+7 7 8",22 7.33
+EZPY011,EZCS 原創,平均與總和,"第一行給整數個數 n，第二行給 n 個整數。請輸出總和與平均數。
+輸入格式：
+第一行為 n（n 只會是 3、4 或 5）。
+第二行為 n 個整數，以空白分隔。
+輸出格式：
+一行，總和與平均數以一個空白分隔，平均數四捨五入到小數點後 2 位（本題數據不會剛好落在 0.005 邊界）。
+範例輸入：
+3
+10 20 25
+範例輸出：
+55 18.33",1,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+print(sum(a), f""{sum(a) / n:.2f}"")
+",5,False,"5
+100 99 98 97 96",490 98.00
+EZPY012,EZCS 原創,最大值的位置,"輸入一個整數序列，找出最大值，並輸出它第一次出現的位置（從 1 開始計數）。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，最大值與其第一次出現的位置，以空白分隔。
+範例輸入：
+5
+3 9 2 9 1
+範例輸出：
+9 2",1,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+m = max(a)
+print(m, a.index(m) + 1)
+",1,True,"5
+3 9 2 9 1",9 2
+EZPY012,EZCS 原創,最大值的位置,"輸入一個整數序列，找出最大值，並輸出它第一次出現的位置（從 1 開始計數）。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，最大值與其第一次出現的位置，以空白分隔。
+範例輸入：
+5
+3 9 2 9 1
+範例輸出：
+9 2",1,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+m = max(a)
+print(m, a.index(m) + 1)
+",2,True,"1
+-5",-5 1
+EZPY012,EZCS 原創,最大值的位置,"輸入一個整數序列，找出最大值，並輸出它第一次出現的位置（從 1 開始計數）。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，最大值與其第一次出現的位置，以空白分隔。
+範例輸入：
+5
+3 9 2 9 1
+範例輸出：
+9 2",1,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+m = max(a)
+print(m, a.index(m) + 1)
+",3,False,"4
+-1 -2 -3 -1",-1 1
+EZPY012,EZCS 原創,最大值的位置,"輸入一個整數序列，找出最大值，並輸出它第一次出現的位置（從 1 開始計數）。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，最大值與其第一次出現的位置，以空白分隔。
+範例輸入：
+5
+3 9 2 9 1
+範例輸出：
+9 2",1,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+m = max(a)
+print(m, a.index(m) + 1)
+",4,False,"6
+1 2 3 4 5 6",6 6
+EZPY012,EZCS 原創,最大值的位置,"輸入一個整數序列，找出最大值，並輸出它第一次出現的位置（從 1 開始計數）。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，最大值與其第一次出現的位置，以空白分隔。
+範例輸入：
+5
+3 9 2 9 1
+範例輸出：
+9 2",1,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+m = max(a)
+print(m, a.index(m) + 1)
+",5,False,"3
+8 8 8",8 1
+EZPY013,EZCS 原創,階乘計算,"輸入整數 n（0~12），請輸出 n!（n 的階乘；0! = 1）。
+輸入格式：
+一行，一個整數 n。
+輸出格式：
+一行，n! 的值。
+範例輸入：
+5
+範例輸出：
+120",1,Active,Python,"n = int(input())
+r = 1
+for i in range(2, n + 1):
+    r *= i
+print(r)
+",1,True,5,120
+EZPY013,EZCS 原創,階乘計算,"輸入整數 n（0~12），請輸出 n!（n 的階乘；0! = 1）。
+輸入格式：
+一行，一個整數 n。
+輸出格式：
+一行，n! 的值。
+範例輸入：
+5
+範例輸出：
+120",1,Active,Python,"n = int(input())
+r = 1
+for i in range(2, n + 1):
+    r *= i
+print(r)
+",2,True,0,1
+EZPY013,EZCS 原創,階乘計算,"輸入整數 n（0~12），請輸出 n!（n 的階乘；0! = 1）。
+輸入格式：
+一行，一個整數 n。
+輸出格式：
+一行，n! 的值。
+範例輸入：
+5
+範例輸出：
+120",1,Active,Python,"n = int(input())
+r = 1
+for i in range(2, n + 1):
+    r *= i
+print(r)
+",3,False,1,1
+EZPY013,EZCS 原創,階乘計算,"輸入整數 n（0~12），請輸出 n!（n 的階乘；0! = 1）。
+輸入格式：
+一行，一個整數 n。
+輸出格式：
+一行，n! 的值。
+範例輸入：
+5
+範例輸出：
+120",1,Active,Python,"n = int(input())
+r = 1
+for i in range(2, n + 1):
+    r *= i
+print(r)
+",4,False,10,3628800
+EZPY013,EZCS 原創,階乘計算,"輸入整數 n（0~12），請輸出 n!（n 的階乘；0! = 1）。
+輸入格式：
+一行，一個整數 n。
+輸出格式：
+一行，n! 的值。
+範例輸入：
+5
+範例輸出：
+120",1,Active,Python,"n = int(input())
+r = 1
+for i in range(2, n + 1):
+    r *= i
+print(r)
+",5,False,12,479001600
+EZPY014,EZCS 原創,數字各位數和,"輸入一個非負整數，請輸出它的位數，以及各位數字的總和。
+輸入格式：
+一行，一個非負整數（不超過 10^18，無多餘前導零）。
+輸出格式：
+一行，位數與數字和，以空白分隔。
+範例輸入：
+12345
+範例輸出：
+5 15",1,Active,Python,"s = input().strip()
+print(len(s), sum(int(c) for c in s))
+",1,True,12345,5 15
+EZPY014,EZCS 原創,數字各位數和,"輸入一個非負整數，請輸出它的位數，以及各位數字的總和。
+輸入格式：
+一行，一個非負整數（不超過 10^18，無多餘前導零）。
+輸出格式：
+一行，位數與數字和，以空白分隔。
+範例輸入：
+12345
+範例輸出：
+5 15",1,Active,Python,"s = input().strip()
+print(len(s), sum(int(c) for c in s))
+",2,True,0,1 0
+EZPY014,EZCS 原創,數字各位數和,"輸入一個非負整數，請輸出它的位數，以及各位數字的總和。
+輸入格式：
+一行，一個非負整數（不超過 10^18，無多餘前導零）。
+輸出格式：
+一行，位數與數字和，以空白分隔。
+範例輸入：
+12345
+範例輸出：
+5 15",1,Active,Python,"s = input().strip()
+print(len(s), sum(int(c) for c in s))
+",3,False,9090,4 18
+EZPY014,EZCS 原創,數字各位數和,"輸入一個非負整數，請輸出它的位數，以及各位數字的總和。
+輸入格式：
+一行，一個非負整數（不超過 10^18，無多餘前導零）。
+輸出格式：
+一行，位數與數字和，以空白分隔。
+範例輸入：
+12345
+範例輸出：
+5 15",1,Active,Python,"s = input().strip()
+print(len(s), sum(int(c) for c in s))
+",4,False,999999999999999999,18 162
+EZPY014,EZCS 原創,數字各位數和,"輸入一個非負整數，請輸出它的位數，以及各位數字的總和。
+輸入格式：
+一行，一個非負整數（不超過 10^18，無多餘前導零）。
+輸出格式：
+一行，位數與數字和，以空白分隔。
+範例輸入：
+12345
+範例輸出：
+5 15",1,Active,Python,"s = input().strip()
+print(len(s), sum(int(c) for c in s))
+",5,False,100200,6 3
+EZPY015,EZCS 原創,迴文檢查,"輸入一行英文字串，忽略大小寫與空白後，判斷是否為迴文（正讀反讀相同）。
+輸入格式：
+一行，長度 1~100 的字串，只含英文字母與空白。
+輸出格式：
+一行，是迴文輸出 YES，否則輸出 NO。
+範例輸入：
+Never odd or even
+範例輸出：
+YES",1,Active,Python,"s = input().replace("" "", """").lower()
+print(""YES"" if s == s[::-1] else ""NO"")
+",1,True,Never odd or even,YES
+EZPY015,EZCS 原創,迴文檢查,"輸入一行英文字串，忽略大小寫與空白後，判斷是否為迴文（正讀反讀相同）。
+輸入格式：
+一行，長度 1~100 的字串，只含英文字母與空白。
+輸出格式：
+一行，是迴文輸出 YES，否則輸出 NO。
+範例輸入：
+Never odd or even
+範例輸出：
+YES",1,Active,Python,"s = input().replace("" "", """").lower()
+print(""YES"" if s == s[::-1] else ""NO"")
+",2,True,Python,NO
+EZPY015,EZCS 原創,迴文檢查,"輸入一行英文字串，忽略大小寫與空白後，判斷是否為迴文（正讀反讀相同）。
+輸入格式：
+一行，長度 1~100 的字串，只含英文字母與空白。
+輸出格式：
+一行，是迴文輸出 YES，否則輸出 NO。
+範例輸入：
+Never odd or even
+範例輸出：
+YES",1,Active,Python,"s = input().replace("" "", """").lower()
+print(""YES"" if s == s[::-1] else ""NO"")
+",3,False,A,YES
+EZPY015,EZCS 原創,迴文檢查,"輸入一行英文字串，忽略大小寫與空白後，判斷是否為迴文（正讀反讀相同）。
+輸入格式：
+一行，長度 1~100 的字串，只含英文字母與空白。
+輸出格式：
+一行，是迴文輸出 YES，否則輸出 NO。
+範例輸入：
+Never odd or even
+範例輸出：
+YES",1,Active,Python,"s = input().replace("" "", """").lower()
+print(""YES"" if s == s[::-1] else ""NO"")
+",4,False,Was it a car,NO
+EZPY015,EZCS 原創,迴文檢查,"輸入一行英文字串，忽略大小寫與空白後，判斷是否為迴文（正讀反讀相同）。
+輸入格式：
+一行，長度 1~100 的字串，只含英文字母與空白。
+輸出格式：
+一行，是迴文輸出 YES，否則輸出 NO。
+範例輸入：
+Never odd or even
+範例輸出：
+YES",1,Active,Python,"s = input().replace("" "", """").lower()
+print(""YES"" if s == s[::-1] else ""NO"")
+",5,False,No lemon no melon,YES
+EZPY016,EZCS 原創,計程車費用,"某地計程車前 1000 公尺收費 85 元；超過的部分每 200 公尺（不足 200 公尺以 200 公尺計）加收 5 元。請依行駛距離計算車資。
+輸入格式：
+一行，一個正整數距離 d（公尺，d ≤ 100000）。
+輸出格式：
+一行，車資整數。
+範例輸入：
+800
+範例輸出：
+85",1,Active,Python,"d = int(input())
+if d <= 1000:
+    print(85)
+else:
+    extra = (d - 1000 + 199) // 200
+    print(85 + 5 * extra)
+",1,True,800,85
+EZPY016,EZCS 原創,計程車費用,"某地計程車前 1000 公尺收費 85 元；超過的部分每 200 公尺（不足 200 公尺以 200 公尺計）加收 5 元。請依行駛距離計算車資。
+輸入格式：
+一行，一個正整數距離 d（公尺，d ≤ 100000）。
+輸出格式：
+一行，車資整數。
+範例輸入：
+800
+範例輸出：
+85",1,Active,Python,"d = int(input())
+if d <= 1000:
+    print(85)
+else:
+    extra = (d - 1000 + 199) // 200
+    print(85 + 5 * extra)
+",2,True,1000,85
+EZPY016,EZCS 原創,計程車費用,"某地計程車前 1000 公尺收費 85 元；超過的部分每 200 公尺（不足 200 公尺以 200 公尺計）加收 5 元。請依行駛距離計算車資。
+輸入格式：
+一行，一個正整數距離 d（公尺，d ≤ 100000）。
+輸出格式：
+一行，車資整數。
+範例輸入：
+800
+範例輸出：
+85",1,Active,Python,"d = int(input())
+if d <= 1000:
+    print(85)
+else:
+    extra = (d - 1000 + 199) // 200
+    print(85 + 5 * extra)
+",3,False,1001,90
+EZPY016,EZCS 原創,計程車費用,"某地計程車前 1000 公尺收費 85 元；超過的部分每 200 公尺（不足 200 公尺以 200 公尺計）加收 5 元。請依行駛距離計算車資。
+輸入格式：
+一行，一個正整數距離 d（公尺，d ≤ 100000）。
+輸出格式：
+一行，車資整數。
+範例輸入：
+800
+範例輸出：
+85",1,Active,Python,"d = int(input())
+if d <= 1000:
+    print(85)
+else:
+    extra = (d - 1000 + 199) // 200
+    print(85 + 5 * extra)
+",4,False,1400,95
+EZPY016,EZCS 原創,計程車費用,"某地計程車前 1000 公尺收費 85 元；超過的部分每 200 公尺（不足 200 公尺以 200 公尺計）加收 5 元。請依行駛距離計算車資。
+輸入格式：
+一行，一個正整數距離 d（公尺，d ≤ 100000）。
+輸出格式：
+一行，車資整數。
+範例輸入：
+800
+範例輸出：
+85",1,Active,Python,"d = int(input())
+if d <= 1000:
+    print(85)
+else:
+    extra = (d - 1000 + 199) // 200
+    print(85 + 5 * extra)
+",5,False,5230,195
+EZPY017,EZCS 原創,星號三角形,"輸入整數 n，請印出 n 列的直角三角形，第 i 列有 i 個星號。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 20）。
+輸出格式：
+n 行，第 i 行為 i 個連續的 *。
+範例輸入：
+3
+範例輸出：
+*
+**
+***",1,Active,Python,"n = int(input())
+for i in range(1, n + 1):
+    print(""*"" * i)
+",1,True,3,"*
+**
+***"
+EZPY017,EZCS 原創,星號三角形,"輸入整數 n，請印出 n 列的直角三角形，第 i 列有 i 個星號。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 20）。
+輸出格式：
+n 行，第 i 行為 i 個連續的 *。
+範例輸入：
+3
+範例輸出：
+*
+**
+***",1,Active,Python,"n = int(input())
+for i in range(1, n + 1):
+    print(""*"" * i)
+",2,True,1,*
+EZPY017,EZCS 原創,星號三角形,"輸入整數 n，請印出 n 列的直角三角形，第 i 列有 i 個星號。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 20）。
+輸出格式：
+n 行，第 i 行為 i 個連續的 *。
+範例輸入：
+3
+範例輸出：
+*
+**
+***",1,Active,Python,"n = int(input())
+for i in range(1, n + 1):
+    print(""*"" * i)
+",3,False,5,"*
+**
+***
+****
+*****"
+EZPY017,EZCS 原創,星號三角形,"輸入整數 n，請印出 n 列的直角三角形，第 i 列有 i 個星號。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 20）。
+輸出格式：
+n 行，第 i 行為 i 個連續的 *。
+範例輸入：
+3
+範例輸出：
+*
+**
+***",1,Active,Python,"n = int(input())
+for i in range(1, n + 1):
+    print(""*"" * i)
+",4,False,6,"*
+**
+***
+****
+*****
+******"
+EZPY018,EZCS 原創,大小寫互換,"輸入一行字串，請把大寫字母轉小寫、小寫轉大寫，其他字元不變，並輸出原字串中大寫字母的數量。
+輸入格式：
+一行，長度 1~100 的字串。
+輸出格式：
+第一行為互換後的字串。
+第二行為原字串的大寫字母個數。
+範例輸入：
+Hello World
+範例輸出：
+hELLO wORLD
+2",1,Active,Python,"s = input()
+print(s.swapcase())
+print(sum(1 for c in s if c.isupper()))
+",1,True,Hello World,"hELLO wORLD
+2"
+EZPY018,EZCS 原創,大小寫互換,"輸入一行字串，請把大寫字母轉小寫、小寫轉大寫，其他字元不變，並輸出原字串中大寫字母的數量。
+輸入格式：
+一行，長度 1~100 的字串。
+輸出格式：
+第一行為互換後的字串。
+第二行為原字串的大寫字母個數。
+範例輸入：
+Hello World
+範例輸出：
+hELLO wORLD
+2",1,Active,Python,"s = input()
+print(s.swapcase())
+print(sum(1 for c in s if c.isupper()))
+",2,True,abc,"ABC
+0"
+EZPY018,EZCS 原創,大小寫互換,"輸入一行字串，請把大寫字母轉小寫、小寫轉大寫，其他字元不變，並輸出原字串中大寫字母的數量。
+輸入格式：
+一行，長度 1~100 的字串。
+輸出格式：
+第一行為互換後的字串。
+第二行為原字串的大寫字母個數。
+範例輸入：
+Hello World
+範例輸出：
+hELLO wORLD
+2",1,Active,Python,"s = input()
+print(s.swapcase())
+print(sum(1 for c in s if c.isupper()))
+",3,False,ABC def 123,"abc DEF 123
+3"
+EZPY018,EZCS 原創,大小寫互換,"輸入一行字串，請把大寫字母轉小寫、小寫轉大寫，其他字元不變，並輸出原字串中大寫字母的數量。
+輸入格式：
+一行，長度 1~100 的字串。
+輸出格式：
+第一行為互換後的字串。
+第二行為原字串的大寫字母個數。
+範例輸入：
+Hello World
+範例輸出：
+hELLO wORLD
+2",1,Active,Python,"s = input()
+print(s.swapcase())
+print(sum(1 for c in s if c.isupper()))
+",4,False,EZCS-Python,"ezcs-pYTHON
+5"
+EZPY018,EZCS 原創,大小寫互換,"輸入一行字串，請把大寫字母轉小寫、小寫轉大寫，其他字元不變，並輸出原字串中大寫字母的數量。
+輸入格式：
+一行，長度 1~100 的字串。
+輸出格式：
+第一行為互換後的字串。
+第二行為原字串的大寫字母個數。
+範例輸入：
+Hello World
+範例輸出：
+hELLO wORLD
+2",1,Active,Python,"s = input()
+print(s.swapcase())
+print(sum(1 for c in s if c.isupper()))
+",5,False,x,"X
+0"
+EZPY019,EZCS 原創,最大公因數與最小公倍數,"輸入兩個正整數，請用輾轉相除法（迴圈）求最大公因數與最小公倍數。
+輸入格式：
+一行，兩個正整數 a, b（≤ 100000）。
+輸出格式：
+一行，最大公因數與最小公倍數，以空白分隔。
+範例輸入：
+12 18
+範例輸出：
+6 36",1,Active,Python,"a, b = map(int, input().split())
+x, y = a, b
+while y:
+    x, y = y, x % y
+print(x, a * b // x)
+",1,True,12 18,6 36
+EZPY019,EZCS 原創,最大公因數與最小公倍數,"輸入兩個正整數，請用輾轉相除法（迴圈）求最大公因數與最小公倍數。
+輸入格式：
+一行，兩個正整數 a, b（≤ 100000）。
+輸出格式：
+一行，最大公因數與最小公倍數，以空白分隔。
+範例輸入：
+12 18
+範例輸出：
+6 36",1,Active,Python,"a, b = map(int, input().split())
+x, y = a, b
+while y:
+    x, y = y, x % y
+print(x, a * b // x)
+",2,True,7 13,1 91
+EZPY019,EZCS 原創,最大公因數與最小公倍數,"輸入兩個正整數，請用輾轉相除法（迴圈）求最大公因數與最小公倍數。
+輸入格式：
+一行，兩個正整數 a, b（≤ 100000）。
+輸出格式：
+一行，最大公因數與最小公倍數，以空白分隔。
+範例輸入：
+12 18
+範例輸出：
+6 36",1,Active,Python,"a, b = map(int, input().split())
+x, y = a, b
+while y:
+    x, y = y, x % y
+print(x, a * b // x)
+",3,False,100 25,25 100
+EZPY019,EZCS 原創,最大公因數與最小公倍數,"輸入兩個正整數，請用輾轉相除法（迴圈）求最大公因數與最小公倍數。
+輸入格式：
+一行，兩個正整數 a, b（≤ 100000）。
+輸出格式：
+一行，最大公因數與最小公倍數，以空白分隔。
+範例輸入：
+12 18
+範例輸出：
+6 36",1,Active,Python,"a, b = map(int, input().split())
+x, y = a, b
+while y:
+    x, y = y, x % y
+print(x, a * b // x)
+",4,False,1 1,1 1
+EZPY019,EZCS 原創,最大公因數與最小公倍數,"輸入兩個正整數，請用輾轉相除法（迴圈）求最大公因數與最小公倍數。
+輸入格式：
+一行，兩個正整數 a, b（≤ 100000）。
+輸出格式：
+一行，最大公因數與最小公倍數，以空白分隔。
+範例輸入：
+12 18
+範例輸出：
+6 36",1,Active,Python,"a, b = map(int, input().split())
+x, y = a, b
+while y:
+    x, y = y, x % y
+print(x, a * b // x)
+",5,False,84 36,12 252
+EZPY020,EZCS 原創,滴答報數,"從 1 數到 n，每個數字印一行：若為 3 的倍數印 Tick，5 的倍數印 Tock，同時為 3 與 5 的倍數印 TickTock，否則印數字本身。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 100）。
+輸出格式：
+n 行，依序對應 1 到 n。
+範例輸入：
+5
+範例輸出：
+1
+2
+Tick
+4
+Tock",1,Active,Python,"n = int(input())
+for i in range(1, n + 1):
+    if i % 15 == 0:
+        print(""TickTock"")
+    elif i % 3 == 0:
+        print(""Tick"")
+    elif i % 5 == 0:
+        print(""Tock"")
+    else:
+        print(i)
+",1,True,5,"1
+2
+Tick
+4
+Tock"
+EZPY020,EZCS 原創,滴答報數,"從 1 數到 n，每個數字印一行：若為 3 的倍數印 Tick，5 的倍數印 Tock，同時為 3 與 5 的倍數印 TickTock，否則印數字本身。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 100）。
+輸出格式：
+n 行，依序對應 1 到 n。
+範例輸入：
+5
+範例輸出：
+1
+2
+Tick
+4
+Tock",1,Active,Python,"n = int(input())
+for i in range(1, n + 1):
+    if i % 15 == 0:
+        print(""TickTock"")
+    elif i % 3 == 0:
+        print(""Tick"")
+    elif i % 5 == 0:
+        print(""Tock"")
+    else:
+        print(i)
+",2,True,15,"1
+2
+Tick
+4
+Tock
+Tick
+7
+8
+Tick
+Tock
+11
+Tick
+13
+14
+TickTock"
+EZPY020,EZCS 原創,滴答報數,"從 1 數到 n，每個數字印一行：若為 3 的倍數印 Tick，5 的倍數印 Tock，同時為 3 與 5 的倍數印 TickTock，否則印數字本身。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 100）。
+輸出格式：
+n 行，依序對應 1 到 n。
+範例輸入：
+5
+範例輸出：
+1
+2
+Tick
+4
+Tock",1,Active,Python,"n = int(input())
+for i in range(1, n + 1):
+    if i % 15 == 0:
+        print(""TickTock"")
+    elif i % 3 == 0:
+        print(""Tick"")
+    elif i % 5 == 0:
+        print(""Tock"")
+    else:
+        print(i)
+",3,False,2,"1
+2"
+EZPY020,EZCS 原創,滴答報數,"從 1 數到 n，每個數字印一行：若為 3 的倍數印 Tick，5 的倍數印 Tock，同時為 3 與 5 的倍數印 TickTock，否則印數字本身。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 100）。
+輸出格式：
+n 行，依序對應 1 到 n。
+範例輸入：
+5
+範例輸出：
+1
+2
+Tick
+4
+Tock",1,Active,Python,"n = int(input())
+for i in range(1, n + 1):
+    if i % 15 == 0:
+        print(""TickTock"")
+    elif i % 3 == 0:
+        print(""Tick"")
+    elif i % 5 == 0:
+        print(""Tock"")
+    else:
+        print(i)
+",4,False,20,"1
+2
+Tick
+4
+Tock
+Tick
+7
+8
+Tick
+Tock
+11
+Tick
+13
+14
+TickTock
+16
+17
+Tick
+19
+Tock"
+EZPY021,EZCS 原創,單字頻率統計,"輸入一行以空白分隔的英文單字，請不分大小寫（一律轉成小寫）統計每個單字出現次數。
+輸入格式：
+一行，1~100 個單字，只含英文字母。
+輸出格式：
+每個相異單字一行，格式「單字 次數」。依次數由大到小排序，次數相同者依單字字典序由小到大。
+範例輸入：
+the cat and The dog and the bird
+範例輸出：
+the 3
+and 2
+bird 1
+cat 1
+dog 1",2,Active,Python,"words = input().lower().split()
+d = {}
+for w in words:
+    d[w] = d.get(w, 0) + 1
+for w, c in sorted(d.items(), key=lambda x: (-x[1], x[0])):
+    print(w, c)
+",1,True,the cat and The dog and the bird,"the 3
+and 2
+bird 1
+cat 1
+dog 1"
+EZPY021,EZCS 原創,單字頻率統計,"輸入一行以空白分隔的英文單字，請不分大小寫（一律轉成小寫）統計每個單字出現次數。
+輸入格式：
+一行，1~100 個單字，只含英文字母。
+輸出格式：
+每個相異單字一行，格式「單字 次數」。依次數由大到小排序，次數相同者依單字字典序由小到大。
+範例輸入：
+the cat and The dog and the bird
+範例輸出：
+the 3
+and 2
+bird 1
+cat 1
+dog 1",2,Active,Python,"words = input().lower().split()
+d = {}
+for w in words:
+    d[w] = d.get(w, 0) + 1
+for w, c in sorted(d.items(), key=lambda x: (-x[1], x[0])):
+    print(w, c)
+",2,True,a b c,"a 1
+b 1
+c 1"
+EZPY021,EZCS 原創,單字頻率統計,"輸入一行以空白分隔的英文單字，請不分大小寫（一律轉成小寫）統計每個單字出現次數。
+輸入格式：
+一行，1~100 個單字，只含英文字母。
+輸出格式：
+每個相異單字一行，格式「單字 次數」。依次數由大到小排序，次數相同者依單字字典序由小到大。
+範例輸入：
+the cat and The dog and the bird
+範例輸出：
+the 3
+and 2
+bird 1
+cat 1
+dog 1",2,Active,Python,"words = input().lower().split()
+d = {}
+for w in words:
+    d[w] = d.get(w, 0) + 1
+for w, c in sorted(d.items(), key=lambda x: (-x[1], x[0])):
+    print(w, c)
+",3,False,Go go GO,go 3
+EZPY021,EZCS 原創,單字頻率統計,"輸入一行以空白分隔的英文單字，請不分大小寫（一律轉成小寫）統計每個單字出現次數。
+輸入格式：
+一行，1~100 個單字，只含英文字母。
+輸出格式：
+每個相異單字一行，格式「單字 次數」。依次數由大到小排序，次數相同者依單字字典序由小到大。
+範例輸入：
+the cat and The dog and the bird
+範例輸出：
+the 3
+and 2
+bird 1
+cat 1
+dog 1",2,Active,Python,"words = input().lower().split()
+d = {}
+for w in words:
+    d[w] = d.get(w, 0) + 1
+for w, c in sorted(d.items(), key=lambda x: (-x[1], x[0])):
+    print(w, c)
+",4,False,to be or not to be,"be 2
+to 2
+not 1
+or 1"
+EZPY021,EZCS 原創,單字頻率統計,"輸入一行以空白分隔的英文單字，請不分大小寫（一律轉成小寫）統計每個單字出現次數。
+輸入格式：
+一行，1~100 個單字，只含英文字母。
+輸出格式：
+每個相異單字一行，格式「單字 次數」。依次數由大到小排序，次數相同者依單字字典序由小到大。
+範例輸入：
+the cat and The dog and the bird
+範例輸出：
+the 3
+and 2
+bird 1
+cat 1
+dog 1",2,Active,Python,"words = input().lower().split()
+d = {}
+for w in words:
+    d[w] = d.get(w, 0) + 1
+for w, c in sorted(d.items(), key=lambda x: (-x[1], x[0])):
+    print(w, c)
+",5,False,x,x 1
+EZPY022,EZCS 原創,字母出現次數,"輸入一行字串，請統計英文字母（不分大小寫，一律視為小寫）各出現幾次，非字母字元忽略。
+輸入格式：
+一行，長度 1~200 的字串，至少含一個英文字母。
+輸出格式：
+出現過的字母各一行，格式「字母:次數」，依字母順序 a~z 排列。
+範例輸入：
+Banana
+範例輸出：
+a:3
+b:1
+n:2",2,Active,Python,"s = input().lower()
+d = {}
+for ch in s:
+    if ""a"" <= ch <= ""z"":
+        d[ch] = d.get(ch, 0) + 1
+for k in sorted(d):
+    print(f""{k}:{d[k]}"")
+",1,True,Banana,"a:3
+b:1
+n:2"
+EZPY022,EZCS 原創,字母出現次數,"輸入一行字串，請統計英文字母（不分大小寫，一律視為小寫）各出現幾次，非字母字元忽略。
+輸入格式：
+一行，長度 1~200 的字串，至少含一個英文字母。
+輸出格式：
+出現過的字母各一行，格式「字母:次數」，依字母順序 a~z 排列。
+範例輸入：
+Banana
+範例輸出：
+a:3
+b:1
+n:2",2,Active,Python,"s = input().lower()
+d = {}
+for ch in s:
+    if ""a"" <= ch <= ""z"":
+        d[ch] = d.get(ch, 0) + 1
+for k in sorted(d):
+    print(f""{k}:{d[k]}"")
+",2,True,"Hello, World!","d:1
+e:1
+h:1
+l:3
+o:2
+r:1
+w:1"
+EZPY022,EZCS 原創,字母出現次數,"輸入一行字串，請統計英文字母（不分大小寫，一律視為小寫）各出現幾次，非字母字元忽略。
+輸入格式：
+一行，長度 1~200 的字串，至少含一個英文字母。
+輸出格式：
+出現過的字母各一行，格式「字母:次數」，依字母順序 a~z 排列。
+範例輸入：
+Banana
+範例輸出：
+a:3
+b:1
+n:2",2,Active,Python,"s = input().lower()
+d = {}
+for ch in s:
+    if ""a"" <= ch <= ""z"":
+        d[ch] = d.get(ch, 0) + 1
+for k in sorted(d):
+    print(f""{k}:{d[k]}"")
+",3,False,aAaA 11,a:4
+EZPY022,EZCS 原創,字母出現次數,"輸入一行字串，請統計英文字母（不分大小寫，一律視為小寫）各出現幾次，非字母字元忽略。
+輸入格式：
+一行，長度 1~200 的字串，至少含一個英文字母。
+輸出格式：
+出現過的字母各一行，格式「字母:次數」，依字母順序 a~z 排列。
+範例輸入：
+Banana
+範例輸出：
+a:3
+b:1
+n:2",2,Active,Python,"s = input().lower()
+d = {}
+for ch in s:
+    if ""a"" <= ch <= ""z"":
+        d[ch] = d.get(ch, 0) + 1
+for k in sorted(d):
+    print(f""{k}:{d[k]}"")
+",4,False,zebra,"a:1
+b:1
+e:1
+r:1
+z:1"
+EZPY023,EZCS 原創,成績查詢,"先輸入 n 位學生的姓名與成績，再輸入 q 筆查詢姓名。找得到就輸出成績，找不到輸出 NOT FOUND。若同名重複出現，以最後一次輸入的成績為準。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「姓名 成績」（姓名無空白，成績為整數）。
+再一行為 q。
+接著 q 行，每行一個姓名。
+輸出格式：
+q 行，依序對應每筆查詢的結果。
+範例輸入：
+3
+Amy 90
+Bob 75
+Cindy 88
+2
+Bob
+David
+範例輸出：
+75
+NOT FOUND",2,Active,Python,"n = int(input())
+d = {}
+for _ in range(n):
+    name, sc = input().split()
+    d[name] = int(sc)
+q = int(input())
+for _ in range(q):
+    name = input().strip()
+    print(d[name] if name in d else ""NOT FOUND"")
+",1,True,"3
+Amy 90
+Bob 75
+Cindy 88
+2
+Bob
+David","75
+NOT FOUND"
+EZPY023,EZCS 原創,成績查詢,"先輸入 n 位學生的姓名與成績，再輸入 q 筆查詢姓名。找得到就輸出成績，找不到輸出 NOT FOUND。若同名重複出現，以最後一次輸入的成績為準。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「姓名 成績」（姓名無空白，成績為整數）。
+再一行為 q。
+接著 q 行，每行一個姓名。
+輸出格式：
+q 行，依序對應每筆查詢的結果。
+範例輸入：
+3
+Amy 90
+Bob 75
+Cindy 88
+2
+Bob
+David
+範例輸出：
+75
+NOT FOUND",2,Active,Python,"n = int(input())
+d = {}
+for _ in range(n):
+    name, sc = input().split()
+    d[name] = int(sc)
+q = int(input())
+for _ in range(q):
+    name = input().strip()
+    print(d[name] if name in d else ""NOT FOUND"")
+",2,True,"2
+Amy 60
+Amy 85
+1
+Amy",85
+EZPY023,EZCS 原創,成績查詢,"先輸入 n 位學生的姓名與成績，再輸入 q 筆查詢姓名。找得到就輸出成績，找不到輸出 NOT FOUND。若同名重複出現，以最後一次輸入的成績為準。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「姓名 成績」（姓名無空白，成績為整數）。
+再一行為 q。
+接著 q 行，每行一個姓名。
+輸出格式：
+q 行，依序對應每筆查詢的結果。
+範例輸入：
+3
+Amy 90
+Bob 75
+Cindy 88
+2
+Bob
+David
+範例輸出：
+75
+NOT FOUND",2,Active,Python,"n = int(input())
+d = {}
+for _ in range(n):
+    name, sc = input().split()
+    d[name] = int(sc)
+q = int(input())
+for _ in range(q):
+    name = input().strip()
+    print(d[name] if name in d else ""NOT FOUND"")
+",3,False,"1
+Zed 100
+3
+zed
+Zed
+Amy","NOT FOUND
+100
+NOT FOUND"
+EZPY023,EZCS 原創,成績查詢,"先輸入 n 位學生的姓名與成績，再輸入 q 筆查詢姓名。找得到就輸出成績，找不到輸出 NOT FOUND。若同名重複出現，以最後一次輸入的成績為準。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「姓名 成績」（姓名無空白，成績為整數）。
+再一行為 q。
+接著 q 行，每行一個姓名。
+輸出格式：
+q 行，依序對應每筆查詢的結果。
+範例輸入：
+3
+Amy 90
+Bob 75
+Cindy 88
+2
+Bob
+David
+範例輸出：
+75
+NOT FOUND",2,Active,Python,"n = int(input())
+d = {}
+for _ in range(n):
+    name, sc = input().split()
+    d[name] = int(sc)
+q = int(input())
+for _ in range(q):
+    name = input().strip()
+    print(d[name] if name in d else ""NOT FOUND"")
+",4,False,"4
+A 1
+B 2
+C 3
+D 4
+4
+D
+C
+B
+A","4
+3
+2
+1"
+EZPY024,EZCS 原創,去除重複保留順序,"給定一個整數序列，請刪除重複的元素，只保留每個數字第一次出現的位置，其餘順序不變。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，處理後的序列，以空白分隔。
+範例輸入：
+7
+3 1 3 2 1 5 2
+範例輸出：
+3 1 2 5",2,Active,Python,"n = int(input())
+a = input().split()
+seen = set()
+res = []
+for x in a:
+    v = int(x)
+    if v not in seen:
+        seen.add(v)
+        res.append(v)
+print(*res)
+",1,True,"7
+3 1 3 2 1 5 2",3 1 2 5
+EZPY024,EZCS 原創,去除重複保留順序,"給定一個整數序列，請刪除重複的元素，只保留每個數字第一次出現的位置，其餘順序不變。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，處理後的序列，以空白分隔。
+範例輸入：
+7
+3 1 3 2 1 5 2
+範例輸出：
+3 1 2 5",2,Active,Python,"n = int(input())
+a = input().split()
+seen = set()
+res = []
+for x in a:
+    v = int(x)
+    if v not in seen:
+        seen.add(v)
+        res.append(v)
+print(*res)
+",2,True,"3
+4 4 4",4
+EZPY024,EZCS 原創,去除重複保留順序,"給定一個整數序列，請刪除重複的元素，只保留每個數字第一次出現的位置，其餘順序不變。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，處理後的序列，以空白分隔。
+範例輸入：
+7
+3 1 3 2 1 5 2
+範例輸出：
+3 1 2 5",2,Active,Python,"n = int(input())
+a = input().split()
+seen = set()
+res = []
+for x in a:
+    v = int(x)
+    if v not in seen:
+        seen.add(v)
+        res.append(v)
+print(*res)
+",3,False,"4
+1 2 3 4",1 2 3 4
+EZPY024,EZCS 原創,去除重複保留順序,"給定一個整數序列，請刪除重複的元素，只保留每個數字第一次出現的位置，其餘順序不變。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，處理後的序列，以空白分隔。
+範例輸入：
+7
+3 1 3 2 1 5 2
+範例輸出：
+3 1 2 5",2,Active,Python,"n = int(input())
+a = input().split()
+seen = set()
+res = []
+for x in a:
+    v = int(x)
+    if v not in seen:
+        seen.add(v)
+        res.append(v)
+print(*res)
+",4,False,"5
+-1 -1 0 0 -1",-1 0
+EZPY024,EZCS 原創,去除重複保留順序,"給定一個整數序列，請刪除重複的元素，只保留每個數字第一次出現的位置，其餘順序不變。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，處理後的序列，以空白分隔。
+範例輸入：
+7
+3 1 3 2 1 5 2
+範例輸出：
+3 1 2 5",2,Active,Python,"n = int(input())
+a = input().split()
+seen = set()
+res = []
+for x in a:
+    v = int(x)
+    if v not in seen:
+        seen.add(v)
+        res.append(v)
+print(*res)
+",5,False,"1
+9",9
+EZPY025,EZCS 原創,序列右旋,"將整數序列向右旋轉 k 次：每次把最後一個元素移到最前面。k 可能大於序列長度。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+第二行為 n 個整數。
+第三行為 k（0 ≤ k ≤ 1000）。
+輸出格式：
+一行，旋轉後的序列，以空白分隔。
+範例輸入：
+5
+1 2 3 4 5
+2
+範例輸出：
+4 5 1 2 3",2,Active,Python,"n = int(input())
+a = input().split()
+k = int(input()) % n
+print(*(a[n - k:] + a[:n - k]))
+",1,True,"5
+1 2 3 4 5
+2",4 5 1 2 3
+EZPY025,EZCS 原創,序列右旋,"將整數序列向右旋轉 k 次：每次把最後一個元素移到最前面。k 可能大於序列長度。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+第二行為 n 個整數。
+第三行為 k（0 ≤ k ≤ 1000）。
+輸出格式：
+一行，旋轉後的序列，以空白分隔。
+範例輸入：
+5
+1 2 3 4 5
+2
+範例輸出：
+4 5 1 2 3",2,Active,Python,"n = int(input())
+a = input().split()
+k = int(input()) % n
+print(*(a[n - k:] + a[:n - k]))
+",2,True,"4
+10 20 30 40
+0",10 20 30 40
+EZPY025,EZCS 原創,序列右旋,"將整數序列向右旋轉 k 次：每次把最後一個元素移到最前面。k 可能大於序列長度。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+第二行為 n 個整數。
+第三行為 k（0 ≤ k ≤ 1000）。
+輸出格式：
+一行，旋轉後的序列，以空白分隔。
+範例輸入：
+5
+1 2 3 4 5
+2
+範例輸出：
+4 5 1 2 3",2,Active,Python,"n = int(input())
+a = input().split()
+k = int(input()) % n
+print(*(a[n - k:] + a[:n - k]))
+",3,False,"3
+7 8 9
+4",9 7 8
+EZPY025,EZCS 原創,序列右旋,"將整數序列向右旋轉 k 次：每次把最後一個元素移到最前面。k 可能大於序列長度。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+第二行為 n 個整數。
+第三行為 k（0 ≤ k ≤ 1000）。
+輸出格式：
+一行，旋轉後的序列，以空白分隔。
+範例輸入：
+5
+1 2 3 4 5
+2
+範例輸出：
+4 5 1 2 3",2,Active,Python,"n = int(input())
+a = input().split()
+k = int(input()) % n
+print(*(a[n - k:] + a[:n - k]))
+",4,False,"1
+5
+100",5
+EZPY025,EZCS 原創,序列右旋,"將整數序列向右旋轉 k 次：每次把最後一個元素移到最前面。k 可能大於序列長度。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+第二行為 n 個整數。
+第三行為 k（0 ≤ k ≤ 1000）。
+輸出格式：
+一行，旋轉後的序列，以空白分隔。
+範例輸入：
+5
+1 2 3 4 5
+2
+範例輸出：
+4 5 1 2 3",2,Active,Python,"n = int(input())
+a = input().split()
+k = int(input()) % n
+print(*(a[n - k:] + a[:n - k]))
+",5,False,"6
+1 2 3 4 5 6
+6",1 2 3 4 5 6
+EZPY026,EZCS 原創,質數列表,"請列出 2 到 n（含）之間所有質數。若沒有任何質數，輸出 NONE。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 1000）。
+輸出格式：
+一行，所有質數由小到大，以空白分隔；或 NONE。
+範例輸入：
+20
+範例輸出：
+2 3 5 7 11 13 17 19",2,Active,Python,"n = int(input())
+ps = []
+for x in range(2, n + 1):
+    ok = True
+    d = 2
+    while d * d <= x:
+        if x % d == 0:
+            ok = False
+            break
+        d += 1
+    if ok:
+        ps.append(x)
+print(*ps) if ps else print(""NONE"")
+",1,True,20,2 3 5 7 11 13 17 19
+EZPY026,EZCS 原創,質數列表,"請列出 2 到 n（含）之間所有質數。若沒有任何質數，輸出 NONE。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 1000）。
+輸出格式：
+一行，所有質數由小到大，以空白分隔；或 NONE。
+範例輸入：
+20
+範例輸出：
+2 3 5 7 11 13 17 19",2,Active,Python,"n = int(input())
+ps = []
+for x in range(2, n + 1):
+    ok = True
+    d = 2
+    while d * d <= x:
+        if x % d == 0:
+            ok = False
+            break
+        d += 1
+    if ok:
+        ps.append(x)
+print(*ps) if ps else print(""NONE"")
+",2,True,1,NONE
+EZPY026,EZCS 原創,質數列表,"請列出 2 到 n（含）之間所有質數。若沒有任何質數，輸出 NONE。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 1000）。
+輸出格式：
+一行，所有質數由小到大，以空白分隔；或 NONE。
+範例輸入：
+20
+範例輸出：
+2 3 5 7 11 13 17 19",2,Active,Python,"n = int(input())
+ps = []
+for x in range(2, n + 1):
+    ok = True
+    d = 2
+    while d * d <= x:
+        if x % d == 0:
+            ok = False
+            break
+        d += 1
+    if ok:
+        ps.append(x)
+print(*ps) if ps else print(""NONE"")
+",3,False,2,2
+EZPY026,EZCS 原創,質數列表,"請列出 2 到 n（含）之間所有質數。若沒有任何質數，輸出 NONE。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 1000）。
+輸出格式：
+一行，所有質數由小到大，以空白分隔；或 NONE。
+範例輸入：
+20
+範例輸出：
+2 3 5 7 11 13 17 19",2,Active,Python,"n = int(input())
+ps = []
+for x in range(2, n + 1):
+    ok = True
+    d = 2
+    while d * d <= x:
+        if x % d == 0:
+            ok = False
+            break
+        d += 1
+    if ok:
+        ps.append(x)
+print(*ps) if ps else print(""NONE"")
+",4,False,50,2 3 5 7 11 13 17 19 23 29 31 37 41 43 47
+EZPY026,EZCS 原創,質數列表,"請列出 2 到 n（含）之間所有質數。若沒有任何質數，輸出 NONE。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 1000）。
+輸出格式：
+一行，所有質數由小到大，以空白分隔；或 NONE。
+範例輸入：
+20
+範例輸出：
+2 3 5 7 11 13 17 19",2,Active,Python,"n = int(input())
+ps = []
+for x in range(2, n + 1):
+    ok = True
+    d = 2
+    while d * d <= x:
+        if x % d == 0:
+            ok = False
+            break
+        d += 1
+    if ok:
+        ps.append(x)
+print(*ps) if ps else print(""NONE"")
+",5,False,100,2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
+EZPY027,EZCS 原創,費氏數列,"費氏數列定義為 F1 = 1，F2 = 1，之後每項為前兩項之和。請輸出前 n 項，以及這 n 項的總和。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 40）。
+輸出格式：
+第一行為前 n 項，以空白分隔。
+第二行為總和。
+範例輸入：
+7
+範例輸出：
+1 1 2 3 5 8 13
+33",2,Active,Python,"n = int(input())
+f = []
+a, b = 1, 1
+for _ in range(n):
+    f.append(a)
+    a, b = b, a + b
+print(*f)
+print(sum(f))
+",1,True,7,"1 1 2 3 5 8 13
+33"
+EZPY027,EZCS 原創,費氏數列,"費氏數列定義為 F1 = 1，F2 = 1，之後每項為前兩項之和。請輸出前 n 項，以及這 n 項的總和。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 40）。
+輸出格式：
+第一行為前 n 項，以空白分隔。
+第二行為總和。
+範例輸入：
+7
+範例輸出：
+1 1 2 3 5 8 13
+33",2,Active,Python,"n = int(input())
+f = []
+a, b = 1, 1
+for _ in range(n):
+    f.append(a)
+    a, b = b, a + b
+print(*f)
+print(sum(f))
+",2,True,1,"1
+1"
+EZPY027,EZCS 原創,費氏數列,"費氏數列定義為 F1 = 1，F2 = 1，之後每項為前兩項之和。請輸出前 n 項，以及這 n 項的總和。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 40）。
+輸出格式：
+第一行為前 n 項，以空白分隔。
+第二行為總和。
+範例輸入：
+7
+範例輸出：
+1 1 2 3 5 8 13
+33",2,Active,Python,"n = int(input())
+f = []
+a, b = 1, 1
+for _ in range(n):
+    f.append(a)
+    a, b = b, a + b
+print(*f)
+print(sum(f))
+",3,False,2,"1 1
+2"
+EZPY027,EZCS 原創,費氏數列,"費氏數列定義為 F1 = 1，F2 = 1，之後每項為前兩項之和。請輸出前 n 項，以及這 n 項的總和。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 40）。
+輸出格式：
+第一行為前 n 項，以空白分隔。
+第二行為總和。
+範例輸入：
+7
+範例輸出：
+1 1 2 3 5 8 13
+33",2,Active,Python,"n = int(input())
+f = []
+a, b = 1, 1
+for _ in range(n):
+    f.append(a)
+    a, b = b, a + b
+print(*f)
+print(sum(f))
+",4,False,10,"1 1 2 3 5 8 13 21 34 55
+143"
+EZPY027,EZCS 原創,費氏數列,"費氏數列定義為 F1 = 1，F2 = 1，之後每項為前兩項之和。請輸出前 n 項，以及這 n 項的總和。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 40）。
+輸出格式：
+第一行為前 n 項，以空白分隔。
+第二行為總和。
+範例輸入：
+7
+範例輸出：
+1 1 2 3 5 8 13
+33",2,Active,Python,"n = int(input())
+f = []
+a, b = 1, 1
+for _ in range(n):
+    f.append(a)
+    a, b = b, a + b
+print(*f)
+print(sum(f))
+",5,False,30,"1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765 10946 17711 28657 46368 75025 121393 196418 317811 514229 832040
+2178308"
+EZPY028,EZCS 原創,凱薩密碼,"凱薩密碼把每個英文字母往後位移 k 位（z 後接 a，Z 後接 A），大小寫保持不變，非字母字元不變。k 可為負數，表示往前位移。
+輸入格式：
+第一行為整數 k（-1000 ≤ k ≤ 1000）。
+第二行為要加密的字串。
+輸出格式：
+一行，加密後的字串。
+範例輸入：
+3
+Hello, World!
+範例輸出：
+Khoor, Zruog!",2,Active,Python,"k = int(input())
+s = input()
+r = []
+for ch in s:
+    if ""a"" <= ch <= ""z"":
+        r.append(chr((ord(ch) - 97 + k) % 26 + 97))
+    elif ""A"" <= ch <= ""Z"":
+        r.append(chr((ord(ch) - 65 + k) % 26 + 65))
+    else:
+        r.append(ch)
+print("""".join(r))
+",1,True,"3
+Hello, World!","Khoor, Zruog!"
+EZPY028,EZCS 原創,凱薩密碼,"凱薩密碼把每個英文字母往後位移 k 位（z 後接 a，Z 後接 A），大小寫保持不變，非字母字元不變。k 可為負數，表示往前位移。
+輸入格式：
+第一行為整數 k（-1000 ≤ k ≤ 1000）。
+第二行為要加密的字串。
+輸出格式：
+一行，加密後的字串。
+範例輸入：
+3
+Hello, World!
+範例輸出：
+Khoor, Zruog!",2,Active,Python,"k = int(input())
+s = input()
+r = []
+for ch in s:
+    if ""a"" <= ch <= ""z"":
+        r.append(chr((ord(ch) - 97 + k) % 26 + 97))
+    elif ""A"" <= ch <= ""Z"":
+        r.append(chr((ord(ch) - 65 + k) % 26 + 65))
+    else:
+        r.append(ch)
+print("""".join(r))
+",2,True,"-3
+Khoor, Zruog!","Hello, World!"
+EZPY028,EZCS 原創,凱薩密碼,"凱薩密碼把每個英文字母往後位移 k 位（z 後接 a，Z 後接 A），大小寫保持不變，非字母字元不變。k 可為負數，表示往前位移。
+輸入格式：
+第一行為整數 k（-1000 ≤ k ≤ 1000）。
+第二行為要加密的字串。
+輸出格式：
+一行，加密後的字串。
+範例輸入：
+3
+Hello, World!
+範例輸出：
+Khoor, Zruog!",2,Active,Python,"k = int(input())
+s = input()
+r = []
+for ch in s:
+    if ""a"" <= ch <= ""z"":
+        r.append(chr((ord(ch) - 97 + k) % 26 + 97))
+    elif ""A"" <= ch <= ""Z"":
+        r.append(chr((ord(ch) - 65 + k) % 26 + 65))
+    else:
+        r.append(ch)
+print("""".join(r))
+",3,False,"26
+No change",No change
+EZPY028,EZCS 原創,凱薩密碼,"凱薩密碼把每個英文字母往後位移 k 位（z 後接 a，Z 後接 A），大小寫保持不變，非字母字元不變。k 可為負數，表示往前位移。
+輸入格式：
+第一行為整數 k（-1000 ≤ k ≤ 1000）。
+第二行為要加密的字串。
+輸出格式：
+一行，加密後的字串。
+範例輸入：
+3
+Hello, World!
+範例輸出：
+Khoor, Zruog!",2,Active,Python,"k = int(input())
+s = input()
+r = []
+for ch in s:
+    if ""a"" <= ch <= ""z"":
+        r.append(chr((ord(ch) - 97 + k) % 26 + 97))
+    elif ""A"" <= ch <= ""Z"":
+        r.append(chr((ord(ch) - 65 + k) % 26 + 65))
+    else:
+        r.append(ch)
+print("""".join(r))
+",4,False,"29
+xyz XYZ",abc ABC
+EZPY028,EZCS 原創,凱薩密碼,"凱薩密碼把每個英文字母往後位移 k 位（z 後接 a，Z 後接 A），大小寫保持不變，非字母字元不變。k 可為負數，表示往前位移。
+輸入格式：
+第一行為整數 k（-1000 ≤ k ≤ 1000）。
+第二行為要加密的字串。
+輸出格式：
+一行，加密後的字串。
+範例輸入：
+3
+Hello, World!
+範例輸出：
+Khoor, Zruog!",2,Active,Python,"k = int(input())
+s = input()
+r = []
+for ch in s:
+    if ""a"" <= ch <= ""z"":
+        r.append(chr((ord(ch) - 97 + k) % 26 + 97))
+    elif ""A"" <= ch <= ""Z"":
+        r.append(chr((ord(ch) - 65 + k) % 26 + 65))
+    else:
+        r.append(ch)
+print("""".join(r))
+",5,False,"-1
+abc",zab
+EZPY029,EZCS 原創,進位轉換,"請把非負十進位整數 n 轉換成 b 進位（2 ≤ b ≤ 16）。大於 9 的位數用大寫 A~F 表示。請勿直接使用 bin / hex 等內建轉換函式。
+輸入格式：
+一行，兩個整數 n 與 b（0 ≤ n ≤ 10^9）。
+輸出格式：
+一行，轉換後的字串。
+範例輸入：
+10 2
+範例輸出：
+1010",2,Active,Python,"n, b = map(int, input().split())
+digits = ""0123456789ABCDEF""
+if n == 0:
+    print(""0"")
+else:
+    r = """"
+    while n > 0:
+        r = digits[n % b] + r
+        n //= b
+    print(r)
+",1,True,10 2,1010
+EZPY029,EZCS 原創,進位轉換,"請把非負十進位整數 n 轉換成 b 進位（2 ≤ b ≤ 16）。大於 9 的位數用大寫 A~F 表示。請勿直接使用 bin / hex 等內建轉換函式。
+輸入格式：
+一行，兩個整數 n 與 b（0 ≤ n ≤ 10^9）。
+輸出格式：
+一行，轉換後的字串。
+範例輸入：
+10 2
+範例輸出：
+1010",2,Active,Python,"n, b = map(int, input().split())
+digits = ""0123456789ABCDEF""
+if n == 0:
+    print(""0"")
+else:
+    r = """"
+    while n > 0:
+        r = digits[n % b] + r
+        n //= b
+    print(r)
+",2,True,255 16,FF
+EZPY029,EZCS 原創,進位轉換,"請把非負十進位整數 n 轉換成 b 進位（2 ≤ b ≤ 16）。大於 9 的位數用大寫 A~F 表示。請勿直接使用 bin / hex 等內建轉換函式。
+輸入格式：
+一行，兩個整數 n 與 b（0 ≤ n ≤ 10^9）。
+輸出格式：
+一行，轉換後的字串。
+範例輸入：
+10 2
+範例輸出：
+1010",2,Active,Python,"n, b = map(int, input().split())
+digits = ""0123456789ABCDEF""
+if n == 0:
+    print(""0"")
+else:
+    r = """"
+    while n > 0:
+        r = digits[n % b] + r
+        n //= b
+    print(r)
+",3,False,0 7,0
+EZPY029,EZCS 原創,進位轉換,"請把非負十進位整數 n 轉換成 b 進位（2 ≤ b ≤ 16）。大於 9 的位數用大寫 A~F 表示。請勿直接使用 bin / hex 等內建轉換函式。
+輸入格式：
+一行，兩個整數 n 與 b（0 ≤ n ≤ 10^9）。
+輸出格式：
+一行，轉換後的字串。
+範例輸入：
+10 2
+範例輸出：
+1010",2,Active,Python,"n, b = map(int, input().split())
+digits = ""0123456789ABCDEF""
+if n == 0:
+    print(""0"")
+else:
+    r = """"
+    while n > 0:
+        r = digits[n % b] + r
+        n //= b
+    print(r)
+",4,False,100 8,144
+EZPY029,EZCS 原創,進位轉換,"請把非負十進位整數 n 轉換成 b 進位（2 ≤ b ≤ 16）。大於 9 的位數用大寫 A~F 表示。請勿直接使用 bin / hex 等內建轉換函式。
+輸入格式：
+一行，兩個整數 n 與 b（0 ≤ n ≤ 10^9）。
+輸出格式：
+一行，轉換後的字串。
+範例輸入：
+10 2
+範例輸出：
+1010",2,Active,Python,"n, b = map(int, input().split())
+digits = ""0123456789ABCDEF""
+if n == 0:
+    print(""0"")
+else:
+    r = """"
+    while n > 0:
+        r = digits[n % b] + r
+        n //= b
+    print(r)
+",5,False,123456789 16,75BCD15
+EZPY029,EZCS 原創,進位轉換,"請把非負十進位整數 n 轉換成 b 進位（2 ≤ b ≤ 16）。大於 9 的位數用大寫 A~F 表示。請勿直接使用 bin / hex 等內建轉換函式。
+輸入格式：
+一行，兩個整數 n 與 b（0 ≤ n ≤ 10^9）。
+輸出格式：
+一行，轉換後的字串。
+範例輸入：
+10 2
+範例輸出：
+1010",2,Active,Python,"n, b = map(int, input().split())
+digits = ""0123456789ABCDEF""
+if n == 0:
+    print(""0"")
+else:
+    r = """"
+    while n > 0:
+        r = digits[n % b] + r
+        n //= b
+    print(r)
+",6,False,31 5,111
+EZPY030,EZCS 原創,連續字元壓縮,"請將字串中連續相同的字元壓縮成「字元+次數」。例如 aaabcc 變成 a3b1c2。
+輸入格式：
+一行，長度 1~100 的字串，不含空白。
+輸出格式：
+一行，壓縮後的結果。
+範例輸入：
+aaabcc
+範例輸出：
+a3b1c2",2,Active,Python,"s = input().strip()
+res = []
+i = 0
+while i < len(s):
+    j = i
+    while j < len(s) and s[j] == s[i]:
+        j += 1
+    res.append(f""{s[i]}{j - i}"")
+    i = j
+print("""".join(res))
+",1,True,aaabcc,a3b1c2
+EZPY030,EZCS 原創,連續字元壓縮,"請將字串中連續相同的字元壓縮成「字元+次數」。例如 aaabcc 變成 a3b1c2。
+輸入格式：
+一行，長度 1~100 的字串，不含空白。
+輸出格式：
+一行，壓縮後的結果。
+範例輸入：
+aaabcc
+範例輸出：
+a3b1c2",2,Active,Python,"s = input().strip()
+res = []
+i = 0
+while i < len(s):
+    j = i
+    while j < len(s) and s[j] == s[i]:
+        j += 1
+    res.append(f""{s[i]}{j - i}"")
+    i = j
+print("""".join(res))
+",2,True,z,z1
+EZPY030,EZCS 原創,連續字元壓縮,"請將字串中連續相同的字元壓縮成「字元+次數」。例如 aaabcc 變成 a3b1c2。
+輸入格式：
+一行，長度 1~100 的字串，不含空白。
+輸出格式：
+一行，壓縮後的結果。
+範例輸入：
+aaabcc
+範例輸出：
+a3b1c2",2,Active,Python,"s = input().strip()
+res = []
+i = 0
+while i < len(s):
+    j = i
+    while j < len(s) and s[j] == s[i]:
+        j += 1
+    res.append(f""{s[i]}{j - i}"")
+    i = j
+print("""".join(res))
+",3,False,abc,a1b1c1
+EZPY030,EZCS 原創,連續字元壓縮,"請將字串中連續相同的字元壓縮成「字元+次數」。例如 aaabcc 變成 a3b1c2。
+輸入格式：
+一行，長度 1~100 的字串，不含空白。
+輸出格式：
+一行，壓縮後的結果。
+範例輸入：
+aaabcc
+範例輸出：
+a3b1c2",2,Active,Python,"s = input().strip()
+res = []
+i = 0
+while i < len(s):
+    j = i
+    while j < len(s) and s[j] == s[i]:
+        j += 1
+    res.append(f""{s[i]}{j - i}"")
+    i = j
+print("""".join(res))
+",4,False,xxxxxxxxxxxx,x12
+EZPY030,EZCS 原創,連續字元壓縮,"請將字串中連續相同的字元壓縮成「字元+次數」。例如 aaabcc 變成 a3b1c2。
+輸入格式：
+一行，長度 1~100 的字串，不含空白。
+輸出格式：
+一行，壓縮後的結果。
+範例輸入：
+aaabcc
+範例輸出：
+a3b1c2",2,Active,Python,"s = input().strip()
+res = []
+i = 0
+while i < len(s):
+    j = i
+    while j < len(s) and s[j] == s[i]:
+        j += 1
+    res.append(f""{s[i]}{j - i}"")
+    i = j
+print("""".join(res))
+",5,False,aabbaa,a2b2a2
+EZPY031,EZCS 原創,第二大的相異數,"給定整數序列，請找出「第二大的相異數值」（重複的數值只算一個）。若相異數值不足兩個，輸出 NONE。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，第二大的相異數值或 NONE。
+範例輸入：
+5
+3 9 9 7 1
+範例輸出：
+7",2,Active,Python,"n = int(input())
+a = sorted(set(map(int, input().split())), reverse=True)
+print(a[1] if len(a) >= 2 else ""NONE"")
+",1,True,"5
+3 9 9 7 1",7
+EZPY031,EZCS 原創,第二大的相異數,"給定整數序列，請找出「第二大的相異數值」（重複的數值只算一個）。若相異數值不足兩個，輸出 NONE。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，第二大的相異數值或 NONE。
+範例輸入：
+5
+3 9 9 7 1
+範例輸出：
+7",2,Active,Python,"n = int(input())
+a = sorted(set(map(int, input().split())), reverse=True)
+print(a[1] if len(a) >= 2 else ""NONE"")
+",2,True,"3
+5 5 5",NONE
+EZPY031,EZCS 原創,第二大的相異數,"給定整數序列，請找出「第二大的相異數值」（重複的數值只算一個）。若相異數值不足兩個，輸出 NONE。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，第二大的相異數值或 NONE。
+範例輸入：
+5
+3 9 9 7 1
+範例輸出：
+7",2,Active,Python,"n = int(input())
+a = sorted(set(map(int, input().split())), reverse=True)
+print(a[1] if len(a) >= 2 else ""NONE"")
+",3,False,"2
+-1 -5",-5
+EZPY031,EZCS 原創,第二大的相異數,"給定整數序列，請找出「第二大的相異數值」（重複的數值只算一個）。若相異數值不足兩個，輸出 NONE。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，第二大的相異數值或 NONE。
+範例輸入：
+5
+3 9 9 7 1
+範例輸出：
+7",2,Active,Python,"n = int(input())
+a = sorted(set(map(int, input().split())), reverse=True)
+print(a[1] if len(a) >= 2 else ""NONE"")
+",4,False,"1
+8",NONE
+EZPY031,EZCS 原創,第二大的相異數,"給定整數序列，請找出「第二大的相異數值」（重複的數值只算一個）。若相異數值不足兩個，輸出 NONE。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，第二大的相異數值或 NONE。
+範例輸入：
+5
+3 9 9 7 1
+範例輸出：
+7",2,Active,Python,"n = int(input())
+a = sorted(set(map(int, input().split())), reverse=True)
+print(a[1] if len(a) >= 2 else ""NONE"")
+",5,False,"6
+10 10 9 9 8 8",9
+EZPY032,EZCS 原創,矩陣轉置,"給定 r 列 c 行的整數矩陣，請輸出它的轉置矩陣（c 列 r 行）。
+輸入格式：
+第一行為 r 與 c（1 ≤ r, c ≤ 10）。
+接著 r 行，每行 c 個整數。
+輸出格式：
+c 行，每行 r 個整數，以空白分隔。
+範例輸入：
+2 3
+1 2 3
+4 5 6
+範例輸出：
+1 4
+2 5
+3 6",2,Active,Python,"r, c = map(int, input().split())
+m = [input().split() for _ in range(r)]
+for j in range(c):
+    print(*(m[i][j] for i in range(r)))
+",1,True,"2 3
+1 2 3
+4 5 6","1 4
+2 5
+3 6"
+EZPY032,EZCS 原創,矩陣轉置,"給定 r 列 c 行的整數矩陣，請輸出它的轉置矩陣（c 列 r 行）。
+輸入格式：
+第一行為 r 與 c（1 ≤ r, c ≤ 10）。
+接著 r 行，每行 c 個整數。
+輸出格式：
+c 行，每行 r 個整數，以空白分隔。
+範例輸入：
+2 3
+1 2 3
+4 5 6
+範例輸出：
+1 4
+2 5
+3 6",2,Active,Python,"r, c = map(int, input().split())
+m = [input().split() for _ in range(r)]
+for j in range(c):
+    print(*(m[i][j] for i in range(r)))
+",2,True,"1 1
+7",7
+EZPY032,EZCS 原創,矩陣轉置,"給定 r 列 c 行的整數矩陣，請輸出它的轉置矩陣（c 列 r 行）。
+輸入格式：
+第一行為 r 與 c（1 ≤ r, c ≤ 10）。
+接著 r 行，每行 c 個整數。
+輸出格式：
+c 行，每行 r 個整數，以空白分隔。
+範例輸入：
+2 3
+1 2 3
+4 5 6
+範例輸出：
+1 4
+2 5
+3 6",2,Active,Python,"r, c = map(int, input().split())
+m = [input().split() for _ in range(r)]
+for j in range(c):
+    print(*(m[i][j] for i in range(r)))
+",3,False,"3 2
+1 2
+3 4
+5 6","1 3 5
+2 4 6"
+EZPY032,EZCS 原創,矩陣轉置,"給定 r 列 c 行的整數矩陣，請輸出它的轉置矩陣（c 列 r 行）。
+輸入格式：
+第一行為 r 與 c（1 ≤ r, c ≤ 10）。
+接著 r 行，每行 c 個整數。
+輸出格式：
+c 行，每行 r 個整數，以空白分隔。
+範例輸入：
+2 3
+1 2 3
+4 5 6
+範例輸出：
+1 4
+2 5
+3 6",2,Active,Python,"r, c = map(int, input().split())
+m = [input().split() for _ in range(r)]
+for j in range(c):
+    print(*(m[i][j] for i in range(r)))
+",4,False,"1 4
+9 8 7 6","9
+8
+7
+6"
+EZPY033,EZCS 原創,迷你電話簿,"請實作電話簿，支援三種指令：ADD 姓名 號碼（新增或覆蓋）、DEL 姓名（刪除，若不存在則忽略）、FIND 姓名（輸出號碼，不存在輸出 NONE）。
+輸入格式：
+第一行為指令數 q。
+接著 q 行，每行一個指令（姓名與號碼皆不含空白）。
+輸出格式：
+每個 FIND 指令輸出一行結果，依指令順序。
+範例輸入：
+5
+ADD amy 0911
+FIND amy
+DEL amy
+FIND amy
+FIND bob
+範例輸出：
+0911
+NONE
+NONE",2,Active,Python,"q = int(input())
+book = {}
+for _ in range(q):
+    p = input().split()
+    if p[0] == ""ADD"":
+        book[p[1]] = p[2]
+    elif p[0] == ""DEL"":
+        book.pop(p[1], None)
+    else:
+        print(book.get(p[1], ""NONE""))
+",1,True,"5
+ADD amy 0911
+FIND amy
+DEL amy
+FIND amy
+FIND bob","0911
+NONE
+NONE"
+EZPY033,EZCS 原創,迷你電話簿,"請實作電話簿，支援三種指令：ADD 姓名 號碼（新增或覆蓋）、DEL 姓名（刪除，若不存在則忽略）、FIND 姓名（輸出號碼，不存在輸出 NONE）。
+輸入格式：
+第一行為指令數 q。
+接著 q 行，每行一個指令（姓名與號碼皆不含空白）。
+輸出格式：
+每個 FIND 指令輸出一行結果，依指令順序。
+範例輸入：
+5
+ADD amy 0911
+FIND amy
+DEL amy
+FIND amy
+FIND bob
+範例輸出：
+0911
+NONE
+NONE",2,Active,Python,"q = int(input())
+book = {}
+for _ in range(q):
+    p = input().split()
+    if p[0] == ""ADD"":
+        book[p[1]] = p[2]
+    elif p[0] == ""DEL"":
+        book.pop(p[1], None)
+    else:
+        print(book.get(p[1], ""NONE""))
+",2,True,"3
+ADD x 1
+ADD x 2
+FIND x",2
+EZPY033,EZCS 原創,迷你電話簿,"請實作電話簿，支援三種指令：ADD 姓名 號碼（新增或覆蓋）、DEL 姓名（刪除，若不存在則忽略）、FIND 姓名（輸出號碼，不存在輸出 NONE）。
+輸入格式：
+第一行為指令數 q。
+接著 q 行，每行一個指令（姓名與號碼皆不含空白）。
+輸出格式：
+每個 FIND 指令輸出一行結果，依指令順序。
+範例輸入：
+5
+ADD amy 0911
+FIND amy
+DEL amy
+FIND amy
+FIND bob
+範例輸出：
+0911
+NONE
+NONE",2,Active,Python,"q = int(input())
+book = {}
+for _ in range(q):
+    p = input().split()
+    if p[0] == ""ADD"":
+        book[p[1]] = p[2]
+    elif p[0] == ""DEL"":
+        book.pop(p[1], None)
+    else:
+        print(book.get(p[1], ""NONE""))
+",3,False,"4
+DEL a
+ADD a 5
+FIND a
+FIND b","5
+NONE"
+EZPY033,EZCS 原創,迷你電話簿,"請實作電話簿，支援三種指令：ADD 姓名 號碼（新增或覆蓋）、DEL 姓名（刪除，若不存在則忽略）、FIND 姓名（輸出號碼，不存在輸出 NONE）。
+輸入格式：
+第一行為指令數 q。
+接著 q 行，每行一個指令（姓名與號碼皆不含空白）。
+輸出格式：
+每個 FIND 指令輸出一行結果，依指令順序。
+範例輸入：
+5
+ADD amy 0911
+FIND amy
+DEL amy
+FIND amy
+FIND bob
+範例輸出：
+0911
+NONE
+NONE",2,Active,Python,"q = int(input())
+book = {}
+for _ in range(q):
+    p = input().split()
+    if p[0] == ""ADD"":
+        book[p[1]] = p[2]
+    elif p[0] == ""DEL"":
+        book.pop(p[1], None)
+    else:
+        print(book.get(p[1], ""NONE""))
+",4,False,"2
+ADD k 000
+FIND k",000
+EZPY034,EZCS 原創,括號配對,"字串只含 ( ) [ ] { } 六種括號。請判斷括號是否正確配對且巢狀合法。
+輸入格式：
+一行，長度 1~100 的括號字串。
+輸出格式：
+一行，合法輸出 YES，否則輸出 NO。
+範例輸入：
+([]{})
+範例輸出：
+YES",2,Active,Python,"s = input().strip()
+pair = {"")"": ""("", ""]"": ""["", ""}"": ""{""}
+st = []
+ok = True
+for ch in s:
+    if ch in ""([{"":
+        st.append(ch)
+    else:
+        if not st or st.pop() != pair[ch]:
+            ok = False
+            break
+print(""YES"" if ok and not st else ""NO"")
+",1,True,([]{}),YES
+EZPY034,EZCS 原創,括號配對,"字串只含 ( ) [ ] { } 六種括號。請判斷括號是否正確配對且巢狀合法。
+輸入格式：
+一行，長度 1~100 的括號字串。
+輸出格式：
+一行，合法輸出 YES，否則輸出 NO。
+範例輸入：
+([]{})
+範例輸出：
+YES",2,Active,Python,"s = input().strip()
+pair = {"")"": ""("", ""]"": ""["", ""}"": ""{""}
+st = []
+ok = True
+for ch in s:
+    if ch in ""([{"":
+        st.append(ch)
+    else:
+        if not st or st.pop() != pair[ch]:
+            ok = False
+            break
+print(""YES"" if ok and not st else ""NO"")
+",2,True,([)],NO
+EZPY034,EZCS 原創,括號配對,"字串只含 ( ) [ ] { } 六種括號。請判斷括號是否正確配對且巢狀合法。
+輸入格式：
+一行，長度 1~100 的括號字串。
+輸出格式：
+一行，合法輸出 YES，否則輸出 NO。
+範例輸入：
+([]{})
+範例輸出：
+YES",2,Active,Python,"s = input().strip()
+pair = {"")"": ""("", ""]"": ""["", ""}"": ""{""}
+st = []
+ok = True
+for ch in s:
+    if ch in ""([{"":
+        st.append(ch)
+    else:
+        if not st or st.pop() != pair[ch]:
+            ok = False
+            break
+print(""YES"" if ok and not st else ""NO"")
+",3,False,((,NO
+EZPY034,EZCS 原創,括號配對,"字串只含 ( ) [ ] { } 六種括號。請判斷括號是否正確配對且巢狀合法。
+輸入格式：
+一行，長度 1~100 的括號字串。
+輸出格式：
+一行，合法輸出 YES，否則輸出 NO。
+範例輸入：
+([]{})
+範例輸出：
+YES",2,Active,Python,"s = input().strip()
+pair = {"")"": ""("", ""]"": ""["", ""}"": ""{""}
+st = []
+ok = True
+for ch in s:
+    if ch in ""([{"":
+        st.append(ch)
+    else:
+        if not st or st.pop() != pair[ch]:
+            ok = False
+            break
+print(""YES"" if ok and not st else ""NO"")
+",4,False,)(,NO
+EZPY034,EZCS 原創,括號配對,"字串只含 ( ) [ ] { } 六種括號。請判斷括號是否正確配對且巢狀合法。
+輸入格式：
+一行，長度 1~100 的括號字串。
+輸出格式：
+一行，合法輸出 YES，否則輸出 NO。
+範例輸入：
+([]{})
+範例輸出：
+YES",2,Active,Python,"s = input().strip()
+pair = {"")"": ""("", ""]"": ""["", ""}"": ""{""}
+st = []
+ok = True
+for ch in s:
+    if ch in ""([{"":
+        st.append(ch)
+    else:
+        if not st or st.pop() != pair[ch]:
+            ok = False
+            break
+print(""YES"" if ok and not st else ""NO"")
+",5,False,{[()()]},YES
+EZPY034,EZCS 原創,括號配對,"字串只含 ( ) [ ] { } 六種括號。請判斷括號是否正確配對且巢狀合法。
+輸入格式：
+一行，長度 1~100 的括號字串。
+輸出格式：
+一行，合法輸出 YES，否則輸出 NO。
+範例輸入：
+([]{})
+範例輸出：
+YES",2,Active,Python,"s = input().strip()
+pair = {"")"": ""("", ""]"": ""["", ""}"": ""{""}
+st = []
+ok = True
+for ch in s:
+    if ch in ""([{"":
+        st.append(ch)
+    else:
+        if not st or st.pop() != pair[ch]:
+            ok = False
+            break
+print(""YES"" if ok and not st else ""NO"")
+",6,False,],NO
+EZPY035,EZCS 原創,兩數和配對,"給定整數序列與目標值 t，請計算有多少組位置 i < j 滿足 a[i] + a[j] = t。
+輸入格式：
+第一行為 n（2 ≤ n ≤ 100）。
+第二行為 n 個整數。
+第三行為 t。
+輸出格式：
+一行，配對組數。
+範例輸入：
+5
+1 2 3 4 5
+6
+範例輸出：
+2",2,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+t = int(input())
+c = 0
+for i in range(n):
+    for j in range(i + 1, n):
+        if a[i] + a[j] == t:
+            c += 1
+print(c)
+",1,True,"5
+1 2 3 4 5
+6",2
+EZPY035,EZCS 原創,兩數和配對,"給定整數序列與目標值 t，請計算有多少組位置 i < j 滿足 a[i] + a[j] = t。
+輸入格式：
+第一行為 n（2 ≤ n ≤ 100）。
+第二行為 n 個整數。
+第三行為 t。
+輸出格式：
+一行，配對組數。
+範例輸入：
+5
+1 2 3 4 5
+6
+範例輸出：
+2",2,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+t = int(input())
+c = 0
+for i in range(n):
+    for j in range(i + 1, n):
+        if a[i] + a[j] == t:
+            c += 1
+print(c)
+",2,True,"4
+2 2 2 2
+4",6
+EZPY035,EZCS 原創,兩數和配對,"給定整數序列與目標值 t，請計算有多少組位置 i < j 滿足 a[i] + a[j] = t。
+輸入格式：
+第一行為 n（2 ≤ n ≤ 100）。
+第二行為 n 個整數。
+第三行為 t。
+輸出格式：
+一行，配對組數。
+範例輸入：
+5
+1 2 3 4 5
+6
+範例輸出：
+2",2,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+t = int(input())
+c = 0
+for i in range(n):
+    for j in range(i + 1, n):
+        if a[i] + a[j] == t:
+            c += 1
+print(c)
+",3,False,"3
+1 1 1
+5",0
+EZPY035,EZCS 原創,兩數和配對,"給定整數序列與目標值 t，請計算有多少組位置 i < j 滿足 a[i] + a[j] = t。
+輸入格式：
+第一行為 n（2 ≤ n ≤ 100）。
+第二行為 n 個整數。
+第三行為 t。
+輸出格式：
+一行，配對組數。
+範例輸入：
+5
+1 2 3 4 5
+6
+範例輸出：
+2",2,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+t = int(input())
+c = 0
+for i in range(n):
+    for j in range(i + 1, n):
+        if a[i] + a[j] == t:
+            c += 1
+print(c)
+",4,False,"6
+-1 1 0 0 2 -2
+0",3
+EZPY035,EZCS 原創,兩數和配對,"給定整數序列與目標值 t，請計算有多少組位置 i < j 滿足 a[i] + a[j] = t。
+輸入格式：
+第一行為 n（2 ≤ n ≤ 100）。
+第二行為 n 個整數。
+第三行為 t。
+輸出格式：
+一行，配對組數。
+範例輸入：
+5
+1 2 3 4 5
+6
+範例輸出：
+2",2,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+t = int(input())
+c = 0
+for i in range(n):
+    for j in range(i + 1, n):
+        if a[i] + a[j] == t:
+            c += 1
+print(c)
+",5,False,"2
+10 20
+30",1
+EZPY036,EZCS 原創,一年中的第幾天,"輸入西元年月日（保證為合法日期），請計算它是該年的第幾天。閏年規則：能被 4 整除且不能被 100 整除，或能被 400 整除。
+輸入格式：
+一行，三個整數 y m d。
+輸出格式：
+一行，第幾天。
+範例輸入：
+2024 3 1
+範例輸出：
+61",2,Active,Python,"y, m, d = map(int, input().split())
+days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0:
+    days[1] = 29
+print(sum(days[:m - 1]) + d)
+",1,True,2024 3 1,61
+EZPY036,EZCS 原創,一年中的第幾天,"輸入西元年月日（保證為合法日期），請計算它是該年的第幾天。閏年規則：能被 4 整除且不能被 100 整除，或能被 400 整除。
+輸入格式：
+一行，三個整數 y m d。
+輸出格式：
+一行，第幾天。
+範例輸入：
+2024 3 1
+範例輸出：
+61",2,Active,Python,"y, m, d = map(int, input().split())
+days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0:
+    days[1] = 29
+print(sum(days[:m - 1]) + d)
+",2,True,2023 3 1,60
+EZPY036,EZCS 原創,一年中的第幾天,"輸入西元年月日（保證為合法日期），請計算它是該年的第幾天。閏年規則：能被 4 整除且不能被 100 整除，或能被 400 整除。
+輸入格式：
+一行，三個整數 y m d。
+輸出格式：
+一行，第幾天。
+範例輸入：
+2024 3 1
+範例輸出：
+61",2,Active,Python,"y, m, d = map(int, input().split())
+days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0:
+    days[1] = 29
+print(sum(days[:m - 1]) + d)
+",3,False,2023 12 31,365
+EZPY036,EZCS 原創,一年中的第幾天,"輸入西元年月日（保證為合法日期），請計算它是該年的第幾天。閏年規則：能被 4 整除且不能被 100 整除，或能被 400 整除。
+輸入格式：
+一行，三個整數 y m d。
+輸出格式：
+一行，第幾天。
+範例輸入：
+2024 3 1
+範例輸出：
+61",2,Active,Python,"y, m, d = map(int, input().split())
+days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0:
+    days[1] = 29
+print(sum(days[:m - 1]) + d)
+",4,False,2000 12 31,366
+EZPY036,EZCS 原創,一年中的第幾天,"輸入西元年月日（保證為合法日期），請計算它是該年的第幾天。閏年規則：能被 4 整除且不能被 100 整除，或能被 400 整除。
+輸入格式：
+一行，三個整數 y m d。
+輸出格式：
+一行，第幾天。
+範例輸入：
+2024 3 1
+範例輸出：
+61",2,Active,Python,"y, m, d = map(int, input().split())
+days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0:
+    days[1] = 29
+print(sum(days[:m - 1]) + d)
+",5,False,1900 1 1,1
+EZPY036,EZCS 原創,一年中的第幾天,"輸入西元年月日（保證為合法日期），請計算它是該年的第幾天。閏年規則：能被 4 整除且不能被 100 整除，或能被 400 整除。
+輸入格式：
+一行，三個整數 y m d。
+輸出格式：
+一行，第幾天。
+範例輸入：
+2024 3 1
+範例輸出：
+61",2,Active,Python,"y, m, d = map(int, input().split())
+days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0:
+    days[1] = 29
+print(sum(days[:m - 1]) + d)
+",6,False,2100 3 1,60
+EZPY037,EZCS 原創,購物車結帳,"購物車有 n 項商品，每項有名稱、單價（整數）、數量。小計滿 1000 元打 9 折（90%），滿 5000 元打 8 折（80%），其餘不打折。應付金額 = 小計 × 折扣百分比 ÷ 100，並無條件捨去到整數。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「名稱 單價 數量」。
+輸出格式：
+第一行「小計：X」。
+第二行「折扣：Y%」（Y 為 100、90 或 80）。
+第三行「應付：Z」。
+範例輸入：
+2
+pen 15 10
+book 120 3
+範例輸出：
+小計：510
+折扣：100%
+應付：510",2,Active,Python,"n = int(input())
+total = 0
+for _ in range(n):
+    name, price, qty = input().split()
+    total += int(price) * int(qty)
+pct = 80 if total >= 5000 else 90 if total >= 1000 else 100
+print(f""小計：{total}"")
+print(f""折扣：{pct}%"")
+print(f""應付：{total * pct // 100}"")
+",1,True,"2
+pen 15 10
+book 120 3","小計：510
+折扣：100%
+應付：510"
+EZPY037,EZCS 原創,購物車結帳,"購物車有 n 項商品，每項有名稱、單價（整數）、數量。小計滿 1000 元打 9 折（90%），滿 5000 元打 8 折（80%），其餘不打折。應付金額 = 小計 × 折扣百分比 ÷ 100，並無條件捨去到整數。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「名稱 單價 數量」。
+輸出格式：
+第一行「小計：X」。
+第二行「折扣：Y%」（Y 為 100、90 或 80）。
+第三行「應付：Z」。
+範例輸入：
+2
+pen 15 10
+book 120 3
+範例輸出：
+小計：510
+折扣：100%
+應付：510",2,Active,Python,"n = int(input())
+total = 0
+for _ in range(n):
+    name, price, qty = input().split()
+    total += int(price) * int(qty)
+pct = 80 if total >= 5000 else 90 if total >= 1000 else 100
+print(f""小計：{total}"")
+print(f""折扣：{pct}%"")
+print(f""應付：{total * pct // 100}"")
+",2,True,"1
+laptop 25000 1","小計：25000
+折扣：80%
+應付：20000"
+EZPY037,EZCS 原創,購物車結帳,"購物車有 n 項商品，每項有名稱、單價（整數）、數量。小計滿 1000 元打 9 折（90%），滿 5000 元打 8 折（80%），其餘不打折。應付金額 = 小計 × 折扣百分比 ÷ 100，並無條件捨去到整數。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「名稱 單價 數量」。
+輸出格式：
+第一行「小計：X」。
+第二行「折扣：Y%」（Y 為 100、90 或 80）。
+第三行「應付：Z」。
+範例輸入：
+2
+pen 15 10
+book 120 3
+範例輸出：
+小計：510
+折扣：100%
+應付：510",2,Active,Python,"n = int(input())
+total = 0
+for _ in range(n):
+    name, price, qty = input().split()
+    total += int(price) * int(qty)
+pct = 80 if total >= 5000 else 90 if total >= 1000 else 100
+print(f""小計：{total}"")
+print(f""折扣：{pct}%"")
+print(f""應付：{total * pct // 100}"")
+",3,False,"3
+a 333 1
+b 333 1
+c 333 1","小計：999
+折扣：100%
+應付：999"
+EZPY037,EZCS 原創,購物車結帳,"購物車有 n 項商品，每項有名稱、單價（整數）、數量。小計滿 1000 元打 9 折（90%），滿 5000 元打 8 折（80%），其餘不打折。應付金額 = 小計 × 折扣百分比 ÷ 100，並無條件捨去到整數。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「名稱 單價 數量」。
+輸出格式：
+第一行「小計：X」。
+第二行「折扣：Y%」（Y 為 100、90 或 80）。
+第三行「應付：Z」。
+範例輸入：
+2
+pen 15 10
+book 120 3
+範例輸出：
+小計：510
+折扣：100%
+應付：510",2,Active,Python,"n = int(input())
+total = 0
+for _ in range(n):
+    name, price, qty = input().split()
+    total += int(price) * int(qty)
+pct = 80 if total >= 5000 else 90 if total >= 1000 else 100
+print(f""小計：{total}"")
+print(f""折扣：{pct}%"")
+print(f""應付：{total * pct // 100}"")
+",4,False,"2
+gum 7 3
+mug 99 1","小計：120
+折扣：100%
+應付：120"
+EZPY037,EZCS 原創,購物車結帳,"購物車有 n 項商品，每項有名稱、單價（整數）、數量。小計滿 1000 元打 9 折（90%），滿 5000 元打 8 折（80%），其餘不打折。應付金額 = 小計 × 折扣百分比 ÷ 100，並無條件捨去到整數。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「名稱 單價 數量」。
+輸出格式：
+第一行「小計：X」。
+第二行「折扣：Y%」（Y 為 100、90 或 80）。
+第三行「應付：Z」。
+範例輸入：
+2
+pen 15 10
+book 120 3
+範例輸出：
+小計：510
+折扣：100%
+應付：510",2,Active,Python,"n = int(input())
+total = 0
+for _ in range(n):
+    name, price, qty = input().split()
+    total += int(price) * int(qty)
+pct = 80 if total >= 5000 else 90 if total >= 1000 else 100
+print(f""小計：{total}"")
+print(f""折扣：{pct}%"")
+print(f""應付：{total * pct // 100}"")
+",5,False,"1
+box 1000 1","小計：1000
+折扣：90%
+應付：900"
+EZPY038,EZCS 原創,對齊成績表,"輸入 n 位學生的英文姓名與分數，請輸出對齊的成績表：姓名靠左、佔 8 格，接著「|」，分數靠右、佔 5 格。最後多一列 Total，顯示分數總和，格式相同。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「姓名 分數」（姓名僅含英文字母，不超過 8 字）。
+輸出格式：
+n + 1 行，格式為 f""{姓名:<8}|{分數:>5}""。
+範例輸入：
+2
+Amy 90
+Bob 7
+範例輸出：
+Amy     |   90
+Bob     |    7
+Total   |   97",2,Active,Python,"n = int(input())
+t = 0
+for _ in range(n):
+    name, sc = input().split()
+    t += int(sc)
+    print(f""{name:<8}|{int(sc):>5}"")
+print(f""{'Total':<8}|{t:>5}"")
+",1,True,"2
+Amy 90
+Bob 7","Amy     |   90
+Bob     |    7
+Total   |   97"
+EZPY038,EZCS 原創,對齊成績表,"輸入 n 位學生的英文姓名與分數，請輸出對齊的成績表：姓名靠左、佔 8 格，接著「|」，分數靠右、佔 5 格。最後多一列 Total，顯示分數總和，格式相同。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「姓名 分數」（姓名僅含英文字母，不超過 8 字）。
+輸出格式：
+n + 1 行，格式為 f""{姓名:<8}|{分數:>5}""。
+範例輸入：
+2
+Amy 90
+Bob 7
+範例輸出：
+Amy     |   90
+Bob     |    7
+Total   |   97",2,Active,Python,"n = int(input())
+t = 0
+for _ in range(n):
+    name, sc = input().split()
+    t += int(sc)
+    print(f""{name:<8}|{int(sc):>5}"")
+print(f""{'Total':<8}|{t:>5}"")
+",2,True,"1
+Christop 100","Christop|  100
+Total   |  100"
+EZPY038,EZCS 原創,對齊成績表,"輸入 n 位學生的英文姓名與分數，請輸出對齊的成績表：姓名靠左、佔 8 格，接著「|」，分數靠右、佔 5 格。最後多一列 Total，顯示分數總和，格式相同。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「姓名 分數」（姓名僅含英文字母，不超過 8 字）。
+輸出格式：
+n + 1 行，格式為 f""{姓名:<8}|{分數:>5}""。
+範例輸入：
+2
+Amy 90
+Bob 7
+範例輸出：
+Amy     |   90
+Bob     |    7
+Total   |   97",2,Active,Python,"n = int(input())
+t = 0
+for _ in range(n):
+    name, sc = input().split()
+    t += int(sc)
+    print(f""{name:<8}|{int(sc):>5}"")
+print(f""{'Total':<8}|{t:>5}"")
+",3,False,"3
+A 1
+B 22
+C 333","A       |    1
+B       |   22
+C       |  333
+Total   |  356"
+EZPY038,EZCS 原創,對齊成績表,"輸入 n 位學生的英文姓名與分數，請輸出對齊的成績表：姓名靠左、佔 8 格，接著「|」，分數靠右、佔 5 格。最後多一列 Total，顯示分數總和，格式相同。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「姓名 分數」（姓名僅含英文字母，不超過 8 字）。
+輸出格式：
+n + 1 行，格式為 f""{姓名:<8}|{分數:>5}""。
+範例輸入：
+2
+Amy 90
+Bob 7
+範例輸出：
+Amy     |   90
+Bob     |    7
+Total   |   97",2,Active,Python,"n = int(input())
+t = 0
+for _ in range(n):
+    name, sc = input().split()
+    t += int(sc)
+    print(f""{name:<8}|{int(sc):>5}"")
+print(f""{'Total':<8}|{t:>5}"")
+",4,False,"2
+Zed 0
+Yan 45","Zed     |    0
+Yan     |   45
+Total   |   45"
+EZPY039,EZCS 原創,眾數,"給定整數序列，請找出出現次數最多的數值（眾數）。若有多個，輸出其中最小的。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，眾數與其出現次數，以空白分隔。
+範例輸入：
+6
+1 2 2 3 3 4
+範例輸出：
+2 2",2,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+cnt = {}
+for x in a:
+    cnt[x] = cnt.get(x, 0) + 1
+best = max(cnt.values())
+print(min(k for k, v in cnt.items() if v == best), best)
+",1,True,"6
+1 2 2 3 3 4",2 2
+EZPY039,EZCS 原創,眾數,"給定整數序列，請找出出現次數最多的數值（眾數）。若有多個，輸出其中最小的。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，眾數與其出現次數，以空白分隔。
+範例輸入：
+6
+1 2 2 3 3 4
+範例輸出：
+2 2",2,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+cnt = {}
+for x in a:
+    cnt[x] = cnt.get(x, 0) + 1
+best = max(cnt.values())
+print(min(k for k, v in cnt.items() if v == best), best)
+",2,True,"4
+5 5 5 1",5 3
+EZPY039,EZCS 原創,眾數,"給定整數序列，請找出出現次數最多的數值（眾數）。若有多個，輸出其中最小的。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，眾數與其出現次數，以空白分隔。
+範例輸入：
+6
+1 2 2 3 3 4
+範例輸出：
+2 2",2,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+cnt = {}
+for x in a:
+    cnt[x] = cnt.get(x, 0) + 1
+best = max(cnt.values())
+print(min(k for k, v in cnt.items() if v == best), best)
+",3,False,"3
+-1 -2 -3",-3 1
+EZPY039,EZCS 原創,眾數,"給定整數序列，請找出出現次數最多的數值（眾數）。若有多個，輸出其中最小的。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，眾數與其出現次數，以空白分隔。
+範例輸入：
+6
+1 2 2 3 3 4
+範例輸出：
+2 2",2,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+cnt = {}
+for x in a:
+    cnt[x] = cnt.get(x, 0) + 1
+best = max(cnt.values())
+print(min(k for k, v in cnt.items() if v == best), best)
+",4,False,"7
+9 9 8 8 7 7 7",7 3
+EZPY039,EZCS 原創,眾數,"給定整數序列，請找出出現次數最多的數值（眾數）。若有多個，輸出其中最小的。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 100）。
+第二行為 n 個整數。
+輸出格式：
+一行，眾數與其出現次數，以空白分隔。
+範例輸入：
+6
+1 2 2 3 3 4
+範例輸出：
+2 2",2,Active,Python,"n = int(input())
+a = list(map(int, input().split()))
+cnt = {}
+for x in a:
+    cnt[x] = cnt.get(x, 0) + 1
+best = max(cnt.values())
+print(min(k for k, v in cnt.items() if v == best), best)
+",5,False,"1
+42",42 1
+EZPY040,EZCS 原創,羅馬數字轉換,"請把羅馬數字（I=1, V=5, X=10, L=50, C=100, D=500, M=1000）轉成整數。若小符號在大符號左邊，則為減法，例如 IV = 4、XC = 90。
+輸入格式：
+一行，一個合法的羅馬數字（對應 1~3999）。
+輸出格式：
+一行，對應的整數。
+範例輸入：
+III
+範例輸出：
+3",2,Active,Python,"v = {""I"": 1, ""V"": 5, ""X"": 10, ""L"": 50, ""C"": 100, ""D"": 500, ""M"": 1000}
+s = input().strip()
+t = 0
+for i, ch in enumerate(s):
+    if i + 1 < len(s) and v[ch] < v[s[i + 1]]:
+        t -= v[ch]
+    else:
+        t += v[ch]
+print(t)
+",1,True,III,3
+EZPY040,EZCS 原創,羅馬數字轉換,"請把羅馬數字（I=1, V=5, X=10, L=50, C=100, D=500, M=1000）轉成整數。若小符號在大符號左邊，則為減法，例如 IV = 4、XC = 90。
+輸入格式：
+一行，一個合法的羅馬數字（對應 1~3999）。
+輸出格式：
+一行，對應的整數。
+範例輸入：
+III
+範例輸出：
+3",2,Active,Python,"v = {""I"": 1, ""V"": 5, ""X"": 10, ""L"": 50, ""C"": 100, ""D"": 500, ""M"": 1000}
+s = input().strip()
+t = 0
+for i, ch in enumerate(s):
+    if i + 1 < len(s) and v[ch] < v[s[i + 1]]:
+        t -= v[ch]
+    else:
+        t += v[ch]
+print(t)
+",2,True,IV,4
+EZPY040,EZCS 原創,羅馬數字轉換,"請把羅馬數字（I=1, V=5, X=10, L=50, C=100, D=500, M=1000）轉成整數。若小符號在大符號左邊，則為減法，例如 IV = 4、XC = 90。
+輸入格式：
+一行，一個合法的羅馬數字（對應 1~3999）。
+輸出格式：
+一行，對應的整數。
+範例輸入：
+III
+範例輸出：
+3",2,Active,Python,"v = {""I"": 1, ""V"": 5, ""X"": 10, ""L"": 50, ""C"": 100, ""D"": 500, ""M"": 1000}
+s = input().strip()
+t = 0
+for i, ch in enumerate(s):
+    if i + 1 < len(s) and v[ch] < v[s[i + 1]]:
+        t -= v[ch]
+    else:
+        t += v[ch]
+print(t)
+",3,False,LVIII,58
+EZPY040,EZCS 原創,羅馬數字轉換,"請把羅馬數字（I=1, V=5, X=10, L=50, C=100, D=500, M=1000）轉成整數。若小符號在大符號左邊，則為減法，例如 IV = 4、XC = 90。
+輸入格式：
+一行，一個合法的羅馬數字（對應 1~3999）。
+輸出格式：
+一行，對應的整數。
+範例輸入：
+III
+範例輸出：
+3",2,Active,Python,"v = {""I"": 1, ""V"": 5, ""X"": 10, ""L"": 50, ""C"": 100, ""D"": 500, ""M"": 1000}
+s = input().strip()
+t = 0
+for i, ch in enumerate(s):
+    if i + 1 < len(s) and v[ch] < v[s[i + 1]]:
+        t -= v[ch]
+    else:
+        t += v[ch]
+print(t)
+",4,False,MCMXCIV,1994
+EZPY040,EZCS 原創,羅馬數字轉換,"請把羅馬數字（I=1, V=5, X=10, L=50, C=100, D=500, M=1000）轉成整數。若小符號在大符號左邊，則為減法，例如 IV = 4、XC = 90。
+輸入格式：
+一行，一個合法的羅馬數字（對應 1~3999）。
+輸出格式：
+一行，對應的整數。
+範例輸入：
+III
+範例輸出：
+3",2,Active,Python,"v = {""I"": 1, ""V"": 5, ""X"": 10, ""L"": 50, ""C"": 100, ""D"": 500, ""M"": 1000}
+s = input().strip()
+t = 0
+for i, ch in enumerate(s):
+    if i + 1 < len(s) and v[ch] < v[s[i + 1]]:
+        t -= v[ch]
+    else:
+        t += v[ch]
+print(t)
+",5,False,MMMCMXCIX,3999
+EZPY040,EZCS 原創,羅馬數字轉換,"請把羅馬數字（I=1, V=5, X=10, L=50, C=100, D=500, M=1000）轉成整數。若小符號在大符號左邊，則為減法，例如 IV = 4、XC = 90。
+輸入格式：
+一行，一個合法的羅馬數字（對應 1~3999）。
+輸出格式：
+一行，對應的整數。
+範例輸入：
+III
+範例輸出：
+3",2,Active,Python,"v = {""I"": 1, ""V"": 5, ""X"": 10, ""L"": 50, ""C"": 100, ""D"": 500, ""M"": 1000}
+s = input().strip()
+t = 0
+for i, ch in enumerate(s):
+    if i + 1 < len(s) and v[ch] < v[s[i + 1]]:
+        t -= v[ch]
+    else:
+        t += v[ch]
+print(t)
+",6,False,XL,40
+EZPY041,EZCS 原創,簡易銀行帳戶,"模擬一個帳戶。第一行給初始餘額。指令有：DEPOSIT x（存入 x）、WITHDRAW x（提領 x，每次成功提領另收手續費 1 元；若餘額 < x + 1 則輸出 INSUFFICIENT 且餘額不變）、QUERY（輸出目前餘額）、END（結束，輸出「FINAL 餘額」）。
+輸入格式：
+第一行為初始餘額（非負整數）。
+之後每行一個指令，直到 END。
+輸出格式：
+QUERY 與提領失敗時各輸出一行；結束時輸出 FINAL 後接一個空白與最終餘額。
+範例輸入：
+100
+DEPOSIT 50
+QUERY
+WITHDRAW 100
+QUERY
+END
+範例輸出：
+150
+49
+FINAL 49",3,Active,Python,"bal = int(input())
+while True:
+    p = input().split()
+    if p[0] == ""END"":
+        print(""FINAL"", bal)
+        break
+    elif p[0] == ""DEPOSIT"":
+        bal += int(p[1])
+    elif p[0] == ""WITHDRAW"":
+        x = int(p[1])
+        if bal >= x + 1:
+            bal -= x + 1
+        else:
+            print(""INSUFFICIENT"")
+    else:
+        print(bal)
+",1,True,"100
+DEPOSIT 50
+QUERY
+WITHDRAW 100
+QUERY
+END","150
+49
+FINAL 49"
+EZPY041,EZCS 原創,簡易銀行帳戶,"模擬一個帳戶。第一行給初始餘額。指令有：DEPOSIT x（存入 x）、WITHDRAW x（提領 x，每次成功提領另收手續費 1 元；若餘額 < x + 1 則輸出 INSUFFICIENT 且餘額不變）、QUERY（輸出目前餘額）、END（結束，輸出「FINAL 餘額」）。
+輸入格式：
+第一行為初始餘額（非負整數）。
+之後每行一個指令，直到 END。
+輸出格式：
+QUERY 與提領失敗時各輸出一行；結束時輸出 FINAL 後接一個空白與最終餘額。
+範例輸入：
+100
+DEPOSIT 50
+QUERY
+WITHDRAW 100
+QUERY
+END
+範例輸出：
+150
+49
+FINAL 49",3,Active,Python,"bal = int(input())
+while True:
+    p = input().split()
+    if p[0] == ""END"":
+        print(""FINAL"", bal)
+        break
+    elif p[0] == ""DEPOSIT"":
+        bal += int(p[1])
+    elif p[0] == ""WITHDRAW"":
+        x = int(p[1])
+        if bal >= x + 1:
+            bal -= x + 1
+        else:
+            print(""INSUFFICIENT"")
+    else:
+        print(bal)
+",2,True,"10
+WITHDRAW 10
+WITHDRAW 9
+QUERY
+END","INSUFFICIENT
+0
+FINAL 0"
+EZPY041,EZCS 原創,簡易銀行帳戶,"模擬一個帳戶。第一行給初始餘額。指令有：DEPOSIT x（存入 x）、WITHDRAW x（提領 x，每次成功提領另收手續費 1 元；若餘額 < x + 1 則輸出 INSUFFICIENT 且餘額不變）、QUERY（輸出目前餘額）、END（結束，輸出「FINAL 餘額」）。
+輸入格式：
+第一行為初始餘額（非負整數）。
+之後每行一個指令，直到 END。
+輸出格式：
+QUERY 與提領失敗時各輸出一行；結束時輸出 FINAL 後接一個空白與最終餘額。
+範例輸入：
+100
+DEPOSIT 50
+QUERY
+WITHDRAW 100
+QUERY
+END
+範例輸出：
+150
+49
+FINAL 49",3,Active,Python,"bal = int(input())
+while True:
+    p = input().split()
+    if p[0] == ""END"":
+        print(""FINAL"", bal)
+        break
+    elif p[0] == ""DEPOSIT"":
+        bal += int(p[1])
+    elif p[0] == ""WITHDRAW"":
+        x = int(p[1])
+        if bal >= x + 1:
+            bal -= x + 1
+        else:
+            print(""INSUFFICIENT"")
+    else:
+        print(bal)
+",3,False,"0
+END",FINAL 0
+EZPY041,EZCS 原創,簡易銀行帳戶,"模擬一個帳戶。第一行給初始餘額。指令有：DEPOSIT x（存入 x）、WITHDRAW x（提領 x，每次成功提領另收手續費 1 元；若餘額 < x + 1 則輸出 INSUFFICIENT 且餘額不變）、QUERY（輸出目前餘額）、END（結束，輸出「FINAL 餘額」）。
+輸入格式：
+第一行為初始餘額（非負整數）。
+之後每行一個指令，直到 END。
+輸出格式：
+QUERY 與提領失敗時各輸出一行；結束時輸出 FINAL 後接一個空白與最終餘額。
+範例輸入：
+100
+DEPOSIT 50
+QUERY
+WITHDRAW 100
+QUERY
+END
+範例輸出：
+150
+49
+FINAL 49",3,Active,Python,"bal = int(input())
+while True:
+    p = input().split()
+    if p[0] == ""END"":
+        print(""FINAL"", bal)
+        break
+    elif p[0] == ""DEPOSIT"":
+        bal += int(p[1])
+    elif p[0] == ""WITHDRAW"":
+        x = int(p[1])
+        if bal >= x + 1:
+            bal -= x + 1
+        else:
+            print(""INSUFFICIENT"")
+    else:
+        print(bal)
+",4,False,"500
+WITHDRAW 100
+WITHDRAW 100
+WITHDRAW 300
+DEPOSIT 1
+WITHDRAW 300
+END","INSUFFICIENT
+INSUFFICIENT
+FINAL 299"
+EZPY042,EZCS 原創,整數算式求值,"輸入一個只含非負整數、+、-、* 與空白的算式，請依「先乘後加減、同級由左而右」的規則計算結果。請勿使用 eval。
+輸入格式：
+一行，算式長度不超過 100，整數不超過 10000，保證合法。
+輸出格式：
+一行，計算結果（整數，可能為負）。
+範例輸入：
+2 + 3 * 4
+範例輸出：
+14",3,Active,Python,"toks = input().split()
+terms = []
+sign = 1
+i = 0
+cur = int(toks[0])
+i = 1
+while i < len(toks):
+    op = toks[i]
+    nxt = int(toks[i + 1])
+    if op == ""*"":
+        cur *= nxt
+    else:
+        terms.append(sign * cur)
+        sign = 1 if op == ""+"" else -1
+        cur = nxt
+    i += 2
+terms.append(sign * cur)
+print(sum(terms))
+",1,True,2 + 3 * 4,14
+EZPY042,EZCS 原創,整數算式求值,"輸入一個只含非負整數、+、-、* 與空白的算式，請依「先乘後加減、同級由左而右」的規則計算結果。請勿使用 eval。
+輸入格式：
+一行，算式長度不超過 100，整數不超過 10000，保證合法。
+輸出格式：
+一行，計算結果（整數，可能為負）。
+範例輸入：
+2 + 3 * 4
+範例輸出：
+14",3,Active,Python,"toks = input().split()
+terms = []
+sign = 1
+i = 0
+cur = int(toks[0])
+i = 1
+while i < len(toks):
+    op = toks[i]
+    nxt = int(toks[i + 1])
+    if op == ""*"":
+        cur *= nxt
+    else:
+        terms.append(sign * cur)
+        sign = 1 if op == ""+"" else -1
+        cur = nxt
+    i += 2
+terms.append(sign * cur)
+print(sum(terms))
+",2,True,10 - 2 * 3 - 1,3
+EZPY042,EZCS 原創,整數算式求值,"輸入一個只含非負整數、+、-、* 與空白的算式，請依「先乘後加減、同級由左而右」的規則計算結果。請勿使用 eval。
+輸入格式：
+一行，算式長度不超過 100，整數不超過 10000，保證合法。
+輸出格式：
+一行，計算結果（整數，可能為負）。
+範例輸入：
+2 + 3 * 4
+範例輸出：
+14",3,Active,Python,"toks = input().split()
+terms = []
+sign = 1
+i = 0
+cur = int(toks[0])
+i = 1
+while i < len(toks):
+    op = toks[i]
+    nxt = int(toks[i + 1])
+    if op == ""*"":
+        cur *= nxt
+    else:
+        terms.append(sign * cur)
+        sign = 1 if op == ""+"" else -1
+        cur = nxt
+    i += 2
+terms.append(sign * cur)
+print(sum(terms))
+",3,False,5,5
+EZPY042,EZCS 原創,整數算式求值,"輸入一個只含非負整數、+、-、* 與空白的算式，請依「先乘後加減、同級由左而右」的規則計算結果。請勿使用 eval。
+輸入格式：
+一行，算式長度不超過 100，整數不超過 10000，保證合法。
+輸出格式：
+一行，計算結果（整數，可能為負）。
+範例輸入：
+2 + 3 * 4
+範例輸出：
+14",3,Active,Python,"toks = input().split()
+terms = []
+sign = 1
+i = 0
+cur = int(toks[0])
+i = 1
+while i < len(toks):
+    op = toks[i]
+    nxt = int(toks[i + 1])
+    if op == ""*"":
+        cur *= nxt
+    else:
+        terms.append(sign * cur)
+        sign = 1 if op == ""+"" else -1
+        cur = nxt
+    i += 2
+terms.append(sign * cur)
+print(sum(terms))
+",4,False,2 * 3 * 4 - 5 * 6,-6
+EZPY042,EZCS 原創,整數算式求值,"輸入一個只含非負整數、+、-、* 與空白的算式，請依「先乘後加減、同級由左而右」的規則計算結果。請勿使用 eval。
+輸入格式：
+一行，算式長度不超過 100，整數不超過 10000，保證合法。
+輸出格式：
+一行，計算結果（整數，可能為負）。
+範例輸入：
+2 + 3 * 4
+範例輸出：
+14",3,Active,Python,"toks = input().split()
+terms = []
+sign = 1
+i = 0
+cur = int(toks[0])
+i = 1
+while i < len(toks):
+    op = toks[i]
+    nxt = int(toks[i + 1])
+    if op == ""*"":
+        cur *= nxt
+    else:
+        terms.append(sign * cur)
+        sign = 1 if op == ""+"" else -1
+        cur = nxt
+    i += 2
+terms.append(sign * cur)
+print(sum(terms))
+",5,False,1 - 10 * 10,-99
+EZPY042,EZCS 原創,整數算式求值,"輸入一個只含非負整數、+、-、* 與空白的算式，請依「先乘後加減、同級由左而右」的規則計算結果。請勿使用 eval。
+輸入格式：
+一行，算式長度不超過 100，整數不超過 10000，保證合法。
+輸出格式：
+一行，計算結果（整數，可能為負）。
+範例輸入：
+2 + 3 * 4
+範例輸出：
+14",3,Active,Python,"toks = input().split()
+terms = []
+sign = 1
+i = 0
+cur = int(toks[0])
+i = 1
+while i < len(toks):
+    op = toks[i]
+    nxt = int(toks[i + 1])
+    if op == ""*"":
+        cur *= nxt
+    else:
+        terms.append(sign * cur)
+        sign = 1 if op == ""+"" else -1
+        cur = nxt
+    i += 2
+terms.append(sign * cur)
+print(sum(terms))
+",6,False,7 * 0 + 9,9
+EZPY043,EZCS 原創,最長不重複子字串,"給定字串，請找出其中不含重複字元的最長連續子字串的長度。
+輸入格式：
+一行，長度 1~200 的字串，不含空白。
+輸出格式：
+一行，最長長度。
+範例輸入：
+abcabcbb
+範例輸出：
+3",3,Active,Python,"s = input().strip()
+last = {}
+start = 0
+best = 0
+for i, ch in enumerate(s):
+    if ch in last and last[ch] >= start:
+        start = last[ch] + 1
+    last[ch] = i
+    best = max(best, i - start + 1)
+print(best)
+",1,True,abcabcbb,3
+EZPY043,EZCS 原創,最長不重複子字串,"給定字串，請找出其中不含重複字元的最長連續子字串的長度。
+輸入格式：
+一行，長度 1~200 的字串，不含空白。
+輸出格式：
+一行，最長長度。
+範例輸入：
+abcabcbb
+範例輸出：
+3",3,Active,Python,"s = input().strip()
+last = {}
+start = 0
+best = 0
+for i, ch in enumerate(s):
+    if ch in last and last[ch] >= start:
+        start = last[ch] + 1
+    last[ch] = i
+    best = max(best, i - start + 1)
+print(best)
+",2,True,bbbbb,1
+EZPY043,EZCS 原創,最長不重複子字串,"給定字串，請找出其中不含重複字元的最長連續子字串的長度。
+輸入格式：
+一行，長度 1~200 的字串，不含空白。
+輸出格式：
+一行，最長長度。
+範例輸入：
+abcabcbb
+範例輸出：
+3",3,Active,Python,"s = input().strip()
+last = {}
+start = 0
+best = 0
+for i, ch in enumerate(s):
+    if ch in last and last[ch] >= start:
+        start = last[ch] + 1
+    last[ch] = i
+    best = max(best, i - start + 1)
+print(best)
+",3,False,pwwkew,3
+EZPY043,EZCS 原創,最長不重複子字串,"給定字串，請找出其中不含重複字元的最長連續子字串的長度。
+輸入格式：
+一行，長度 1~200 的字串，不含空白。
+輸出格式：
+一行，最長長度。
+範例輸入：
+abcabcbb
+範例輸出：
+3",3,Active,Python,"s = input().strip()
+last = {}
+start = 0
+best = 0
+for i, ch in enumerate(s):
+    if ch in last and last[ch] >= start:
+        start = last[ch] + 1
+    last[ch] = i
+    best = max(best, i - start + 1)
+print(best)
+",4,False,a,1
+EZPY043,EZCS 原創,最長不重複子字串,"給定字串，請找出其中不含重複字元的最長連續子字串的長度。
+輸入格式：
+一行，長度 1~200 的字串，不含空白。
+輸出格式：
+一行，最長長度。
+範例輸入：
+abcabcbb
+範例輸出：
+3",3,Active,Python,"s = input().strip()
+last = {}
+start = 0
+best = 0
+for i, ch in enumerate(s):
+    if ch in last and last[ch] >= start:
+        start = last[ch] + 1
+    last[ch] = i
+    best = max(best, i - start + 1)
+print(best)
+",5,False,abcdef,6
+EZPY043,EZCS 原創,最長不重複子字串,"給定字串，請找出其中不含重複字元的最長連續子字串的長度。
+輸入格式：
+一行，長度 1~200 的字串，不含空白。
+輸出格式：
+一行，最長長度。
+範例輸入：
+abcabcbb
+範例輸出：
+3",3,Active,Python,"s = input().strip()
+last = {}
+start = 0
+best = 0
+for i, ch in enumerate(s):
+    if ch in last and last[ch] >= start:
+        start = last[ch] + 1
+    last[ch] = i
+    best = max(best, i - start + 1)
+print(best)
+",6,False,abba,2
+EZPY044,EZCS 原創,字母異位詞分組,"若兩個單字的字母組成相同（僅順序不同），稱為異位詞。請把輸入單字分組。每組內單字由小到大排序（字典序），各組之間依組內第一個單字由小到大排序。重複的單字視為不同個體，皆保留。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+第二行為 n 個小寫英文單字，以空白分隔。
+輸出格式：
+每組一行，單字以空白分隔。
+範例輸入：
+6
+eat tea tan ate nat bat
+範例輸出：
+ate eat tea
+bat
+nat tan",3,Active,Python,"n = int(input())
+words = input().split()
+g = {}
+for w in words:
+    g.setdefault("""".join(sorted(w)), []).append(w)
+groups = [sorted(v) for v in g.values()]
+groups.sort(key=lambda x: x[0])
+for x in groups:
+    print(*x)
+",1,True,"6
+eat tea tan ate nat bat","ate eat tea
+bat
+nat tan"
+EZPY044,EZCS 原創,字母異位詞分組,"若兩個單字的字母組成相同（僅順序不同），稱為異位詞。請把輸入單字分組。每組內單字由小到大排序（字典序），各組之間依組內第一個單字由小到大排序。重複的單字視為不同個體，皆保留。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+第二行為 n 個小寫英文單字，以空白分隔。
+輸出格式：
+每組一行，單字以空白分隔。
+範例輸入：
+6
+eat tea tan ate nat bat
+範例輸出：
+ate eat tea
+bat
+nat tan",3,Active,Python,"n = int(input())
+words = input().split()
+g = {}
+for w in words:
+    g.setdefault("""".join(sorted(w)), []).append(w)
+groups = [sorted(v) for v in g.values()]
+groups.sort(key=lambda x: x[0])
+for x in groups:
+    print(*x)
+",2,True,"3
+abc abc cba",abc abc cba
+EZPY044,EZCS 原創,字母異位詞分組,"若兩個單字的字母組成相同（僅順序不同），稱為異位詞。請把輸入單字分組。每組內單字由小到大排序（字典序），各組之間依組內第一個單字由小到大排序。重複的單字視為不同個體，皆保留。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+第二行為 n 個小寫英文單字，以空白分隔。
+輸出格式：
+每組一行，單字以空白分隔。
+範例輸入：
+6
+eat tea tan ate nat bat
+範例輸出：
+ate eat tea
+bat
+nat tan",3,Active,Python,"n = int(input())
+words = input().split()
+g = {}
+for w in words:
+    g.setdefault("""".join(sorted(w)), []).append(w)
+groups = [sorted(v) for v in g.values()]
+groups.sort(key=lambda x: x[0])
+for x in groups:
+    print(*x)
+",3,False,"1
+z",z
+EZPY044,EZCS 原創,字母異位詞分組,"若兩個單字的字母組成相同（僅順序不同），稱為異位詞。請把輸入單字分組。每組內單字由小到大排序（字典序），各組之間依組內第一個單字由小到大排序。重複的單字視為不同個體，皆保留。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+第二行為 n 個小寫英文單字，以空白分隔。
+輸出格式：
+每組一行，單字以空白分隔。
+範例輸入：
+6
+eat tea tan ate nat bat
+範例輸出：
+ate eat tea
+bat
+nat tan",3,Active,Python,"n = int(input())
+words = input().split()
+g = {}
+for w in words:
+    g.setdefault("""".join(sorted(w)), []).append(w)
+groups = [sorted(v) for v in g.values()]
+groups.sort(key=lambda x: x[0])
+for x in groups:
+    print(*x)
+",4,False,"5
+listen silent enlist google gogole","enlist listen silent
+gogole google"
+EZPY045,EZCS 原創,螺旋矩陣,"輸入 n，請產生 n × n 矩陣，從左上角開始以順時針螺旋方式依序填入 1, 2, ..., n²，並輸出矩陣。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 10）。
+輸出格式：
+n 行，每行 n 個整數，以一個空白分隔。
+範例輸入：
+3
+範例輸出：
+1 2 3
+8 9 4
+7 6 5",3,Active,Python,"n = int(input())
+m = [[0] * n for _ in range(n)]
+dr = [0, 1, 0, -1]
+dc = [1, 0, -1, 0]
+r = c = d = 0
+for v in range(1, n * n + 1):
+    m[r][c] = v
+    nr, nc = r + dr[d], c + dc[d]
+    if not (0 <= nr < n and 0 <= nc < n and m[nr][nc] == 0):
+        d = (d + 1) % 4
+        nr, nc = r + dr[d], c + dc[d]
+    r, c = nr, nc
+for row in m:
+    print(*row)
+",1,True,3,"1 2 3
+8 9 4
+7 6 5"
+EZPY045,EZCS 原創,螺旋矩陣,"輸入 n，請產生 n × n 矩陣，從左上角開始以順時針螺旋方式依序填入 1, 2, ..., n²，並輸出矩陣。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 10）。
+輸出格式：
+n 行，每行 n 個整數，以一個空白分隔。
+範例輸入：
+3
+範例輸出：
+1 2 3
+8 9 4
+7 6 5",3,Active,Python,"n = int(input())
+m = [[0] * n for _ in range(n)]
+dr = [0, 1, 0, -1]
+dc = [1, 0, -1, 0]
+r = c = d = 0
+for v in range(1, n * n + 1):
+    m[r][c] = v
+    nr, nc = r + dr[d], c + dc[d]
+    if not (0 <= nr < n and 0 <= nc < n and m[nr][nc] == 0):
+        d = (d + 1) % 4
+        nr, nc = r + dr[d], c + dc[d]
+    r, c = nr, nc
+for row in m:
+    print(*row)
+",2,True,1,1
+EZPY045,EZCS 原創,螺旋矩陣,"輸入 n，請產生 n × n 矩陣，從左上角開始以順時針螺旋方式依序填入 1, 2, ..., n²，並輸出矩陣。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 10）。
+輸出格式：
+n 行，每行 n 個整數，以一個空白分隔。
+範例輸入：
+3
+範例輸出：
+1 2 3
+8 9 4
+7 6 5",3,Active,Python,"n = int(input())
+m = [[0] * n for _ in range(n)]
+dr = [0, 1, 0, -1]
+dc = [1, 0, -1, 0]
+r = c = d = 0
+for v in range(1, n * n + 1):
+    m[r][c] = v
+    nr, nc = r + dr[d], c + dc[d]
+    if not (0 <= nr < n and 0 <= nc < n and m[nr][nc] == 0):
+        d = (d + 1) % 4
+        nr, nc = r + dr[d], c + dc[d]
+    r, c = nr, nc
+for row in m:
+    print(*row)
+",3,False,4,"1 2 3 4
+12 13 14 5
+11 16 15 6
+10 9 8 7"
+EZPY045,EZCS 原創,螺旋矩陣,"輸入 n，請產生 n × n 矩陣，從左上角開始以順時針螺旋方式依序填入 1, 2, ..., n²，並輸出矩陣。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 10）。
+輸出格式：
+n 行，每行 n 個整數，以一個空白分隔。
+範例輸入：
+3
+範例輸出：
+1 2 3
+8 9 4
+7 6 5",3,Active,Python,"n = int(input())
+m = [[0] * n for _ in range(n)]
+dr = [0, 1, 0, -1]
+dc = [1, 0, -1, 0]
+r = c = d = 0
+for v in range(1, n * n + 1):
+    m[r][c] = v
+    nr, nc = r + dr[d], c + dc[d]
+    if not (0 <= nr < n and 0 <= nc < n and m[nr][nc] == 0):
+        d = (d + 1) % 4
+        nr, nc = r + dr[d], c + dc[d]
+    r, c = nr, nc
+for row in m:
+    print(*row)
+",4,False,2,"1 2
+4 3"
+EZPY045,EZCS 原創,螺旋矩陣,"輸入 n，請產生 n × n 矩陣，從左上角開始以順時針螺旋方式依序填入 1, 2, ..., n²，並輸出矩陣。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 10）。
+輸出格式：
+n 行，每行 n 個整數，以一個空白分隔。
+範例輸入：
+3
+範例輸出：
+1 2 3
+8 9 4
+7 6 5",3,Active,Python,"n = int(input())
+m = [[0] * n for _ in range(n)]
+dr = [0, 1, 0, -1]
+dc = [1, 0, -1, 0]
+r = c = d = 0
+for v in range(1, n * n + 1):
+    m[r][c] = v
+    nr, nc = r + dr[d], c + dc[d]
+    if not (0 <= nr < n and 0 <= nc < n and m[nr][nc] == 0):
+        d = (d + 1) % 4
+        nr, nc = r + dr[d], c + dc[d]
+    r, c = nr, nc
+for row in m:
+    print(*row)
+",5,False,5,"1 2 3 4 5
+16 17 18 19 6
+15 24 25 20 7
+14 23 22 21 8
+13 12 11 10 9"
+EZPY046,EZCS 原創,時段合併,"有 n 個會議時段，每個為 [a, b]（a < b）。若兩個時段重疊或首尾相接（一個的結束等於另一個的開始），就必須合併。請輸出合併後的時段，依開始時間由小到大排序。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+接著 n 行，每行兩個整數 a b。
+輸出格式：
+每個合併後時段一行，格式「a b」。
+範例輸入：
+4
+1 3
+2 6
+8 10
+15 18
+範例輸出：
+1 6
+8 10
+15 18",3,Active,Python,"n = int(input())
+iv = sorted(tuple(map(int, input().split())) for _ in range(n))
+res = []
+for a, b in iv:
+    if res and a <= res[-1][1]:
+        res[-1][1] = max(res[-1][1], b)
+    else:
+        res.append([a, b])
+for a, b in res:
+    print(a, b)
+",1,True,"4
+1 3
+2 6
+8 10
+15 18","1 6
+8 10
+15 18"
+EZPY046,EZCS 原創,時段合併,"有 n 個會議時段，每個為 [a, b]（a < b）。若兩個時段重疊或首尾相接（一個的結束等於另一個的開始），就必須合併。請輸出合併後的時段，依開始時間由小到大排序。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+接著 n 行，每行兩個整數 a b。
+輸出格式：
+每個合併後時段一行，格式「a b」。
+範例輸入：
+4
+1 3
+2 6
+8 10
+15 18
+範例輸出：
+1 6
+8 10
+15 18",3,Active,Python,"n = int(input())
+iv = sorted(tuple(map(int, input().split())) for _ in range(n))
+res = []
+for a, b in iv:
+    if res and a <= res[-1][1]:
+        res[-1][1] = max(res[-1][1], b)
+    else:
+        res.append([a, b])
+for a, b in res:
+    print(a, b)
+",2,True,"2
+1 4
+4 5",1 5
+EZPY046,EZCS 原創,時段合併,"有 n 個會議時段，每個為 [a, b]（a < b）。若兩個時段重疊或首尾相接（一個的結束等於另一個的開始），就必須合併。請輸出合併後的時段，依開始時間由小到大排序。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+接著 n 行，每行兩個整數 a b。
+輸出格式：
+每個合併後時段一行，格式「a b」。
+範例輸入：
+4
+1 3
+2 6
+8 10
+15 18
+範例輸出：
+1 6
+8 10
+15 18",3,Active,Python,"n = int(input())
+iv = sorted(tuple(map(int, input().split())) for _ in range(n))
+res = []
+for a, b in iv:
+    if res and a <= res[-1][1]:
+        res[-1][1] = max(res[-1][1], b)
+    else:
+        res.append([a, b])
+for a, b in res:
+    print(a, b)
+",3,False,"1
+3 9",3 9
+EZPY046,EZCS 原創,時段合併,"有 n 個會議時段，每個為 [a, b]（a < b）。若兩個時段重疊或首尾相接（一個的結束等於另一個的開始），就必須合併。請輸出合併後的時段，依開始時間由小到大排序。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+接著 n 行，每行兩個整數 a b。
+輸出格式：
+每個合併後時段一行，格式「a b」。
+範例輸入：
+4
+1 3
+2 6
+8 10
+15 18
+範例輸出：
+1 6
+8 10
+15 18",3,Active,Python,"n = int(input())
+iv = sorted(tuple(map(int, input().split())) for _ in range(n))
+res = []
+for a, b in iv:
+    if res and a <= res[-1][1]:
+        res[-1][1] = max(res[-1][1], b)
+    else:
+        res.append([a, b])
+for a, b in res:
+    print(a, b)
+",4,False,"5
+10 12
+1 2
+3 4
+2 3
+11 20","1 4
+10 20"
+EZPY046,EZCS 原創,時段合併,"有 n 個會議時段，每個為 [a, b]（a < b）。若兩個時段重疊或首尾相接（一個的結束等於另一個的開始），就必須合併。請輸出合併後的時段，依開始時間由小到大排序。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+接著 n 行，每行兩個整數 a b。
+輸出格式：
+每個合併後時段一行，格式「a b」。
+範例輸入：
+4
+1 3
+2 6
+8 10
+15 18
+範例輸出：
+1 6
+8 10
+15 18",3,Active,Python,"n = int(input())
+iv = sorted(tuple(map(int, input().split())) for _ in range(n))
+res = []
+for a, b in iv:
+    if res and a <= res[-1][1]:
+        res[-1][1] = max(res[-1][1], b)
+    else:
+        res.append([a, b])
+for a, b in res:
+    print(a, b)
+",5,False,"3
+1 10
+2 3
+4 5",1 10
+EZPY047,EZCS 原創,魔方陣檢查,"n × n 方陣若同時滿足：包含 1 到 n² 各一次，且每一列、每一行與兩條對角線的總和都相同，則稱為魔方陣。請判斷輸入方陣是否為魔方陣。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 9）。
+接著 n 行，每行 n 個整數。
+輸出格式：
+一行，是魔方陣輸出 YES，否則輸出 NO。
+範例輸入：
+3
+2 7 6
+9 5 1
+4 3 8
+範例輸出：
+YES",3,Active,Python,"n = int(input())
+m = [list(map(int, input().split())) for _ in range(n)]
+flat = sorted(x for row in m for x in row)
+ok = flat == list(range(1, n * n + 1))
+if ok:
+    t = sum(m[0])
+    sums = [sum(r) for r in m]
+    sums += [sum(m[i][j] for i in range(n)) for j in range(n)]
+    sums.append(sum(m[i][i] for i in range(n)))
+    sums.append(sum(m[i][n - 1 - i] for i in range(n)))
+    ok = all(s == t for s in sums)
+print(""YES"" if ok else ""NO"")
+",1,True,"3
+2 7 6
+9 5 1
+4 3 8",YES
+EZPY047,EZCS 原創,魔方陣檢查,"n × n 方陣若同時滿足：包含 1 到 n² 各一次，且每一列、每一行與兩條對角線的總和都相同，則稱為魔方陣。請判斷輸入方陣是否為魔方陣。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 9）。
+接著 n 行，每行 n 個整數。
+輸出格式：
+一行，是魔方陣輸出 YES，否則輸出 NO。
+範例輸入：
+3
+2 7 6
+9 5 1
+4 3 8
+範例輸出：
+YES",3,Active,Python,"n = int(input())
+m = [list(map(int, input().split())) for _ in range(n)]
+flat = sorted(x for row in m for x in row)
+ok = flat == list(range(1, n * n + 1))
+if ok:
+    t = sum(m[0])
+    sums = [sum(r) for r in m]
+    sums += [sum(m[i][j] for i in range(n)) for j in range(n)]
+    sums.append(sum(m[i][i] for i in range(n)))
+    sums.append(sum(m[i][n - 1 - i] for i in range(n)))
+    ok = all(s == t for s in sums)
+print(""YES"" if ok else ""NO"")
+",2,True,"3
+1 2 3
+4 5 6
+7 8 9",NO
+EZPY047,EZCS 原創,魔方陣檢查,"n × n 方陣若同時滿足：包含 1 到 n² 各一次，且每一列、每一行與兩條對角線的總和都相同，則稱為魔方陣。請判斷輸入方陣是否為魔方陣。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 9）。
+接著 n 行，每行 n 個整數。
+輸出格式：
+一行，是魔方陣輸出 YES，否則輸出 NO。
+範例輸入：
+3
+2 7 6
+9 5 1
+4 3 8
+範例輸出：
+YES",3,Active,Python,"n = int(input())
+m = [list(map(int, input().split())) for _ in range(n)]
+flat = sorted(x for row in m for x in row)
+ok = flat == list(range(1, n * n + 1))
+if ok:
+    t = sum(m[0])
+    sums = [sum(r) for r in m]
+    sums += [sum(m[i][j] for i in range(n)) for j in range(n)]
+    sums.append(sum(m[i][i] for i in range(n)))
+    sums.append(sum(m[i][n - 1 - i] for i in range(n)))
+    ok = all(s == t for s in sums)
+print(""YES"" if ok else ""NO"")
+",3,False,"1
+1",YES
+EZPY047,EZCS 原創,魔方陣檢查,"n × n 方陣若同時滿足：包含 1 到 n² 各一次，且每一列、每一行與兩條對角線的總和都相同，則稱為魔方陣。請判斷輸入方陣是否為魔方陣。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 9）。
+接著 n 行，每行 n 個整數。
+輸出格式：
+一行，是魔方陣輸出 YES，否則輸出 NO。
+範例輸入：
+3
+2 7 6
+9 5 1
+4 3 8
+範例輸出：
+YES",3,Active,Python,"n = int(input())
+m = [list(map(int, input().split())) for _ in range(n)]
+flat = sorted(x for row in m for x in row)
+ok = flat == list(range(1, n * n + 1))
+if ok:
+    t = sum(m[0])
+    sums = [sum(r) for r in m]
+    sums += [sum(m[i][j] for i in range(n)) for j in range(n)]
+    sums.append(sum(m[i][i] for i in range(n)))
+    sums.append(sum(m[i][n - 1 - i] for i in range(n)))
+    ok = all(s == t for s in sums)
+print(""YES"" if ok else ""NO"")
+",4,False,"4
+16 2 3 13
+5 11 10 8
+9 7 6 12
+4 14 15 1",YES
+EZPY047,EZCS 原創,魔方陣檢查,"n × n 方陣若同時滿足：包含 1 到 n² 各一次，且每一列、每一行與兩條對角線的總和都相同，則稱為魔方陣。請判斷輸入方陣是否為魔方陣。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 9）。
+接著 n 行，每行 n 個整數。
+輸出格式：
+一行，是魔方陣輸出 YES，否則輸出 NO。
+範例輸入：
+3
+2 7 6
+9 5 1
+4 3 8
+範例輸出：
+YES",3,Active,Python,"n = int(input())
+m = [list(map(int, input().split())) for _ in range(n)]
+flat = sorted(x for row in m for x in row)
+ok = flat == list(range(1, n * n + 1))
+if ok:
+    t = sum(m[0])
+    sums = [sum(r) for r in m]
+    sums += [sum(m[i][j] for i in range(n)) for j in range(n)]
+    sums.append(sum(m[i][i] for i in range(n)))
+    sums.append(sum(m[i][n - 1 - i] for i in range(n)))
+    ok = all(s == t for s in sums)
+print(""YES"" if ok else ""NO"")
+",5,False,"3
+2 7 6
+9 5 1
+4 3 7",NO
+EZPY048,EZCS 原創,逐位大數加法,"兩個非負整數可能有上百位。請模擬直式加法，由個位開始逐位相加並處理進位，輸出總和。請勿把整個字串直接轉成 int 後相加。
+輸入格式：
+兩行，每行一個非負整數字串（長度 1~200，除 0 外無前導零）。
+輸出格式：
+一行，總和。
+範例輸入：
+123
+456
+範例輸出：
+579",3,Active,Python,"a = input().strip()
+b = input().strip()
+i, j, carry = len(a) - 1, len(b) - 1, 0
+res = []
+while i >= 0 or j >= 0 or carry:
+    s = carry
+    if i >= 0:
+        s += ord(a[i]) - 48
+        i -= 1
+    if j >= 0:
+        s += ord(b[j]) - 48
+        j -= 1
+    res.append(str(s % 10))
+    carry = s // 10
+print("""".join(reversed(res)))
+",1,True,"123
+456",579
+EZPY048,EZCS 原創,逐位大數加法,"兩個非負整數可能有上百位。請模擬直式加法，由個位開始逐位相加並處理進位，輸出總和。請勿把整個字串直接轉成 int 後相加。
+輸入格式：
+兩行，每行一個非負整數字串（長度 1~200，除 0 外無前導零）。
+輸出格式：
+一行，總和。
+範例輸入：
+123
+456
+範例輸出：
+579",3,Active,Python,"a = input().strip()
+b = input().strip()
+i, j, carry = len(a) - 1, len(b) - 1, 0
+res = []
+while i >= 0 or j >= 0 or carry:
+    s = carry
+    if i >= 0:
+        s += ord(a[i]) - 48
+        i -= 1
+    if j >= 0:
+        s += ord(b[j]) - 48
+        j -= 1
+    res.append(str(s % 10))
+    carry = s // 10
+print("""".join(reversed(res)))
+",2,True,"999
+1",1000
+EZPY048,EZCS 原創,逐位大數加法,"兩個非負整數可能有上百位。請模擬直式加法，由個位開始逐位相加並處理進位，輸出總和。請勿把整個字串直接轉成 int 後相加。
+輸入格式：
+兩行，每行一個非負整數字串（長度 1~200，除 0 外無前導零）。
+輸出格式：
+一行，總和。
+範例輸入：
+123
+456
+範例輸出：
+579",3,Active,Python,"a = input().strip()
+b = input().strip()
+i, j, carry = len(a) - 1, len(b) - 1, 0
+res = []
+while i >= 0 or j >= 0 or carry:
+    s = carry
+    if i >= 0:
+        s += ord(a[i]) - 48
+        i -= 1
+    if j >= 0:
+        s += ord(b[j]) - 48
+        j -= 1
+    res.append(str(s % 10))
+    carry = s // 10
+print("""".join(reversed(res)))
+",3,False,"0
+0",0
+EZPY048,EZCS 原創,逐位大數加法,"兩個非負整數可能有上百位。請模擬直式加法，由個位開始逐位相加並處理進位，輸出總和。請勿把整個字串直接轉成 int 後相加。
+輸入格式：
+兩行，每行一個非負整數字串（長度 1~200，除 0 外無前導零）。
+輸出格式：
+一行，總和。
+範例輸入：
+123
+456
+範例輸出：
+579",3,Active,Python,"a = input().strip()
+b = input().strip()
+i, j, carry = len(a) - 1, len(b) - 1, 0
+res = []
+while i >= 0 or j >= 0 or carry:
+    s = carry
+    if i >= 0:
+        s += ord(a[i]) - 48
+        i -= 1
+    if j >= 0:
+        s += ord(b[j]) - 48
+        j -= 1
+    res.append(str(s % 10))
+    carry = s // 10
+print("""".join(reversed(res)))
+",4,False,"99999999999999999999
+1",100000000000000000000
+EZPY048,EZCS 原創,逐位大數加法,"兩個非負整數可能有上百位。請模擬直式加法，由個位開始逐位相加並處理進位，輸出總和。請勿把整個字串直接轉成 int 後相加。
+輸入格式：
+兩行，每行一個非負整數字串（長度 1~200，除 0 外無前導零）。
+輸出格式：
+一行，總和。
+範例輸入：
+123
+456
+範例輸出：
+579",3,Active,Python,"a = input().strip()
+b = input().strip()
+i, j, carry = len(a) - 1, len(b) - 1, 0
+res = []
+while i >= 0 or j >= 0 or carry:
+    s = carry
+    if i >= 0:
+        s += ord(a[i]) - 48
+        i -= 1
+    if j >= 0:
+        s += ord(b[j]) - 48
+        j -= 1
+    res.append(str(s % 10))
+    carry = s // 10
+print("""".join(reversed(res)))
+",5,False,"12345678901234567890
+98765432109876543210",111111111011111111100
+EZPY048,EZCS 原創,逐位大數加法,"兩個非負整數可能有上百位。請模擬直式加法，由個位開始逐位相加並處理進位，輸出總和。請勿把整個字串直接轉成 int 後相加。
+輸入格式：
+兩行，每行一個非負整數字串（長度 1~200，除 0 外無前導零）。
+輸出格式：
+一行，總和。
+範例輸入：
+123
+456
+範例輸出：
+579",3,Active,Python,"a = input().strip()
+b = input().strip()
+i, j, carry = len(a) - 1, len(b) - 1, 0
+res = []
+while i >= 0 or j >= 0 or carry:
+    s = carry
+    if i >= 0:
+        s += ord(a[i]) - 48
+        i -= 1
+    if j >= 0:
+        s += ord(b[j]) - 48
+        j -= 1
+    res.append(str(s % 10))
+    carry = s // 10
+print("""".join(reversed(res)))
+",6,False,"5
+95",100
+EZPY049,EZCS 原創,倉庫進出貨管理,"模擬倉庫庫存。指令：IN 品名 數量（入庫）、OUT 品名 數量（出貨；若庫存不足或品項不存在，輸出 ERROR 品名，庫存不變）、REPORT（依品名字典序列出庫存大於 0 的品項「品名 數量」；若無任何品項輸出 EMPTY）、END（結束）。
+輸入格式：
+每行一個指令，直到 END 為止。品名不含空白，數量為正整數。
+輸出格式：
+ERROR 與 REPORT 的輸出依指令順序逐行輸出。
+範例輸入：
+IN apple 10
+IN pear 5
+OUT apple 3
+REPORT
+END
+範例輸出：
+apple 7
+pear 5",3,Active,Python,"stock = {}
+while True:
+    p = input().split()
+    if p[0] == ""END"":
+        break
+    if p[0] == ""IN"":
+        stock[p[1]] = stock.get(p[1], 0) + int(p[2])
+    elif p[0] == ""OUT"":
+        if stock.get(p[1], 0) >= int(p[2]):
+            stock[p[1]] -= int(p[2])
+        else:
+            print(""ERROR"", p[1])
+    else:
+        items = sorted((k, v) for k, v in stock.items() if v > 0)
+        if not items:
+            print(""EMPTY"")
+        for k, v in items:
+            print(k, v)
+",1,True,"IN apple 10
+IN pear 5
+OUT apple 3
+REPORT
+END","apple 7
+pear 5"
+EZPY049,EZCS 原創,倉庫進出貨管理,"模擬倉庫庫存。指令：IN 品名 數量（入庫）、OUT 品名 數量（出貨；若庫存不足或品項不存在，輸出 ERROR 品名，庫存不變）、REPORT（依品名字典序列出庫存大於 0 的品項「品名 數量」；若無任何品項輸出 EMPTY）、END（結束）。
+輸入格式：
+每行一個指令，直到 END 為止。品名不含空白，數量為正整數。
+輸出格式：
+ERROR 與 REPORT 的輸出依指令順序逐行輸出。
+範例輸入：
+IN apple 10
+IN pear 5
+OUT apple 3
+REPORT
+END
+範例輸出：
+apple 7
+pear 5",3,Active,Python,"stock = {}
+while True:
+    p = input().split()
+    if p[0] == ""END"":
+        break
+    if p[0] == ""IN"":
+        stock[p[1]] = stock.get(p[1], 0) + int(p[2])
+    elif p[0] == ""OUT"":
+        if stock.get(p[1], 0) >= int(p[2]):
+            stock[p[1]] -= int(p[2])
+        else:
+            print(""ERROR"", p[1])
+    else:
+        items = sorted((k, v) for k, v in stock.items() if v > 0)
+        if not items:
+            print(""EMPTY"")
+        for k, v in items:
+            print(k, v)
+",2,True,"REPORT
+OUT x 1
+END","EMPTY
+ERROR x"
+EZPY049,EZCS 原創,倉庫進出貨管理,"模擬倉庫庫存。指令：IN 品名 數量（入庫）、OUT 品名 數量（出貨；若庫存不足或品項不存在，輸出 ERROR 品名，庫存不變）、REPORT（依品名字典序列出庫存大於 0 的品項「品名 數量」；若無任何品項輸出 EMPTY）、END（結束）。
+輸入格式：
+每行一個指令，直到 END 為止。品名不含空白，數量為正整數。
+輸出格式：
+ERROR 與 REPORT 的輸出依指令順序逐行輸出。
+範例輸入：
+IN apple 10
+IN pear 5
+OUT apple 3
+REPORT
+END
+範例輸出：
+apple 7
+pear 5",3,Active,Python,"stock = {}
+while True:
+    p = input().split()
+    if p[0] == ""END"":
+        break
+    if p[0] == ""IN"":
+        stock[p[1]] = stock.get(p[1], 0) + int(p[2])
+    elif p[0] == ""OUT"":
+        if stock.get(p[1], 0) >= int(p[2]):
+            stock[p[1]] -= int(p[2])
+        else:
+            print(""ERROR"", p[1])
+    else:
+        items = sorted((k, v) for k, v in stock.items() if v > 0)
+        if not items:
+            print(""EMPTY"")
+        for k, v in items:
+            print(k, v)
+",3,False,"IN a 2
+OUT a 2
+REPORT
+IN b 1
+OUT b 5
+REPORT
+END","EMPTY
+ERROR b
+b 1"
+EZPY049,EZCS 原創,倉庫進出貨管理,"模擬倉庫庫存。指令：IN 品名 數量（入庫）、OUT 品名 數量（出貨；若庫存不足或品項不存在，輸出 ERROR 品名，庫存不變）、REPORT（依品名字典序列出庫存大於 0 的品項「品名 數量」；若無任何品項輸出 EMPTY）、END（結束）。
+輸入格式：
+每行一個指令，直到 END 為止。品名不含空白，數量為正整數。
+輸出格式：
+ERROR 與 REPORT 的輸出依指令順序逐行輸出。
+範例輸入：
+IN apple 10
+IN pear 5
+OUT apple 3
+REPORT
+END
+範例輸出：
+apple 7
+pear 5",3,Active,Python,"stock = {}
+while True:
+    p = input().split()
+    if p[0] == ""END"":
+        break
+    if p[0] == ""IN"":
+        stock[p[1]] = stock.get(p[1], 0) + int(p[2])
+    elif p[0] == ""OUT"":
+        if stock.get(p[1], 0) >= int(p[2]):
+            stock[p[1]] -= int(p[2])
+        else:
+            print(""ERROR"", p[1])
+    else:
+        items = sorted((k, v) for k, v in stock.items() if v > 0)
+        if not items:
+            print(""EMPTY"")
+        for k, v in items:
+            print(k, v)
+",4,False,"IN z 1
+IN y 2
+IN x 3
+REPORT
+END","x 3
+y 2
+z 1"
+EZPY050,EZCS 原創,約瑟夫問題,"n 個人編號 1 到 n 圍成一圈，從 1 號開始報數，數到 k 的人出列，然後從下一位重新從 1 報數，直到所有人都出列。請輸出出列順序與最後一位出列者的編號。
+輸入格式：
+一行，兩個整數 n 與 k（1 ≤ n ≤ 100，1 ≤ k ≤ 100）。
+輸出格式：
+第一行為出列順序，以空白分隔。
+第二行為最後一位出列者的編號。
+範例輸入：
+5 2
+範例輸出：
+2 4 1 5 3
+3",3,Active,Python,"n, k = map(int, input().split())
+people = list(range(1, n + 1))
+idx = 0
+order = []
+while people:
+    idx = (idx + k - 1) % len(people)
+    order.append(people.pop(idx))
+print(*order)
+print(order[-1])
+",1,True,5 2,"2 4 1 5 3
+3"
+EZPY050,EZCS 原創,約瑟夫問題,"n 個人編號 1 到 n 圍成一圈，從 1 號開始報數，數到 k 的人出列，然後從下一位重新從 1 報數，直到所有人都出列。請輸出出列順序與最後一位出列者的編號。
+輸入格式：
+一行，兩個整數 n 與 k（1 ≤ n ≤ 100，1 ≤ k ≤ 100）。
+輸出格式：
+第一行為出列順序，以空白分隔。
+第二行為最後一位出列者的編號。
+範例輸入：
+5 2
+範例輸出：
+2 4 1 5 3
+3",3,Active,Python,"n, k = map(int, input().split())
+people = list(range(1, n + 1))
+idx = 0
+order = []
+while people:
+    idx = (idx + k - 1) % len(people)
+    order.append(people.pop(idx))
+print(*order)
+print(order[-1])
+",2,True,7 3,"3 6 2 7 5 1 4
+4"
+EZPY050,EZCS 原創,約瑟夫問題,"n 個人編號 1 到 n 圍成一圈，從 1 號開始報數，數到 k 的人出列，然後從下一位重新從 1 報數，直到所有人都出列。請輸出出列順序與最後一位出列者的編號。
+輸入格式：
+一行，兩個整數 n 與 k（1 ≤ n ≤ 100，1 ≤ k ≤ 100）。
+輸出格式：
+第一行為出列順序，以空白分隔。
+第二行為最後一位出列者的編號。
+範例輸入：
+5 2
+範例輸出：
+2 4 1 5 3
+3",3,Active,Python,"n, k = map(int, input().split())
+people = list(range(1, n + 1))
+idx = 0
+order = []
+while people:
+    idx = (idx + k - 1) % len(people)
+    order.append(people.pop(idx))
+print(*order)
+print(order[-1])
+",3,False,1 5,"1
+1"
+EZPY050,EZCS 原創,約瑟夫問題,"n 個人編號 1 到 n 圍成一圈，從 1 號開始報數，數到 k 的人出列，然後從下一位重新從 1 報數，直到所有人都出列。請輸出出列順序與最後一位出列者的編號。
+輸入格式：
+一行，兩個整數 n 與 k（1 ≤ n ≤ 100，1 ≤ k ≤ 100）。
+輸出格式：
+第一行為出列順序，以空白分隔。
+第二行為最後一位出列者的編號。
+範例輸入：
+5 2
+範例輸出：
+2 4 1 5 3
+3",3,Active,Python,"n, k = map(int, input().split())
+people = list(range(1, n + 1))
+idx = 0
+order = []
+while people:
+    idx = (idx + k - 1) % len(people)
+    order.append(people.pop(idx))
+print(*order)
+print(order[-1])
+",4,False,4 1,"1 2 3 4
+4"
+EZPY050,EZCS 原創,約瑟夫問題,"n 個人編號 1 到 n 圍成一圈，從 1 號開始報數，數到 k 的人出列，然後從下一位重新從 1 報數，直到所有人都出列。請輸出出列順序與最後一位出列者的編號。
+輸入格式：
+一行，兩個整數 n 與 k（1 ≤ n ≤ 100，1 ≤ k ≤ 100）。
+輸出格式：
+第一行為出列順序，以空白分隔。
+第二行為最後一位出列者的編號。
+範例輸入：
+5 2
+範例輸出：
+2 4 1 5 3
+3",3,Active,Python,"n, k = map(int, input().split())
+people = list(range(1, n + 1))
+idx = 0
+order = []
+while people:
+    idx = (idx + k - 1) % len(people)
+    order.append(people.pop(idx))
+print(*order)
+print(order[-1])
+",5,False,10 4,"4 8 2 7 3 10 9 1 6 5
+5"

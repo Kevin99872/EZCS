@@ -251,12 +251,12 @@ public sealed partial class LocalLlmViewModel : ViewModelBase
         State = OllamaState.Checking;
         StatusText = LocalizationService.T("RtDetecting");
 
-        var settings = _settingsService.Load();
-        Endpoint = OllamaManager.ResolveEndpoint(settings.OllamaEndpoint);
-        ActiveModel = settings.AiProvider == "Ollama" && !settings.UseLocalTransformers ? settings.OllamaModel : string.Empty;
-
         try
         {
+            var settings = _settingsService.Load();
+            Endpoint = OllamaManager.ResolveEndpoint(settings.OllamaEndpoint);
+            ActiveModel = settings.AiProvider == "Ollama" && !settings.UseLocalTransformers ? settings.OllamaModel : string.Empty;
+
             var version = await OllamaManager.GetVersionAsync(Endpoint, default);
             if (version != null)
             {
@@ -353,8 +353,13 @@ public sealed partial class LocalLlmViewModel : ViewModelBase
         {
             _installed = await OllamaManager.ListModelsAsync(Endpoint, default);
         }
-        catch (AiException ex)
+        catch (Exception ex)
         {
+            if (ex is not AiException)
+            {
+                LoggerService.LogError("讀取已安裝模型失敗", ex);
+            }
+
             SetMessage(ex.Message, true);
             _installed = new List<OllamaModelInfo>();
         }
@@ -444,8 +449,13 @@ public sealed partial class LocalLlmViewModel : ViewModelBase
             await OllamaManager.DeleteAsync(Endpoint, item.Name, default);
             SetMessage(string.Format(LocalizationService.T("LocalDeletedFmt"), item.Name), false);
         }
-        catch (AiException ex)
+        catch (Exception ex)
         {
+            if (ex is not AiException)
+            {
+                LoggerService.LogError("刪除模型失敗", ex);
+            }
+
             SetMessage(ex.Message, true);
         }
 
@@ -494,6 +504,11 @@ public sealed partial class LocalLlmViewModel : ViewModelBase
         if (value != null)
         {
             _ = LoadQuantsAsync(value);
+        }
+        else
+        {
+            // 取消中的載入不會再重設旗標，這裡直接結束載入狀態
+            IsLoadingQuants = false;
         }
     }
 

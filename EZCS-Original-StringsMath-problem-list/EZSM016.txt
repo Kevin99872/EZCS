@@ -1,0 +1,54 @@
+EZCS 原創 EZSM016  出現最多的字母
+
+難度：簡單
+
+== 題目 ==
+給定一行小寫英文字母字串，找出出現次數最多的字母；若有多個字母並列最多，取字母序最小者。輸出該字母與其出現次數。
+
+【輸入格式】
+一行僅含小寫英文字母的字串。
+
+【輸出格式】
+一行：字母、次數，以一個空白分隔。
+
+【限制】
+1 ≤ 長度 ≤ 1000。
+
+【範例】
+輸入：
+mississippi
+輸出：
+i 4
+
+== 參考解法 (Python) ==
+s = input().strip()
+best = None
+for ch in sorted(set(s)):
+    if best is None or s.count(ch) > s.count(best):
+        best = ch
+print(best, s.count(best))
+
+== 範例 1 輸入 ==
+mississippi
+== 範例 1 輸出 ==
+i 4
+
+== 範例 2 輸入 ==
+abcabc
+== 範例 2 輸出 ==
+a 2
+
+== 範例 3 輸入 ==
+z
+== 範例 3 輸出 ==
+z 1
+
+== 範例 4 輸入 ==
+banana
+== 範例 4 輸出 ==
+a 3
+
+== 範例 5 輸入 ==
+zzyyxx
+== 範例 5 輸出 ==
+x 2

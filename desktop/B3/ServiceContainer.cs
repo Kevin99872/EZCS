@@ -78,6 +78,7 @@ public static class ServiceContainer
     public static void Dispose()
     {
         _dbContext?.Dispose();
+        _dbContext = null;
         _settingsService = null;
         _judgeService = null;
         _ollamaService = null;

@@ -50,6 +50,10 @@ BANC
 aa
 
 == 範例 2 輸入 ==
+ab b
 a aa
+abc c
 == 範例 2 輸出 ==
+b
 
+c

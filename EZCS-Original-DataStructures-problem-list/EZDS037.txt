@@ -1,0 +1,77 @@
+EZCS 原創 資料結構 EZDS037  前 K 名高頻單字
+
+難度：困難
+
+== 題目 ==
+【題目描述】
+給定一串單字，請找出出現次數最多的前 k 個不同單字。排序規則：次數多者在前；次數相同時，字典順序（依 ASCII）較小者在前。若不同單字的總數少於 k，則全部輸出。
+
+【輸入格式】
+第一行為兩個整數 n k。第二行有 n 個以空白分隔的單字（小寫英文字母）。
+
+【輸出格式】
+依排名輸出，每行一個「單字 次數」。
+
+【限制】
+1 ≤ k ≤ 20；1 ≤ n ≤ 1000；單字長度 1 ~ 10。
+
+【範例輸入】
+8 2
+a b a c b a d d
+
+【範例輸出】
+a 3
+b 2
+
+== 參考解法 (Python) ==
+import sys
+import heapq
+d = sys.stdin.read().split()
+n, k = int(d[0]), int(d[1])
+cnt = {}
+for w in d[2:2 + n]:
+    cnt[w] = cnt.get(w, 0) + 1
+for w, c in heapq.nsmallest(k, cnt.items(), key=lambda it: (-it[1], it[0])):
+    print(w, c)
+
+== 範例 1 輸入 ==
+8 2
+a b a c b a d d
+== 範例 1 輸出 ==
+a 3
+b 2
+
+== 範例 2 輸入 ==
+3 5
+x y x
+== 範例 2 輸出 ==
+x 2
+y 1
+
+== 範例 3 輸入 ==
+10 3
+ant bee dog cow bee bee dog cow ant dog
+== 範例 3 輸出 ==
+bee 3
+dog 3
+ant 2
+
+== 範例 4 輸入 ==
+60 4
+fox gnu hen cow gnu fox ant ant cow hen fox cow fox dog hen gnu fox fox ant gnu fox bee fox bee dog ant fox fox ant dog bee gnu ant dog fox dog dog hen cow gnu dog hen elk elk hen cow gnu gnu bee cow gnu bee ant cow bee fox cow bee elk hen
+== 範例 4 輸出 ==
+fox 12
+gnu 9
+cow 8
+ant 7
+
+== 範例 5 輸入 ==
+500 6
+hen dog cow lynx bee dog lynx jay gnu cow gnu bee bee gnu jay elk jay lynx gnu jay lynx lynx fox ant ant fox bee hen elk fox fox gnu ant hen lynx fox ant hen ant jay dog gnu lynx ibis hen ant kiwi kiwi jay cow ant cow dog fox elk bee lynx hen kiwi lynx cow ibis gnu elk fox cow ibis dog elk fox fox elk fox elk ibis elk lynx elk gnu elk gnu kiwi fox fox kiwi ant fox gnu elk kiwi fox lynx gnu elk gnu jay kiwi dog kiwi bee elk bee elk fox ant bee dog cow hen ibis hen jay bee ibis lynx elk bee bee dog lynx ant elk ant ibis elk kiwi dog elk jay jay elk gnu dog dog hen cow jay ibis ibis lynx elk hen gnu cow jay lynx kiwi elk lynx dog ibis gnu ant gnu hen kiwi ant cow cow bee cow ibis lynx gnu elk bee hen bee gnu hen ibis jay jay ant cow kiwi gnu dog jay hen gnu ant cow ibis gnu gnu gnu bee elk bee ibis elk elk bee hen lynx elk ibis jay gnu hen fox dog fox ant lynx lynx bee ibis ibis ibis ibis lynx bee bee cow jay fox ant bee gnu elk lynx ant lynx lynx bee lynx cow bee dog kiwi gnu ant cow ibis cow cow ibis dog lynx ant gnu ibis lynx ibis jay gnu elk elk gnu ant elk ant lynx gnu dog bee ibis lynx ibis fox hen fox lynx ibis bee cow dog gnu bee gnu fox jay elk ant ant kiwi ant ibis elk gnu ant gnu lynx jay ibis kiwi ibis gnu kiwi dog hen ibis ant hen dog kiwi cow kiwi gnu lynx cow cow lynx cow fox fox ibis lynx cow hen gnu kiwi cow lynx hen gnu cow ant jay jay lynx ibis kiwi fox fox elk ibis elk fox lynx jay lynx elk gnu gnu dog dog dog lynx cow fox fox lynx cow cow ant bee elk gnu lynx hen ant ant elk fox cow gnu fox ant ant cow hen dog cow gnu gnu gnu ant cow gnu ibis jay gnu kiwi ant ant bee hen elk elk elk jay jay jay lynx lynx ant gnu jay gnu kiwi ant lynx fox kiwi fox bee lynx ibis dog gnu dog ant elk jay hen ibis ant gnu dog fox cow jay bee jay hen hen ant elk dog fox elk dog hen ant dog elk ibis dog lynx gnu ant fox cow ant elk fox gnu cow elk dog gnu bee lynx lynx kiwi hen kiwi fox bee lynx dog bee ibis kiwi ibis elk dog hen ant dog elk ibis fox fox bee fox dog elk ibis hen ibis hen ibis gnu hen ant jay hen cow hen kiwi lynx kiwi gnu bee elk jay lynx hen kiwi hen cow dog dog fox fox fox
+== 範例 5 輸出 ==
+gnu 56
+lynx 51
+elk 50
+ant 46
+fox 43
+ibis 43

@@ -1,0 +1,44 @@
+EZCS 原創 EZPY015  迴文檢查
+
+難度：簡單
+
+== 題目 ==
+輸入一行英文字串，忽略大小寫與空白後，判斷是否為迴文（正讀反讀相同）。
+輸入格式：
+一行，長度 1~100 的字串，只含英文字母與空白。
+輸出格式：
+一行，是迴文輸出 YES，否則輸出 NO。
+範例輸入：
+Never odd or even
+範例輸出：
+YES
+
+== 參考解法 (Python) ==
+s = input().replace(" ", "").lower()
+print("YES" if s == s[::-1] else "NO")
+
+== 範例 1 輸入 ==
+Never odd or even
+== 範例 1 輸出 ==
+YES
+
+== 範例 2 輸入 ==
+Python
+== 範例 2 輸出 ==
+NO
+
+== 範例 3 輸入 ==
+A
+== 範例 3 輸出 ==
+YES
+
+== 範例 4 輸入 ==
+Was it a car
+== 範例 4 輸出 ==
+NO
+
+== 範例 5 輸入 ==
+No lemon no melon
+== 範例 5 輸出 ==
+YES
+

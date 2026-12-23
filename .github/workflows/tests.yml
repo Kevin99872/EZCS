@@ -1,0 +1,62 @@
+name: Tests
+
+# 只在 main 的推送與 PR 上執行；若所有分支的 push 都觸發，同一個 PR 會重複跑兩次
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# PR 有新的提交時取消舊的執行；main 的每次推送都跑完
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: dotnet test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+
+      - name: Packaging checks
+        env:
+          PYTHONUTF8: '1'
+        run: python -m unittest discover -s scripts/package -p "test_*.py" -v
+
+      # 執行 desktop/ 底下所有 *Tests 專案；一個失敗仍會跑完其他的，一個都找不到則視為錯誤
+      - name: Test
+        shell: bash
+        run: |
+          shopt -s nullglob
+          projects=(desktop/*Tests/*Tests.csproj)
+          if [ ${#projects[@]} -eq 0 ]; then echo "no test projects found under desktop/"; exit 1; fi
+          failed=0
+          for project in "${projects[@]}"; do
+            echo "::group::$project"
+            dotnet test "$project" --configuration Release --verbosity normal || failed=1
+            echo "::endgroup::"
+          done
+          exit $failed

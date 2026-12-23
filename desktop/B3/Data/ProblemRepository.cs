@@ -25,7 +25,7 @@ public class ProblemRepository
         problem.CreatedAt = System.DateTime.Now;
         problem.UpdatedAt = System.DateTime.Now;
         _context.Problems.Add(problem);
-        await _context.SaveChangesAsync();
+        await _context.SaveOrDiscardAsync();
         return problem;
     }
 
@@ -106,7 +106,7 @@ public class ProblemRepository
     {
         problem.UpdatedAt = System.DateTime.Now;
         _context.Problems.Update(problem);
-        await _context.SaveChangesAsync();
+        await _context.SaveOrDiscardAsync();
         return problem;
     }
 
@@ -117,7 +117,7 @@ public class ProblemRepository
         if (problem != null)
         {
             _context.Problems.Remove(problem);
-            await _context.SaveChangesAsync();
+            await _context.SaveOrDiscardAsync();
         }
     }
 

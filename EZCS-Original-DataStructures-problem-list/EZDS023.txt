@@ -1,0 +1,140 @@
+EZCS 原創 資料結構 EZDS023  異位詞分組
+
+難度：中等
+
+== 題目 ==
+【題目描述】
+若兩個單字使用的字母種類與各字母出現次數完全相同（只是排列順序不同），稱為異位詞，例如 listen 與 silent。請把輸入的單字依異位詞關係分組。組的順序依「該組第一個單字在輸入中的位置」，組內單字依輸入順序排列。
+
+【輸入格式】
+第一行為整數 n。第二行有 n 個單字（小寫英文字母），以空白分隔。
+
+【輸出格式】
+每組輸出一行，組內單字以單一空格分隔。
+
+【限制】
+1 ≤ n ≤ 200；每個單字長度 1 ~ 6。
+
+【範例輸入】
+6
+listen silent enlist google gogole cat
+
+【範例輸出】
+listen silent enlist
+google gogole
+cat
+
+== 參考解法 (Python) ==
+import sys
+d = sys.stdin.read().split()
+n = int(d[0])
+g = {}
+for w in d[1:1 + n]:
+    g.setdefault(''.join(sorted(w)), []).append(w)
+for v in g.values():
+    print(' '.join(v))
+
+== 範例 1 輸入 ==
+6
+listen silent enlist google gogole cat
+== 範例 1 輸出 ==
+listen silent enlist
+google gogole
+cat
+
+== 範例 2 輸入 ==
+5
+b b aa bb a
+== 範例 2 輸出 ==
+b b
+aa
+bb
+a
+
+== 範例 3 輸入 ==
+15
+b bca a ac aa cb a c a b cb ba bc ac ccb
+== 範例 3 輸出 ==
+b b
+bca
+a a a
+ac ac
+aa
+cb cb bc
+c
+ba
+ccb
+
+== 範例 4 輸入 ==
+40
+b cccc ccbb c ca cbab cba bcba ca aba ccca bcc cb ac bbaa ba b cbb aaca caa acba abbb c bba ba bc ca c cbac bba cac cb acab b cccc bbaa ccc bc c acb
+== 範例 4 輸出 ==
+b b b
+cccc cccc
+ccbb
+c c c c
+ca ca ac ca
+cbab bcba
+cba acb
+aba
+ccca
+bcc
+cb bc cb bc
+bbaa bbaa
+ba ba
+cbb
+aaca
+caa
+acba acab
+abbb
+bba bba
+cbac
+cac
+ccc
+
+== 範例 5 輸入 ==
+100
+c bc daa ba cb c c bd dacd dbb d aac cdcc dc bd d cbdc c c ada cadc dc cbdc aba d bdad cc ad acd ac bdc aadb ac bc dbca d bad daad cbdb bb b ad a caab cbca cba bdb bddb adac da ad adc cbd a c b bdbd ab c a bd bdaa ad b c bbbd baa cdc aa a cb ac ccbd c cac c d cd b abbc dcbd c b cb b c a acc cd c a ccd aa a dcbb adbb d ab dbd aaa
+== 範例 5 輸出 ==
+c c c c c c c c c c c c c
+bc cb bc cb cb
+daa ada
+ba ab ab
+bd bd bd
+dacd
+dbb bdb
+d d d d d d
+aac
+cdcc
+dc dc cd cd
+cbdc cbdc ccbd
+cadc
+aba baa
+bdad
+cc
+ad ad da ad ad
+acd adc
+ac ac ac
+bdc cbd
+aadb bdaa
+dbca
+bad
+daad
+cbdb dcbb
+bb
+b b b b b b
+a a a a a a a
+caab
+cbca
+cba
+bddb bdbd
+adac
+bbbd
+cdc ccd
+aa aa
+cac acc
+abbc
+dcbd
+adbb
+dbd
+aaa

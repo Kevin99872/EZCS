@@ -1,0 +1,166 @@
+using System.Text;
+using Avalonia.Controls;
+using B3.Data;
+using B3.ViewModels;
+using Microsoft.EntityFrameworkCore;
+
+namespace B3.UiTests;
+
+/// <summary>匯入頁流程：預覽 → 驗證 → 匯入、單題編輯、作業中離開頁面</summary>
+public class ViewModelImportTests
+{
+    private const string Header = "ProblemCode,ExamType,Title,Description,Difficulty,Status,SolutionLanguage,SolutionCode,OrderIndex,IsExample,TestInput,ExpectedOutput\n";
+
+    private static string Csv(params string[] rows)
+    {
+        var path = Path.Combine(UiTestEnvironment.DataDir, Guid.NewGuid().ToString("N") + ".csv");
+        File.WriteAllText(path, Header + string.Join("\n", rows) + "\n", new UTF8Encoding(true));
+        return path;
+    }
+
+    private static string Row(string code, string title = "T", int order = 1) =>
+        $"{code},TEST,{title},Desc,1,Active,Python,print(1),{order},True,1,1";
+
+    private static int ProblemCount()
+    {
+        using var db = new ExamDbContext();
+        return db.Problems.AsNoTracking().Count();
+    }
+
+    [Fact]
+    public Task Page_opens_with_instructions_not_a_reset_message() => UiHost.Run(() =>
+    {
+        using var vm = new ImportViewModel();
+        Assert.Contains("CSV", vm.ImportStatusMessage);
+        Assert.DoesNotContain("TXT", vm.SupportedFormats);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task Preview_validate_and_import() => UiHost.Run(async () =>
+    {
+        using var vm = new ImportViewModel();
+        await vm.PreviewSpreadsheetAsync(Csv(Row("A1"), Row("A1", order: 2), Row("A2")));
+        Assert.Equal(3, vm.PreviewRows.Count);
+        Assert.All(vm.PreviewRows, r => Assert.True(r.IsValid, r.ValidationMessage));
+        Assert.Equal(0, ProblemCount());
+
+        await vm.ValidateSpreadsheetRows();
+        Assert.Empty(vm.ValidationIssues);
+        await vm.ImportSpreadsheetAsync();
+
+        Assert.Equal(2, ProblemCount());
+        Assert.Equal(new[] { "A1", "A2" }, vm.LoadedProblems.Select(p => p.ProblemCode).Order());
+        Assert.False(vm.IsBusy);
+        Assert.False(vm.IsProgressVisible);
+        Assert.False(vm.CanCancelOperation);
+    });
+
+    [Fact]
+    public Task Invalid_rows_block_the_import_until_fixed() => UiHost.Run(async () =>
+    {
+        using var vm = new ImportViewModel();
+        await vm.PreviewSpreadsheetAsync(Csv(Row("A1"), Row("A2", title: "")));
+        await vm.ImportSpreadsheetAsync();
+
+        Assert.Equal(0, ProblemCount());
+        Assert.True(vm.ShowInvalidRowsOnly);
+        var bad = Assert.Single(vm.PreviewRows);
+        Assert.Equal("Title", Assert.Single(vm.ValidationIssues).Field);
+
+        bad.Title = "Fixed";
+        Assert.True(bad.IsValid);
+        await vm.ImportSpreadsheetAsync();
+        Assert.Equal(2, ProblemCount());
+    });
+
+    [Fact]
+    public Task Double_click_on_import_runs_once() => UiHost.Run(async () =>
+    {
+        using var vm = new ImportViewModel();
+        await vm.PreviewSpreadsheetAsync(Csv(Row("A1"), Row("A2")));
+        await Task.WhenAll(vm.ImportSpreadsheetAsync(), vm.ImportSpreadsheetAsync());
+        Assert.Equal(2, ProblemCount());
+        Assert.False(vm.IsBusy);
+    });
+
+    [Fact]
+    public Task Missing_or_unsupported_files_are_rejected_with_a_message() => UiHost.Run(async () =>
+    {
+        using var vm = new ImportViewModel();
+        var before = vm.ImportStatusMessage;
+        await vm.PreviewSpreadsheetsAsync(new[] { "Z:/nope.csv" });
+        Assert.NotEqual(before, vm.ImportStatusMessage);
+        await vm.ImportSpreadsheetAsync();
+        vm.ImportUrl = " ";
+        await vm.LoadFromUrlAsync();
+        Assert.Equal(0, ProblemCount());
+        Assert.False(vm.IsBusy);
+    });
+
+    [Fact]
+    public Task Leaving_the_page_during_an_import_does_not_throw() => UiHost.Run(async () =>
+    {
+        var (window, vm) = UiHost.OpenMainWindow();
+        await UiPages.GoTo(window, vm, "import");
+        var import = Assert.IsType<ImportViewModel>(vm.CurrentView);
+        await import.PreviewSpreadsheetAsync(Csv(Enumerable.Range(1, 1500).Select(i => Row("A" + i)).ToArray()));
+
+        var running = import.ImportSpreadsheetAsync();
+        vm.NavigateToPage("bank");
+        await running;
+
+        Assert.False(import.IsBusy);
+        // 只會留下完整的題目，不會有缺測資的半成品
+        using var db = new ExamDbContext();
+        Assert.Equal(0, db.Problems.Count(p => p.TestCases.Count == 0));
+
+        // 離開後可以立即重新匯入
+        using var again = new ImportViewModel();
+        await again.PreviewSpreadsheetAsync(Csv(Row("B1")));
+        await again.ImportSpreadsheetAsync();
+        Assert.True(db.Problems.Any(p => p.ProblemCode == "B1"));
+        UiHost.Close(window, vm);
+    });
+
+    [Fact]
+    public Task Single_problem_is_kept_in_the_form_until_it_saves() => UiHost.Run(async () =>
+    {
+        using var vm = new ImportViewModel();
+        vm.SingleProblemCode = "S1";
+        vm.SingleTestCases[0].Input = "1";
+        vm.SingleTestCases[0].ExpectedOutput = "1";
+        await vm.AddSingleProblem();
+        Assert.Equal("S1", vm.SingleProblemCode);
+        Assert.Equal(0, ProblemCount());
+
+        vm.SingleTitle = "Title";
+        vm.SingleDescription = "Desc";
+        await vm.AddSingleProblem();
+        Assert.Equal(string.Empty, vm.SingleProblemCode);
+        Assert.Equal(1, ProblemCount());
+
+        await vm.EditLoadedProblem(vm.LoadedProblems.Single());
+        Assert.Equal("S1", vm.SingleProblemCode);
+        vm.SingleTitle = "Changed";
+        await vm.ImportSingleProblemAsync();
+        using var db = new ExamDbContext();
+        Assert.Equal("Changed", db.Problems.Single().Title);
+        Assert.Equal(1, db.TestCases.Count());
+    });
+
+    [Fact]
+    public Task Problem_picker_shows_no_edit_or_delete_button_when_nothing_is_selected() => UiHost.Run(async () =>
+    {
+        UiHost.AddProblem("P1");
+        var (window, vm) = UiHost.OpenMainWindow();
+        await UiPages.GoTo(window, vm, "import");
+        var combo = window.Descendants<ComboBox>().First();
+        Assert.DoesNotContain(combo.Descendants<Button>(), b => b.IsEffectivelyVisible);
+
+        ((ImportViewModel)vm.CurrentView).SelectedLoadedProblem = ((ImportViewModel)vm.CurrentView).LoadedProblems[0];
+        await UiHost.Settle();
+        Assert.Equal(2, combo.Descendants<Button>().Count(b => b.IsEffectivelyVisible));
+        UiHost.Close(window, vm);
+    });
+}

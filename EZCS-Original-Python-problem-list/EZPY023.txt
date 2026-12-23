@@ -1,0 +1,86 @@
+EZCS 原創 EZPY023  成績查詢
+
+難度：中等
+
+== 題目 ==
+先輸入 n 位學生的姓名與成績，再輸入 q 筆查詢姓名。找得到就輸出成績，找不到輸出 NOT FOUND。若同名重複出現，以最後一次輸入的成績為準。
+輸入格式：
+第一行為 n。
+接著 n 行，每行「姓名 成績」（姓名無空白，成績為整數）。
+再一行為 q。
+接著 q 行，每行一個姓名。
+輸出格式：
+q 行，依序對應每筆查詢的結果。
+範例輸入：
+3
+Amy 90
+Bob 75
+Cindy 88
+2
+Bob
+David
+範例輸出：
+75
+NOT FOUND
+
+== 參考解法 (Python) ==
+n = int(input())
+d = {}
+for _ in range(n):
+    name, sc = input().split()
+    d[name] = int(sc)
+q = int(input())
+for _ in range(q):
+    name = input().strip()
+    print(d[name] if name in d else "NOT FOUND")
+
+== 範例 1 輸入 ==
+3
+Amy 90
+Bob 75
+Cindy 88
+2
+Bob
+David
+== 範例 1 輸出 ==
+75
+NOT FOUND
+
+== 範例 2 輸入 ==
+2
+Amy 60
+Amy 85
+1
+Amy
+== 範例 2 輸出 ==
+85
+
+== 範例 3 輸入 ==
+1
+Zed 100
+3
+zed
+Zed
+Amy
+== 範例 3 輸出 ==
+NOT FOUND
+100
+NOT FOUND
+
+== 範例 4 輸入 ==
+4
+A 1
+B 2
+C 3
+D 4
+4
+D
+C
+B
+A
+== 範例 4 輸出 ==
+4
+3
+2
+1
+

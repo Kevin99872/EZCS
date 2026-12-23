@@ -1,0 +1,532 @@
+EZCS 原創 資料結構 EZDS016  最小值堆疊
+
+難度：中等
+
+== 題目 ==
+【題目描述】
+設計一個支援「隨時取得最小值」的堆疊，處理下列指令：
+PUSH x：把 x 推入堆疊頂端（不輸出）。
+POP：移除並輸出頂端元素；堆疊為空時輸出 EMPTY。
+TOP：輸出頂端元素（不移除）；堆疊為空時輸出 EMPTY。
+MIN：輸出目前堆疊內所有元素的最小值；堆疊為空時輸出 EMPTY。
+
+【輸入格式】
+第一行為整數 m，代表指令數。接下來 m 行各一個指令。
+
+【輸出格式】
+依序輸出 POP、TOP、MIN 指令的結果，每個結果一行。
+
+【限制】
+1 ≤ m ≤ 500；−20 ≤ x ≤ 20；保證至少有一個會輸出的指令。
+
+【範例輸入】
+8
+PUSH 3
+PUSH 1
+PUSH 2
+MIN
+POP
+POP
+MIN
+TOP
+
+【範例輸出】
+1
+2
+1
+3
+3
+
+== 參考解法 (Python) ==
+import sys
+L = sys.stdin.read().split('\n')
+m = int(L[0])
+st, mn = [], []
+for i in range(1, m + 1):
+    p = L[i].split()
+    c = p[0]
+    if c == 'PUSH':
+        x = int(p[1])
+        st.append(x)
+        mn.append(x if not mn else min(x, mn[-1]))
+    elif c == 'POP':
+        if st:
+            mn.pop()
+            print(st.pop())
+        else:
+            print('EMPTY')
+    elif c == 'TOP':
+        print(st[-1] if st else 'EMPTY')
+    else:
+        print(mn[-1] if mn else 'EMPTY')
+
+== 範例 1 輸入 ==
+8
+PUSH 3
+PUSH 1
+PUSH 2
+MIN
+POP
+POP
+MIN
+TOP
+== 範例 1 輸出 ==
+1
+2
+1
+3
+3
+
+== 範例 2 輸入 ==
+3
+MIN
+POP
+TOP
+== 範例 2 輸出 ==
+EMPTY
+EMPTY
+EMPTY
+
+== 範例 3 輸入 ==
+12
+MIN
+TOP
+TOP
+PUSH -13
+MIN
+POP
+POP
+PUSH 6
+MIN
+POP
+MIN
+TOP
+== 範例 3 輸出 ==
+EMPTY
+EMPTY
+EMPTY
+-13
+-13
+EMPTY
+6
+6
+EMPTY
+EMPTY
+
+== 範例 4 輸入 ==
+52
+MIN
+PUSH -16
+PUSH 13
+PUSH -17
+MIN
+MIN
+PUSH 5
+POP
+TOP
+POP
+POP
+PUSH 9
+TOP
+TOP
+POP
+MIN
+MIN
+MIN
+PUSH 20
+PUSH -6
+PUSH 16
+MIN
+PUSH 6
+PUSH -6
+PUSH 6
+PUSH -1
+MIN
+TOP
+POP
+PUSH -2
+PUSH 0
+MIN
+PUSH 11
+MIN
+PUSH -4
+POP
+PUSH 18
+MIN
+PUSH -6
+TOP
+MIN
+POP
+TOP
+MIN
+TOP
+POP
+PUSH 19
+PUSH -14
+PUSH -1
+PUSH 2
+MIN
+TOP
+== 範例 4 輸出 ==
+EMPTY
+-17
+-17
+5
+-17
+-17
+13
+9
+9
+9
+-16
+-16
+-16
+-16
+-16
+-1
+-1
+-16
+-16
+-4
+-16
+-6
+-16
+-6
+18
+-16
+18
+18
+-16
+2
+
+== 範例 5 輸入 ==
+202
+PUSH 8
+PUSH -2
+TOP
+MIN
+PUSH 8
+POP
+PUSH 16
+PUSH -12
+PUSH 12
+MIN
+PUSH 16
+MIN
+PUSH 1
+TOP
+PUSH 14
+TOP
+TOP
+PUSH -18
+TOP
+POP
+MIN
+POP
+PUSH -14
+MIN
+TOP
+MIN
+PUSH 3
+POP
+TOP
+POP
+POP
+POP
+POP
+POP
+TOP
+TOP
+TOP
+PUSH -9
+POP
+PUSH -8
+POP
+MIN
+MIN
+PUSH -3
+MIN
+PUSH 10
+MIN
+MIN
+MIN
+MIN
+PUSH -6
+PUSH 9
+MIN
+PUSH 3
+TOP
+MIN
+MIN
+MIN
+PUSH 1
+TOP
+PUSH 9
+POP
+PUSH -4
+TOP
+PUSH -4
+PUSH 16
+MIN
+POP
+TOP
+TOP
+MIN
+TOP
+TOP
+PUSH -15
+PUSH -1
+MIN
+PUSH -7
+PUSH 15
+PUSH 0
+PUSH -8
+MIN
+PUSH -8
+PUSH -17
+PUSH -19
+TOP
+PUSH 16
+TOP
+POP
+POP
+TOP
+TOP
+TOP
+PUSH 14
+TOP
+TOP
+MIN
+POP
+PUSH -14
+MIN
+PUSH 17
+PUSH -3
+MIN
+PUSH 1
+PUSH -16
+PUSH 9
+MIN
+MIN
+PUSH -2
+MIN
+MIN
+PUSH -11
+PUSH -1
+PUSH -12
+MIN
+POP
+PUSH 1
+PUSH 10
+PUSH 0
+PUSH 14
+PUSH -9
+TOP
+MIN
+POP
+PUSH 10
+PUSH -10
+PUSH 4
+TOP
+TOP
+TOP
+PUSH -8
+MIN
+MIN
+POP
+MIN
+PUSH -14
+PUSH 3
+PUSH -17
+MIN
+PUSH -1
+PUSH -12
+POP
+PUSH 20
+TOP
+MIN
+POP
+POP
+PUSH 15
+PUSH -9
+PUSH -20
+PUSH 6
+POP
+MIN
+POP
+POP
+PUSH 18
+MIN
+POP
+POP
+POP
+POP
+PUSH -11
+TOP
+POP
+PUSH -14
+MIN
+PUSH -3
+POP
+PUSH 20
+POP
+TOP
+MIN
+PUSH 17
+PUSH 10
+MIN
+POP
+MIN
+POP
+PUSH 15
+MIN
+TOP
+POP
+PUSH -14
+TOP
+MIN
+POP
+MIN
+PUSH -18
+PUSH -1
+POP
+PUSH 14
+MIN
+MIN
+POP
+POP
+MIN
+MIN
+TOP
+POP
+POP
+MIN
+MIN
+TOP
+== 範例 5 輸出 ==
+-2
+-2
+8
+-12
+-12
+1
+14
+14
+-18
+-18
+-12
+14
+-14
+-14
+-14
+3
+-14
+-14
+1
+16
+12
+-12
+16
+16
+16
+-9
+-8
+-2
+-2
+-3
+-3
+-3
+-3
+-3
+-6
+3
+-6
+-6
+-6
+1
+9
+-4
+-6
+16
+-4
+-4
+-6
+-4
+-4
+-15
+-15
+-19
+16
+16
+-19
+-17
+-17
+-17
+14
+14
+-17
+14
+-17
+-17
+-17
+-17
+-17
+-17
+-17
+-12
+-9
+-17
+-9
+4
+4
+4
+-17
+-17
+-8
+-17
+-17
+-12
+20
+-17
+20
+-1
+6
+-20
+-20
+-9
+-17
+18
+15
+-17
+3
+-11
+-11
+-17
+-3
+20
+-14
+-17
+-17
+10
+-17
+17
+-17
+15
+15
+-14
+-17
+-14
+-17
+-1
+-18
+-18
+14
+-18
+-17
+-17
+-14
+-14
+-14
+-17
+-17
+4

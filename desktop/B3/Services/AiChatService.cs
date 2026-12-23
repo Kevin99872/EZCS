@@ -38,6 +38,9 @@ public sealed record AiTarget(AiKind Kind, string Key, string DisplayName, strin
 {
     /// <summary>顯示用標籤，例如「Ollama · qwen2.5-coder:7b」</summary>
     public string Label => string.IsNullOrWhiteSpace(Model) ? DisplayName : $"{DisplayName} · {Model}";
+
+    /// <summary>record 預設會列出所有欄位 (含 API Key)，改為只輸出標籤，避免寫進日誌</summary>
+    public override string ToString() => Label;
 }
 
 /// <summary>AI 呼叫失敗 - Message 已是可直接顯示給使用者的說明</summary>
@@ -161,14 +164,39 @@ public static class AiChatService
             throw new AiException(string.Format(T("AiNoModelFmt"), target.DisplayName));
         }
 
-        return target.Kind switch
+        try
         {
-            AiKind.Ollama => await ChatOllamaAsync(target, turns, system, onDelta, ct),
-            AiKind.Claude => await ChatClaudeAsync(target, turns, system, onDelta, ct),
-            AiKind.LocalTransformers => await ChatTransformersAsync(target, turns, system, onDelta, ct),
-            _ => await ChatOpenAiAsync(target, turns, system, onDelta, ct)
-        };
+            return target.Kind switch
+            {
+                AiKind.Ollama => await ChatOllamaAsync(target, turns, system, onDelta, ct),
+                AiKind.Claude => await ChatClaudeAsync(target, turns, system, onDelta, ct),
+                AiKind.LocalTransformers => await ChatTransformersAsync(target, turns, system, onDelta, ct),
+                _ => await ChatOpenAiAsync(target, turns, system, onDelta, ct)
+            };
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // 串流中途斷線、端點格式錯誤、回應型別不符等也一律轉成 AiException；
+            // 服務可能在任何錯誤訊息中回傳金鑰原文，統一在這裡遮蔽
+            var message = ex is AiException
+                ? ex.Message
+                : string.Format(T("AiConnectFailedFmt"), target.DisplayName, target.Endpoint, ex.InnerException?.Message ?? ex.Message);
+            var masked = MaskKey(message, target.ApiKey);
+            if (ex is AiException && masked == message)
+            {
+                throw;
+            }
+
+            throw new AiException(masked, masked == message ? ex : null);
+        }
     }
+
+    private static string MaskKey(string text, string apiKey) =>
+        apiKey.Length >= 8 ? text.Replace(apiKey, "***", StringComparison.Ordinal) : text;
+
+    /// <summary>取出錯誤欄位；部分相容服務在正常回應中也會帶 "error": null，不可當成失敗</summary>
+    private static bool TryGetError(JsonElement root, out JsonElement error) =>
+        root.TryGetProperty("error", out error) && error.ValueKind != JsonValueKind.Null;
 
     /// <summary>
     /// 整理對話紀錄：移除空訊息、合併連續相同角色、開頭必須是使用者
@@ -222,7 +250,7 @@ public static class AiChatService
         var payload = new { model = t.Model, messages = BuildMessages(system, turns), stream = true };
         using var request = new HttpRequestMessage(HttpMethod.Post, t.Endpoint + "/api/chat") { Content = JsonBody(payload) };
         using var response = await SendAsync(request, t, ct);
-        await EnsureSuccessAsync(response, t);
+        await EnsureSuccessAsync(response, t, ct);
 
         var sb = new StringBuilder();
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
@@ -235,14 +263,20 @@ public static class AiChatService
                 continue;
             }
 
-            using var doc = JsonDocument.Parse(line);
+            using var doc = ParseJson(line);
             var root = doc.RootElement;
-            if (root.TryGetProperty("error", out var error))
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            if (TryGetError(root, out var error))
             {
                 throw new AiException(ErrorText(error));
             }
 
             if (root.TryGetProperty("message", out var message)
+                && message.ValueKind == JsonValueKind.Object
                 && message.TryGetProperty("content", out var content)
                 && content.GetString() is { Length: > 0 } delta)
             {
@@ -273,7 +307,7 @@ public static class AiChatService
         }
 
         using var response = await SendAsync(request, t, ct);
-        await EnsureSuccessAsync(response, t);
+        await EnsureSuccessAsync(response, t, ct);
 
         var sb = new StringBuilder();
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
@@ -281,8 +315,17 @@ public static class AiChatService
         // 部分相容服務忽略 stream 參數，直接回傳完整 JSON
         if (response.Content.Headers.ContentType?.MediaType?.Contains("event-stream", StringComparison.OrdinalIgnoreCase) != true)
         {
-            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-            var text = ReadOpenAiMessage(doc.RootElement);
+            string text;
+            try
+            {
+                using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+                text = ReadOpenAiMessage(doc.RootElement);
+            }
+            catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException or IndexOutOfRangeException)
+            {
+                throw new AiException(string.Format(T("AiHttpErrorFmt"), t.DisplayName, (int)response.StatusCode, "invalid response"), ex);
+            }
+
             onDelta?.Invoke(text);
             return text;
         }
@@ -294,15 +337,21 @@ public static class AiChatService
                 break;
             }
 
-            using var doc = JsonDocument.Parse(data);
+            using var doc = ParseJson(data);
             var root = doc.RootElement;
-            if (root.TryGetProperty("error", out var error))
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            if (TryGetError(root, out var error))
             {
                 throw new AiException(ErrorText(error));
             }
 
             if (root.TryGetProperty("choices", out var choices) && choices.ValueKind == JsonValueKind.Array && choices.GetArrayLength() > 0
                 && choices[0].TryGetProperty("delta", out var deltaObj)
+                && deltaObj.ValueKind == JsonValueKind.Object
                 && deltaObj.TryGetProperty("content", out var content)
                 && content.ValueKind == JsonValueKind.String
                 && content.GetString() is { Length: > 0 } delta)
@@ -317,7 +366,7 @@ public static class AiChatService
 
     private static string ReadOpenAiMessage(JsonElement root)
     {
-        if (root.TryGetProperty("error", out var error))
+        if (TryGetError(root, out var error))
         {
             throw new AiException(ErrorText(error));
         }
@@ -347,14 +396,19 @@ public static class AiChatService
         request.Headers.Add("anthropic-version", "2023-06-01");
 
         using var response = await SendAsync(request, t, ct);
-        await EnsureSuccessAsync(response, t);
+        await EnsureSuccessAsync(response, t, ct);
 
         var sb = new StringBuilder();
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
         await foreach (var (_, data) in ReadSseAsync(stream, ct))
         {
-            using var doc = JsonDocument.Parse(data);
+            using var doc = ParseJson(data);
             var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
             var type = root.TryGetProperty("type", out var typeProp) ? typeProp.GetString() : null;
 
             if (type == "error")
@@ -414,7 +468,6 @@ print(out)
             var psi = new ProcessStartInfo
             {
                 FileName = string.IsNullOrWhiteSpace(t.Extra) ? "python" : t.Extra,
-                Arguments = $"\"{tempPath}\" \"{t.Model}\"",
                 RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
@@ -424,6 +477,8 @@ print(out)
                 StandardOutputEncoding = Encoding.UTF8,
                 StandardErrorEncoding = Encoding.UTF8
             };
+            psi.ArgumentList.Add(tempPath);
+            psi.ArgumentList.Add(t.Model);
             psi.Environment["PYTHONIOENCODING"] = "utf-8";
 
             using var proc = Process.Start(psi) ?? throw new AiException(T("AiTransformersStartFailed"));
@@ -441,6 +496,8 @@ print(out)
             catch (OperationCanceledException)
             {
                 try { proc.Kill(true); } catch { /* ignore */ }
+                _ = outputTask.ContinueWith(x => _ = x.Exception, TaskContinuationOptions.OnlyOnFaulted);
+                _ = errorTask.ContinueWith(x => _ = x.Exception, TaskContinuationOptions.OnlyOnFaulted);
                 if (ct.IsCancellationRequested)
                 {
                     throw;
@@ -522,6 +579,18 @@ print(out)
 
     // ==================== HTTP 共用 ====================
 
+    private static JsonDocument ParseJson(string text)
+    {
+        try
+        {
+            return JsonDocument.Parse(text);
+        }
+        catch (JsonException ex)
+        {
+            throw new AiException("Invalid response from AI service", ex);
+        }
+    }
+
     private static StringContent JsonBody(object payload) =>
         new(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
 
@@ -543,15 +612,21 @@ print(out)
         }
     }
 
-    private static async Task EnsureSuccessAsync(HttpResponseMessage response, AiTarget t)
+    private static async Task EnsureSuccessAsync(HttpResponseMessage response, AiTarget t, CancellationToken ct)
     {
         if (response.IsSuccessStatusCode)
         {
             return;
         }
 
-        var body = await response.Content.ReadAsStringAsync();
-        var detail = TryReadError(body) ?? (body.Length > 300 ? body[..300] : body);
+        var body = await response.Content.ReadAsStringAsync(ct);
+        // 先遮蔽再截斷：金鑰剛好跨過截斷位置時，截斷後就比對不到、會露出前半段
+        var detail = MaskKey(TryReadError(body) ?? body, t.ApiKey);
+        if (detail.Length > 300)
+        {
+            detail = detail[..300];
+        }
+
         var status = (int)response.StatusCode;
 
         throw new AiException(status switch
@@ -581,7 +656,7 @@ print(out)
 
             if (doc.RootElement.TryGetProperty("message", out var message))
             {
-                return message.GetString();
+                return message.ToString();
             }
         }
         catch (JsonException)
@@ -601,7 +676,7 @@ print(out)
 
         if (error.ValueKind == JsonValueKind.Object && error.TryGetProperty("message", out var message))
         {
-            return message.GetString() ?? error.ToString();
+            return message.ValueKind == JsonValueKind.String ? message.GetString()! : error.ToString();
         }
 
         return error.ToString();

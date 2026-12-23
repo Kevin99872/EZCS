@@ -1,0 +1,89 @@
+EZCS 原創 EZPY020  滴答報數
+
+難度：簡單
+
+== 題目 ==
+從 1 數到 n，每個數字印一行：若為 3 的倍數印 Tick，5 的倍數印 Tock，同時為 3 與 5 的倍數印 TickTock，否則印數字本身。
+輸入格式：
+一行，一個整數 n（1 ≤ n ≤ 100）。
+輸出格式：
+n 行，依序對應 1 到 n。
+範例輸入：
+5
+範例輸出：
+1
+2
+Tick
+4
+Tock
+
+== 參考解法 (Python) ==
+n = int(input())
+for i in range(1, n + 1):
+    if i % 15 == 0:
+        print("TickTock")
+    elif i % 3 == 0:
+        print("Tick")
+    elif i % 5 == 0:
+        print("Tock")
+    else:
+        print(i)
+
+== 範例 1 輸入 ==
+5
+== 範例 1 輸出 ==
+1
+2
+Tick
+4
+Tock
+
+== 範例 2 輸入 ==
+15
+== 範例 2 輸出 ==
+1
+2
+Tick
+4
+Tock
+Tick
+7
+8
+Tick
+Tock
+11
+Tick
+13
+14
+TickTock
+
+== 範例 3 輸入 ==
+2
+== 範例 3 輸出 ==
+1
+2
+
+== 範例 4 輸入 ==
+20
+== 範例 4 輸出 ==
+1
+2
+Tick
+4
+Tock
+Tick
+7
+8
+Tick
+Tock
+11
+Tick
+13
+14
+TickTock
+16
+17
+Tick
+19
+Tock
+

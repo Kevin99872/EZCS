@@ -1,0 +1,57 @@
+EZCS 原創 EZPY043  最長不重複子字串
+
+難度：困難
+
+== 題目 ==
+給定字串，請找出其中不含重複字元的最長連續子字串的長度。
+輸入格式：
+一行，長度 1~200 的字串，不含空白。
+輸出格式：
+一行，最長長度。
+範例輸入：
+abcabcbb
+範例輸出：
+3
+
+== 參考解法 (Python) ==
+s = input().strip()
+last = {}
+start = 0
+best = 0
+for i, ch in enumerate(s):
+    if ch in last and last[ch] >= start:
+        start = last[ch] + 1
+    last[ch] = i
+    best = max(best, i - start + 1)
+print(best)
+
+== 範例 1 輸入 ==
+abcabcbb
+== 範例 1 輸出 ==
+3
+
+== 範例 2 輸入 ==
+bbbbb
+== 範例 2 輸出 ==
+1
+
+== 範例 3 輸入 ==
+pwwkew
+== 範例 3 輸出 ==
+3
+
+== 範例 4 輸入 ==
+a
+== 範例 4 輸出 ==
+1
+
+== 範例 5 輸入 ==
+abcdef
+== 範例 5 輸出 ==
+6
+
+== 範例 6 輸入 ==
+abba
+== 範例 6 輸出 ==
+2
+

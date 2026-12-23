@@ -1,0 +1,44 @@
+EZCS 原創 EZPY009  母音計數
+
+難度：簡單
+
+== 題目 ==
+輸入一行英文字串，計算其中母音字母（a, e, i, o, u，不分大小寫）出現的總次數。
+輸入格式：
+一行，長度 1~200 的字串。
+輸出格式：
+一行，母音個數。
+範例輸入：
+Information Technology
+範例輸出：
+8
+
+== 參考解法 (Python) ==
+s = input().lower()
+print(sum(1 for ch in s if ch in "aeiou"))
+
+== 範例 1 輸入 ==
+Information Technology
+== 範例 1 輸出 ==
+8
+
+== 範例 2 輸入 ==
+rhythm
+== 範例 2 輸出 ==
+0
+
+== 範例 3 輸入 ==
+AEIOU aeiou
+== 範例 3 輸出 ==
+10
+
+== 範例 4 輸入 ==
+Hello, World!
+== 範例 4 輸出 ==
+3
+
+== 範例 5 輸入 ==
+xyz 123
+== 範例 5 輸出 ==
+0
+

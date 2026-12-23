@@ -21445,7 +21445,11 @@ def main():
         out.append(s[best_start:best_start + best_len] if best_len <= len(s) else '')
     print('\n'.join(out))
 
-main()",1,False,a aa,
+main()",1,False,"ab b
+a aa
+abc c","b
+
+c"
 CPE351,CPE,Maximal Square,"給定一個由 '0'、'1' 組成的 R*C 矩陣，求只由 '1' 構成的最大正方形的面積。
 
 輸入說明：每組第一行 R C，接著 R 行each C 個字元。R=0 且 C=0 表示輸入結束。
@@ -28500,9 +28504,15 @@ def main():
         out.append(' '.join(map(str, result)))
     print('\n'.join(out))
 
-main()",1,False,"4
+main()",1,False,"5
+4 3 2 4 3
+4
 1 2 3 4
-0",
+3
+7 7 1
+0","3 4
+
+7"
 CPE453,CPE,First Missing Positive,"給定 n 個整數 (可能含負數、0、重複值)，求「未出現在陣列中」的最小正整數。
 
 輸入說明：每組第一行 n，第二行 n 個整數。n=0 表示輸入結束。

@@ -1,0 +1,316 @@
+EZCS 原創 資料結構 EZDS003  銀行叫號佇列
+
+難度：簡單
+
+== 題目 ==
+【題目描述】
+銀行依「先到先服務」的原則叫號。請模擬一個先進先出佇列，處理下列指令：
+ARRIVE name：名為 name 的客人抵達並排到隊尾（不輸出）。
+SERVE：叫號，輸出隊首客人的名字並使其離開；若無人排隊，輸出 EMPTY。
+SIZE：輸出目前排隊人數。
+
+【輸入格式】
+第一行為整數 m，代表指令數。接下來 m 行各一個指令。name 為不含空白的英文小寫字串。
+
+【輸出格式】
+依序輸出 SERVE 與 SIZE 指令的結果，每個結果一行。
+
+【限制】
+1 ≤ m ≤ 200；保證至少有一個 SERVE 或 SIZE 指令。
+
+【範例輸入】
+7
+ARRIVE amy
+ARRIVE bob
+SIZE
+SERVE
+SERVE
+SERVE
+SIZE
+
+【範例輸出】
+2
+amy
+bob
+EMPTY
+0
+
+== 參考解法 (Python) ==
+import sys
+from collections import deque
+L = sys.stdin.read().split('\n')
+m = int(L[0])
+q = deque()
+for i in range(1, m + 1):
+    p = L[i].split()
+    if p[0] == 'ARRIVE':
+        q.append(p[1])
+    elif p[0] == 'SERVE':
+        print(q.popleft() if q else 'EMPTY')
+    else:
+        print(len(q))
+
+== 範例 1 輸入 ==
+7
+ARRIVE amy
+ARRIVE bob
+SIZE
+SERVE
+SERVE
+SERVE
+SIZE
+== 範例 1 輸出 ==
+2
+amy
+bob
+EMPTY
+0
+
+== 範例 2 輸入 ==
+3
+SERVE
+ARRIVE zed
+SIZE
+== 範例 2 輸出 ==
+EMPTY
+1
+
+== 範例 3 輸入 ==
+10
+SIZE
+ARRIVE dan
+SERVE
+SIZE
+SERVE
+SERVE
+ARRIVE fay
+SIZE
+ARRIVE bob
+ARRIVE amy
+== 範例 3 輸出 ==
+0
+dan
+0
+EMPTY
+EMPTY
+1
+
+== 範例 4 輸入 ==
+30
+ARRIVE bob
+SERVE
+SERVE
+ARRIVE gus
+SIZE
+SERVE
+SERVE
+ARRIVE dan
+ARRIVE dan
+SERVE
+SIZE
+SERVE
+ARRIVE eve
+SERVE
+SIZE
+SERVE
+SERVE
+SERVE
+ARRIVE dan
+SERVE
+ARRIVE hal
+SERVE
+ARRIVE eve
+SIZE
+ARRIVE fay
+ARRIVE bob
+ARRIVE bob
+SIZE
+SERVE
+SERVE
+== 範例 4 輸出 ==
+bob
+EMPTY
+1
+gus
+EMPTY
+dan
+1
+dan
+eve
+0
+EMPTY
+EMPTY
+EMPTY
+dan
+hal
+1
+4
+eve
+fay
+
+== 範例 5 輸入 ==
+100
+SERVE
+ARRIVE hal
+SERVE
+ARRIVE hal
+ARRIVE bob
+ARRIVE amy
+ARRIVE eve
+SIZE
+SERVE
+SERVE
+SERVE
+ARRIVE gus
+ARRIVE bob
+SERVE
+ARRIVE hal
+ARRIVE bob
+SERVE
+SERVE
+ARRIVE dan
+SERVE
+SIZE
+ARRIVE cat
+ARRIVE fay
+SERVE
+SERVE
+SERVE
+SERVE
+SERVE
+SERVE
+ARRIVE cat
+ARRIVE bob
+SERVE
+SERVE
+ARRIVE cat
+ARRIVE eve
+SERVE
+SERVE
+SERVE
+SIZE
+SERVE
+ARRIVE eve
+SERVE
+ARRIVE hal
+ARRIVE gus
+ARRIVE hal
+SERVE
+SIZE
+SERVE
+SERVE
+SIZE
+SIZE
+ARRIVE hal
+SIZE
+SERVE
+ARRIVE hal
+SERVE
+ARRIVE bob
+ARRIVE amy
+SERVE
+SERVE
+SERVE
+SERVE
+SERVE
+ARRIVE cat
+SERVE
+SIZE
+SERVE
+SERVE
+SERVE
+ARRIVE dan
+ARRIVE bob
+SERVE
+SERVE
+SERVE
+ARRIVE dan
+ARRIVE hal
+SERVE
+SIZE
+SIZE
+ARRIVE eve
+SERVE
+SIZE
+SERVE
+ARRIVE hal
+ARRIVE amy
+SERVE
+ARRIVE cat
+SERVE
+SERVE
+SIZE
+SERVE
+ARRIVE fay
+SERVE
+ARRIVE bob
+ARRIVE fay
+SERVE
+SERVE
+SIZE
+ARRIVE fay
+SIZE
+== 範例 5 輸出 ==
+EMPTY
+hal
+4
+hal
+bob
+amy
+eve
+gus
+bob
+hal
+2
+bob
+dan
+cat
+fay
+EMPTY
+EMPTY
+cat
+bob
+cat
+eve
+EMPTY
+0
+EMPTY
+eve
+hal
+2
+gus
+hal
+0
+0
+1
+hal
+hal
+bob
+amy
+EMPTY
+EMPTY
+EMPTY
+cat
+0
+EMPTY
+EMPTY
+EMPTY
+dan
+bob
+EMPTY
+dan
+1
+1
+hal
+1
+eve
+hal
+amy
+cat
+0
+EMPTY
+fay
+bob
+fay
+0
+1

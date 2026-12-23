@@ -17,7 +17,14 @@ public partial class HomeView : UserControl
     {
         if (DataContext is HomeViewModel vm)
         {
-            await vm.EnsureCardsLoadedAsync();
+            try
+            {
+                await vm.EnsureCardsLoadedAsync();
+            }
+            catch (System.Exception ex)
+            {
+                B3.Services.LoggerService.LogError("載入考照列表失敗", ex);
+            }
         }
     }
 }

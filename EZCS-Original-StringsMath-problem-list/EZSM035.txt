@@ -1,0 +1,118 @@
+EZCS 原創 EZSM035  數字格式驗證
+
+難度：中等
+
+== 題目 ==
+判斷字串是否為合法的十進位數字表示法（不得使用正規表示式也能完成）。合法格式：
+1. 開頭可有一個 + 或 -；
+2. 接著至少一位數字（可有前導 0）；
+3. 之後可以有一個小數點，若有小數點則其後必須至少有一位數字；
+4. 其餘字元都不允許（包含空白、字母、多餘的符號、指數表示法）。
+例如 -12.50、+007 合法；.5、5.、1e3、--1 不合法。
+
+【輸入格式】
+第一行整數 N；接下來 N 行，每行一個不含空白的字串。
+
+【輸出格式】
+N 行，合法輸出 VALID，否則輸出 INVALID。
+
+【限制】
+1 ≤ N ≤ 30；每個字串長度 1 到 30，皆為可見 ASCII 字元。
+
+【範例】
+輸入：
+8
+-12.50
++007
+.5
+5.
+1e3
+--1
+42
+3.14.15
+輸出：
+VALID
+VALID
+INVALID
+INVALID
+INVALID
+INVALID
+VALID
+INVALID
+
+== 參考解法 (Python) ==
+n = int(input())
+for _ in range(n):
+    s = input().strip()
+    i = 0
+    if i < len(s) and s[i] in "+-":
+        i += 1
+    j = i
+    while j < len(s) and "0" <= s[j] <= "9":
+        j += 1
+    ok = j > i
+    if ok and j < len(s):
+        if s[j] == ".":
+            k = j + 1
+            while k < len(s) and "0" <= s[k] <= "9":
+                k += 1
+            ok = k > j + 1 and k == len(s)
+        else:
+            ok = False
+    print("VALID" if ok else "INVALID")
+
+== 範例 1 輸入 ==
+8
+-12.50
++007
+.5
+5.
+1e3
+--1
+42
+3.14.15
+== 範例 1 輸出 ==
+VALID
+VALID
+INVALID
+INVALID
+INVALID
+INVALID
+VALID
+INVALID
+
+== 範例 2 輸入 ==
+4
++
+-0
+0.0
+1,5
+== 範例 2 輸出 ==
+INVALID
+VALID
+VALID
+INVALID
+
+== 範例 3 輸入 ==
+5
+0
+-.5
++3.
+12a
+007.700
+== 範例 3 輸出 ==
+VALID
+INVALID
+INVALID
+INVALID
+VALID
+
+== 範例 4 輸入 ==
+3
+9.99
++-1
+1.0.0
+== 範例 4 輸出 ==
+VALID
+INVALID
+INVALID

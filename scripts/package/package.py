@@ -25,6 +25,7 @@ import lzma
 import plistlib
 import re
 import shutil
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -37,17 +38,19 @@ from pathlib import Path
 for _stream in (sys.stdout, sys.stderr):
     _stream.reconfigure(encoding="utf-8", errors="replace")
 
-ROOT =Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[2]
 PROJECT = ROOT / "desktop" / "B3" / "B3.csproj"
 ASSETS = ROOT / "desktop" / "B3" / "Assets"
 DIST = ROOT / "dist"
 PKG = Path(__file__).resolve().parent
+NOTICES = ROOT / "THIRD_PARTY_NOTICES.md"      # 第三方元件授權聲明，每種安裝包都要附上
 
 EXE_NAME = "EZCS"                    # dotnet publish 產生的主程式名稱
 APP_ID = "ezcs"                      # Linux 套件名 / 指令名 / 安裝資料夾
 DISPLAY_NAME = "EZCS"
 DESCRIPTION = "簡易 IT 程式設計考照系統"
 BUNDLE_ID = "com.ezcs.app"
+HOMEPAGE = "https://github.com/Kevin99872/EZCS"
 WIX_UI_EXT = "WixToolset.UI.wixext/5.0.2"   # 版本需與 .config/dotnet-tools.json 的 wix 一致
 
 
@@ -70,7 +73,7 @@ def publish(rid: str, version: str, no_publish: bool) -> Path:
     stage = DIST / "stage" / rid
     if no_publish and stage.exists():
         print(f">>> 沿用已發布的 {rid}")
-        strip_debug_symbols(stage)
+        finish_stage(stage)
         return stage
 
     if stage.exists():
@@ -84,8 +87,89 @@ def publish(rid: str, version: str, no_publish: bool) -> Path:
         args.append("-p:InvariantGlobalization=true")
     print(f"\n>>> 發布 {rid}", flush=True)
     run(args)
-    strip_debug_symbols(stage)
+    finish_stage(stage)
     return stage
+
+
+def finish_stage(stage: Path) -> None:
+    """發布後的共同步驟：刪除除錯符號、放入第三方授權聲明，再確認沒有夾帶不該散布的檔案"""
+    strip_debug_symbols(stage)
+    shutil.copyfile(NOTICES, stage / NOTICES.name)
+    verify_clean_stage(stage)
+
+
+def find_bank_files(stage: Path) -> list:
+    """找出題庫檔案：*-problem-list 資料夾 (含其內容) 與任何試算表。題庫由使用者自行匯入，不得隨安裝包散布"""
+    found = []
+    for path in sorted(stage.rglob("*")):
+        rel = path.relative_to(stage)
+        in_bank_dir = any(part.lower().endswith("-problem-list") for part in rel.parts)
+        if in_bank_dir or path.suffix.lower() in (".csv", ".xls", ".xlsx"):
+            found.append(rel)
+    return found
+
+
+def verify_clean_stage(stage: Path) -> None:
+    """打包前確認發布資料夾不含任何使用者資料：資料庫必須為空、不得附題庫 / 設定檔 / 日誌 / 金鑰。
+    發現問題就直接中止打包，避免把開發者的作答紀錄或 API Key 打包出去。"""
+    problems = []
+
+    # 1) 資料庫：不附帶 .db 最理想；若有，所有資料表都必須是 0 筆
+    db_exts = (".db", ".sqlite", ".sqlite3")
+    wal_exts = (".db-wal", ".db-shm", ".db-journal", ".sqlite-wal", ".sqlite-shm", ".sqlite-journal")
+    for db in sorted(stage.rglob("*")):
+        name = db.name.lower()
+        rel = db.relative_to(stage)
+        if not db.is_file():
+            continue
+        if name.endswith(wal_exts):
+            problems.append(f"不應附帶的資料庫暫存檔: {rel}")
+            continue
+        if not name.endswith(db_exts):
+            continue
+        try:
+            con = sqlite3.connect(f"{db.resolve().as_uri()}?mode=ro", uri=True)
+            try:
+                tables = [r[0] for r in con.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+                for table in tables:
+                    count = con.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
+                    if count:
+                        problems.append(f"資料庫不是空的: {rel} 的 {table} 有 {count} 筆")
+            finally:
+                con.close()
+        except sqlite3.Error as ex:
+            problems.append(f"無法確認資料庫是否為空: {rel} ({ex})")
+
+    # 2) 使用者設定 / 日誌不得進安裝包
+    for name in ("settings.json*", "*.log"):
+        for f in stage.rglob(name):
+            problems.append(f"不應附帶的使用者檔案: {f.relative_to(stage)}")
+
+    # 3) 掃描文字檔是否夾帶 API Key
+    key_patterns = [re.compile(r"sk-ant-[A-Za-z0-9_\-]{20,}"), re.compile(r"sk-[A-Za-z0-9]{32,}"),
+                    re.compile(r"hf_[A-Za-z0-9]{30,}"), re.compile(r"AIza[0-9A-Za-z_\-]{35}")]
+    for f in stage.rglob("*"):
+        # 檔名就叫 .env 時 suffix 是空字串，因此另外比對檔名
+        if f.name.lower() != ".env" and f.suffix.lower() not in (
+                ".json", ".config", ".txt", ".md", ".xml", ".yml", ".yaml", ".ini", ".env"):
+            continue
+        try:
+            text = f.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        if any(p.search(text) for p in key_patterns):
+            problems.append(f"疑似夾帶 API Key: {f.relative_to(stage)}")
+
+    # 4) 題庫
+    problems += [f"不應附帶的題庫檔案: {rel}" for rel in find_bank_files(stage)]
+
+    if problems:
+        print("\n>>> 打包前檢查失敗:", flush=True)
+        for item in problems:
+            print("   -", item, flush=True)
+        sys.exit(1)
+    print(">>> 打包前檢查通過 (資料庫為空 / 無題庫 / 無使用者檔案 / 無 API Key)", flush=True)
 
 
 def strip_debug_symbols(stage: Path) -> None:
@@ -173,6 +257,7 @@ def package_windows(version: str, out: Path, no_publish: bool) -> list:
     run(["dotnet", "wix", "build", PKG / "windows" / "B3.wxs",
          "-arch", "x64", "-culture", "zh-TW", "-ext", "WixToolset.UI.wixext",
          "-d", f"Version={version}", "-d", f"PublishDir={stage}", "-d", f"IconFile={ASSETS / 'app-icon.ico'}",
+         "-pdbtype", "none",   # .wixpdb 含本機路徑，且 CI 會把 dist/<版本>/ 全部上傳，不可產生
          "-o", msi], cwd=ROOT)
     made.append(msi)
     return made
@@ -249,11 +334,11 @@ Version: {version}
 Architecture: amd64
 Maintainer: EZCS <noreply@example.com>
 Installed-Size: {installed_size // 1024 + 1}
-Depends: libc6 (>= 2.31), libgcc-s1, libstdc++6, zlib1g, libx11-6, libice6, libsm6, libfontconfig1, libfreetype6
+Depends: libc6 (>= 2.31), libgcc-s1, libstdc++6, zlib1g, libssl3t64 | libssl3 | libssl1.1, ca-certificates, libx11-6, libice6, libsm6, libfontconfig1, libfreetype6
 Recommends: libxcursor1, libxrandr2, libxi6
 Section: education
 Priority: optional
-Homepage: https://github.com/
+Homepage: {HOMEPAGE}
 Description: {DESCRIPTION}
  EZCS (簡易 IT 程式設計考照系統)：TQC、CPE、APCS 等資訊證照程式題的練習與模擬考試系統，
  內建程式碼編輯器 (語法上色)、自動判題與 AI 助教。
@@ -318,6 +403,10 @@ def make_app_bundle(stage: Path, version: str, dest: Path) -> Path:
     shutil.copytree(stage, macos_dir)
     resources.mkdir(parents=True)
     build_icns(resources / f"{EXE_NAME}.icns")
+    # Contents/MacOS 只放程式；說明文件依 Apple 慣例放 Resources
+    notices = macos_dir / NOTICES.name
+    if notices.exists():
+        notices.rename(resources / NOTICES.name)
 
     plist = {
         "CFBundleName": DISPLAY_NAME,
@@ -346,10 +435,11 @@ MACOS_README = """EZCS {version} (macOS {arch})
   2. 這個版本沒有經過 Apple 公證，第一次開啟前請在終端機執行一次 (只需要做一次)：
          xattr -cr /Applications/EZCS.app
          codesign --force --deep --sign - /Applications/EZCS.app
-     或在 Finder 對 App 按右鍵 → 打開。
+     或先開啟一次 (會被擋下)，再到「系統設定 → 隱私權與安全性」按「強制打開」。
+     (macOS 14 以前也可以在 Finder 對 App 按右鍵 → 打開。)
   (從 GitHub Releases 下載 .dmg 版本時，已經做過簽署的步驟。)
 
-資料與設定存放在 ~/.local/share/B3ExamSystem 與 ~/.config/B3ExamSystem，刪除 App 不會刪除它們。
+資料與設定存放在 ~/Library/Application Support/B3ExamSystem，刪除 App 不會刪除它們。
 """
 
 
@@ -365,7 +455,10 @@ def package_macos(version: str, out: Path, no_publish: bool) -> list:
             # Apple Silicon 要求所有執行檔至少有 ad-hoc 簽署，否則啟動時直接被系統終止
             run(["codesign", "--force", "--deep", "--sign", "-", app])
             dmg_root = clean_dir(DIST / "work" / f"dmg-{arch}")
-            shutil.copytree(app, dmg_root / app.name, symlinks=True)
+            # 必須用 ditto：非 Mach-O 檔 (.dll / .json) 的簽章存在延伸屬性，
+            # Python 的 shutil 在 macOS 不複製延伸屬性，會讓 .dmg 內的 App 簽章失效
+            run(["ditto", app, dmg_root / app.name])
+            run(["codesign", "--verify", "--deep", dmg_root / app.name])
             (dmg_root / "Applications").symlink_to("/Applications")
             dmg = out / f"EZCS-{version}-macos-{arch}.dmg"
             if dmg.exists():
@@ -413,7 +506,7 @@ def main() -> None:
 
     sums = out / f"SHA256SUMS-{args.target}.txt"
     lines = [f"{sha256(p)}  {p.name}\n" for p in made]
-    sums.write_text("".join(lines), encoding="utf-8")
+    sums.write_bytes("".join(lines).encode("utf-8"))   # 固定 LF：Windows 的 write_text 會寫成 CRLF，sha256sum --check 會找不到檔案
 
     print("\n完成：")
     for p in made:

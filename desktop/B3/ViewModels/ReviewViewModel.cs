@@ -12,7 +12,7 @@ namespace B3.ViewModels;
 /// 職責: 與ProblemReviewRepository通訊 處理審核邏輯 Pending->Approved/Rejected
 /// 綁定: ReviewView
 /// </summary>
-public partial class ReviewViewModel : ViewModelBase
+public partial class ReviewViewModel : ViewModelBase, System.IDisposable
 {
     private readonly ProblemReviewRepository _reviewRepo;
     private readonly ProblemRepository _problemRepo;
@@ -49,6 +49,13 @@ public partial class ReviewViewModel : ViewModelBase
         _problemRepo = new ProblemRepository(_dbContext);
     }
 
+    /// <summary>釋放 DbContext</summary>
+    public void Dispose()
+    {
+        _dbContext?.Dispose();
+        System.GC.SuppressFinalize(this);
+    }
+
     /// <summary>載入所有待審核題目</summary>
     public async Task LoadPendingReviewsAsync()
     {
@@ -77,7 +84,7 @@ public partial class ReviewViewModel : ViewModelBase
         if (reviews.Count > 0)
         {
             CurrentReview = reviews[0];
-            ReviewComments = CurrentReview.Comments;
+            ReviewComments = CurrentReview.Comments ?? string.Empty;
         }
         else
         {

@@ -1,0 +1,72 @@
+EZCS 原創 EZPY047  魔方陣檢查
+
+難度：困難
+
+== 題目 ==
+n × n 方陣若同時滿足：包含 1 到 n² 各一次，且每一列、每一行與兩條對角線的總和都相同，則稱為魔方陣。請判斷輸入方陣是否為魔方陣。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 9）。
+接著 n 行，每行 n 個整數。
+輸出格式：
+一行，是魔方陣輸出 YES，否則輸出 NO。
+範例輸入：
+3
+2 7 6
+9 5 1
+4 3 8
+範例輸出：
+YES
+
+== 參考解法 (Python) ==
+n = int(input())
+m = [list(map(int, input().split())) for _ in range(n)]
+flat = sorted(x for row in m for x in row)
+ok = flat == list(range(1, n * n + 1))
+if ok:
+    t = sum(m[0])
+    sums = [sum(r) for r in m]
+    sums += [sum(m[i][j] for i in range(n)) for j in range(n)]
+    sums.append(sum(m[i][i] for i in range(n)))
+    sums.append(sum(m[i][n - 1 - i] for i in range(n)))
+    ok = all(s == t for s in sums)
+print("YES" if ok else "NO")
+
+== 範例 1 輸入 ==
+3
+2 7 6
+9 5 1
+4 3 8
+== 範例 1 輸出 ==
+YES
+
+== 範例 2 輸入 ==
+3
+1 2 3
+4 5 6
+7 8 9
+== 範例 2 輸出 ==
+NO
+
+== 範例 3 輸入 ==
+1
+1
+== 範例 3 輸出 ==
+YES
+
+== 範例 4 輸入 ==
+4
+16 2 3 13
+5 11 10 8
+9 7 6 12
+4 14 15 1
+== 範例 4 輸出 ==
+YES
+
+== 範例 5 輸入 ==
+3
+2 7 6
+9 5 1
+4 3 7
+== 範例 5 輸出 ==
+NO
+

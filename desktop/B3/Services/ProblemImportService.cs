@@ -9,12 +9,14 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualBasic.FileIO;
+using System.Net;
 using System.Net.Http;
 
 namespace B3.Services;
@@ -54,10 +56,19 @@ public class ProblemImportService : IDisposable
     private readonly ExamDbContext _dbContext = new();
     private readonly ExamCatalogDbContext _catalogDbContext = new();
     private readonly ExamCategoryRepository _categoryRepo;
+    private readonly HttpClient _downloadClient;
+    private readonly TimeSpan _downloadIdleTimeout;
     private bool _isDisposed;
 
-    public ProblemImportService()
+    public ProblemImportService() : this(null)
     {
+    }
+
+    /// <summary>可注入代理伺服器與下載閒置逾時 (測試用)；null 表示使用系統預設</summary>
+    public ProblemImportService(IWebProxy? downloadProxy, TimeSpan? downloadIdleTimeout = null)
+    {
+        _downloadClient = downloadProxy == null ? DownloadClient : CreateDownloadClient(downloadProxy);
+        _downloadIdleTimeout = downloadIdleTimeout ?? TimeSpan.FromSeconds(60);
         _problemRepo = new ProblemRepository(_dbContext);
         _testCaseRepo = new TestCaseRepository(_dbContext);
         _categoryRepo = new ExamCategoryRepository(_catalogDbContext);
@@ -73,6 +84,10 @@ public class ProblemImportService : IDisposable
         _isDisposed = true;
         _dbContext.Dispose();
         _catalogDbContext.Dispose();
+        if (!ReferenceEquals(_downloadClient, DownloadClient))
+        {
+            _downloadClient.Dispose();
+        }
     }
 
     /// <summary>
@@ -128,6 +143,7 @@ public class ProblemImportService : IDisposable
     /// </summary>
     public async Task<ProblemImportResult> ImportSingleProblemAsync(ProblemImportFormModel form)
     {
+        form.ProblemCode = form.ProblemCode?.Trim() ?? string.Empty;
         var validationIssues = ValidateSingleProblem(form);
         if (validationIssues.Any(issue => issue.Severity == ProblemImportSeverity.Error))
         {
@@ -184,19 +200,37 @@ public class ProblemImportService : IDisposable
         };
     }
 
-    private static readonly HttpClient DownloadClient = new() { Timeout = TimeSpan.FromSeconds(60) };
+    private static readonly HttpClient DownloadClient = CreateDownloadClient(null);
 
-    /// <summary>最大下載檔案大小 (位元組)</summary>
+    private static HttpClient CreateDownloadClient(IWebProxy? proxy)
+    {
+        var handler = new HttpClientHandler { AllowAutoRedirect = false };
+        if (proxy != null)
+        {
+            handler.Proxy = proxy;
+        }
+
+        return new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(60) };
+    }
+
+    /// <summary>最大下載檔案大小 (位元組)，本機檔案同樣套用</summary>
     private const long MaxDownloadBytes = 30L * 1024 * 1024;
+
+    private const int MaxRedirects = 5;
+    private const int MaxSpreadsheetRows = 100000;
+
+    /// <summary>XLSX 解壓縮後的總大小上限 (位元組)</summary>
+    private const long MaxUncompressedBytes = 200L * 1024 * 1024;
 
     /// <summary>
     /// 把網址 (例如 GitHub 上的題庫 CSV) 下載到暫存資料夾，回傳本機路徑。
     /// 只接受 http / https，副檔名須為 csv / xls / xlsx；GitHub 的 blob 網址會自動轉成 raw 網址。
+    /// 重新導向逐跳驗證 (僅 http/https、不得指向本機或內網位址)，失敗時會清除暫存檔。
     /// </summary>
     public async Task<string> DownloadToTempAsync(string url, CancellationToken cancellationToken = default)
     {
-        url = ConvertGitHubUrl(url.Trim());
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+        url = ConvertGitHubUrl((url ?? string.Empty).Trim());
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || !IsHttpUri(uri))
         {
             throw new InvalidOperationException("請輸入有效的 http / https 網址");
         }
@@ -207,37 +241,182 @@ public class ProblemImportService : IDisposable
             throw new InvalidOperationException("網址必須指向 .csv / .xls / .xlsx 檔案");
         }
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, uri);
-        request.Headers.UserAgent.ParseAdd(AppInfo.UserAgent);
-        using var response = await DownloadClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-        response.EnsureSuccessStatusCode();
-        if (response.Content.Headers.ContentLength is > MaxDownloadBytes)
-        {
-            throw new InvalidOperationException("檔案超過 30 MB，已取消下載");
-        }
+        CleanupOldTempDirectories();
 
-        var dir = Path.Combine(Path.GetTempPath(), "B3Import", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(dir);
-        var path = Path.Combine(dir, "import" + extension);
-        await using (var source = await response.Content.ReadAsStreamAsync(cancellationToken))
-        await using (var target = File.Create(path))
+        HttpResponseMessage? response = null;
+        try
         {
-            var buffer = new byte[81920];
-            long total = 0;
-            int read;
-            while ((read = await source.ReadAsync(buffer, cancellationToken)) > 0)
+            var current = uri;
+            for (var hop = 0; ; hop++)
             {
-                total += read;
-                if (total > MaxDownloadBytes)
+                await EnsurePublicHostAsync(current, cancellationToken);
+                using var request = new HttpRequestMessage(HttpMethod.Get, current);
+                request.Headers.UserAgent.ParseAdd(AppInfo.UserAgent);
+                response?.Dispose();
+                response = await _downloadClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+
+                var status = (int)response.StatusCode;
+                if (status is >= 300 and < 400 && response.Headers.Location != null)
                 {
-                    throw new InvalidOperationException("檔案超過 30 MB，已取消下載");
+                    if (hop >= MaxRedirects)
+                    {
+                        throw new InvalidOperationException("網址重新導向次數過多");
+                    }
+
+                    var next = response.Headers.Location.IsAbsoluteUri
+                        ? response.Headers.Location
+                        : new Uri(current, response.Headers.Location);
+                    if (!IsHttpUri(next))
+                    {
+                        throw new InvalidOperationException("網址重新導向到不支援的通訊協定");
+                    }
+
+                    current = next;
+                    continue;
                 }
 
-                await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                break;
+            }
+
+            response.EnsureSuccessStatusCode();
+            if (response.Content.Headers.ContentType?.MediaType is "text/html" or "application/xhtml+xml")
+            {
+                // 例如需要登入的頁面、或貼成檢視頁而非原始檔的網址
+                throw new InvalidOperationException("網址回傳的是網頁而不是題庫檔案，請改用原始檔 (raw) 網址");
+            }
+
+            if (response.Content.Headers.ContentLength is > MaxDownloadBytes)
+            {
+                throw new InvalidOperationException("檔案超過 30 MB，已取消下載");
+            }
+
+            var dir = Path.Combine(Path.GetTempPath(), "B3Import", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, "import" + extension);
+            try
+            {
+                await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
+                await using var target = File.Create(path);
+                // HttpClient.Timeout 只管到收到標頭為止；內容每次讀取另外限時，避免伺服器停住時永遠等待
+                using var idle = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                var buffer = new byte[81920];
+                long total = 0;
+                while (true)
+                {
+                    idle.CancelAfter(_downloadIdleTimeout);
+                    var read = await source.ReadAsync(buffer, idle.Token);
+                    if (read == 0)
+                    {
+                        break;
+                    }
+
+                    total += read;
+                    if (total > MaxDownloadBytes)
+                    {
+                        throw new InvalidOperationException("檔案超過 30 MB，已取消下載");
+                    }
+
+                    await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                }
+            }
+            catch
+            {
+                try { Directory.Delete(dir, true); } catch { }
+                throw;
+            }
+
+            return path;
+        }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new TimeoutException("下載逾時，伺服器沒有回應", ex);
+        }
+        finally
+        {
+            response?.Dispose();
+        }
+    }
+
+    private static bool IsHttpUri(Uri uri) =>
+        uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp;
+
+    /// <summary>拒絕解析到本機、內網、連結本機位址的主機 (避免 SSRF)</summary>
+    private static async Task EnsurePublicHostAsync(Uri uri, CancellationToken cancellationToken)
+    {
+        System.Net.IPAddress[] addresses;
+        if (System.Net.IPAddress.TryParse(uri.DnsSafeHost, out var literal))
+        {
+            addresses = new[] { literal };
+        }
+        else
+        {
+            try
+            {
+                addresses = await System.Net.Dns.GetHostAddressesAsync(uri.DnsSafeHost, cancellationToken);
+            }
+            catch (System.Net.Sockets.SocketException)
+            {
+                throw new InvalidOperationException("無法解析網址的主機名稱");
             }
         }
 
-        return path;
+        if (addresses.Length == 0 || addresses.Any(IsPrivateAddress))
+        {
+            throw new InvalidOperationException("不允許下載本機或內部網路位址的檔案");
+        }
+    }
+
+    private static bool IsPrivateAddress(System.Net.IPAddress address)
+    {
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        if (System.Net.IPAddress.IsLoopback(address) || address.Equals(System.Net.IPAddress.Any) || address.Equals(System.Net.IPAddress.IPv6Any))
+        {
+            return true;
+        }
+
+        if (address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
+        {
+            var b6 = address.GetAddressBytes();
+            return address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast || (b6[0] & 0xFE) == 0xFC;
+        }
+
+        var b = address.GetAddressBytes();
+        return b[0] == 10
+            || b[0] == 127
+            || b[0] == 0
+            || (b[0] == 172 && b[1] >= 16 && b[1] <= 31)
+            || (b[0] == 192 && b[1] == 168)
+            || (b[0] == 169 && b[1] == 254)
+            || (b[0] == 100 && b[1] >= 64 && b[1] <= 127)
+            || b[0] >= 224;
+    }
+
+    /// <summary>清掉一天前遺留的下載暫存資料夾 (忽略所有錯誤)</summary>
+    private static void CleanupOldTempDirectories()
+    {
+        try
+        {
+            var root = Path.Combine(Path.GetTempPath(), "B3Import");
+            if (!Directory.Exists(root))
+            {
+                return;
+            }
+
+            foreach (var dir in Directory.GetDirectories(root))
+            {
+                if (Directory.GetCreationTimeUtc(dir) < DateTime.UtcNow.AddDays(-1))
+                {
+                    try { Directory.Delete(dir, true); } catch { }
+                }
+            }
+        }
+        catch
+        {
+        }
     }
 
     /// <summary>github.com/.../blob/... 轉成 raw.githubusercontent.com，其餘網址不變</summary>
@@ -317,8 +496,8 @@ public class ProblemImportService : IDisposable
                         .Select(row => new ProblemImportTestCaseModel
                         {
                             OrderIndex = row.OrderIndex,
-                            Input = row.TestInput.Trim(),
-                            ExpectedOutput = row.ExpectedOutput.Trim(),
+                            Input = NormalizeTestInput(row.TestInput),
+                            ExpectedOutput = NormalizeExpectedOutput(row.ExpectedOutput),
                             IsExample = row.IsExample
                         })
                         .ToList()
@@ -336,14 +515,24 @@ public class ProblemImportService : IDisposable
     {
         return Task.Run(async () =>
         {
+            // 同一批次內重複的題目代碼 (不分大小寫) 只保留第一筆，避免同題測資重複寫入
+            var seenCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            forms = forms
+                .Where(form => !string.IsNullOrWhiteSpace(form.ProblemCode))
+                .Select(form => { form.ProblemCode = form.ProblemCode.Trim(); return form; })
+                .Where(form => seenCodes.Add(form.ProblemCode))
+                .ToList();
+
             var result = new ProblemImportResult();
             const string stage = "寫入資料庫";
             progress?.Report(new ImportProgressInfo(stage, 0, forms.Count));
 
-            using (var catalogContext = new ExamCatalogDbContext())
+            // 一開始就已取消時不建立考試種類，避免首頁出現沒有題目的空卡片
+            if (!cancellationToken.IsCancellationRequested)
             {
+                using var catalogContext = new ExamCatalogDbContext();
                 var categoryRepo = new ExamCategoryRepository(catalogContext);
-                foreach (var examType in forms.Select(form => form.ExamType).Distinct(StringComparer.OrdinalIgnoreCase))
+                foreach (var examType in forms.Select(form => form.ExamType).Where(type => !string.IsNullOrWhiteSpace(type)).Distinct(StringComparer.OrdinalIgnoreCase))
                 {
                     await categoryRepo.EnsureExistsAsync(examType);
                 }
@@ -357,10 +546,15 @@ public class ProblemImportService : IDisposable
                     cancellationToken.ThrowIfCancellationRequested();
                     var batch = sourceBatch;
 
-                    var codes = batch.Select(form => form.ProblemCode).Distinct().ToList();
-                    var existing = await db.Problems
-                        .Where(problem => codes.Contains(problem.ProblemCode))
-                        .ToDictionaryAsync(problem => problem.ProblemCode, cancellationToken);
+                    var codes = CodeVariants(batch.Select(form => form.ProblemCode));
+                    var found = await db.Problems
+                        .Where(problem => codes.Contains(problem.ProblemCode.ToUpper()) || codes.Contains(problem.ProblemCode))
+                        .ToListAsync(cancellationToken);
+                    var existing = new Dictionary<string, Problem>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var problem in found)
+                    {
+                        existing.TryAdd(problem.ProblemCode, problem);
+                    }
 
                     await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
@@ -373,7 +567,12 @@ public class ProblemImportService : IDisposable
                         batch = batch.Where(form => !existing.ContainsKey(form.ProblemCode)).ToArray();
                     }
 
-                    var existingIds = existing.Values.Select(problem => problem.ProblemId).ToList();
+                    // 只刪除本批實際要覆寫的題目測資 (未覆蓋而略過的題目不可動到)
+                    var existingIds = batch
+                        .Where(form => existing.ContainsKey(form.ProblemCode))
+                        .Select(form => existing[form.ProblemCode].ProblemId)
+                        .Distinct()
+                        .ToList();
                     if (existingIds.Count > 0)
                     {
                         await db.TestCases
@@ -393,16 +592,17 @@ public class ProblemImportService : IDisposable
                             createdInBatch++;
                         }
 
-                        problem.ExamType = form.ExamType;
-                        problem.Title = form.Title;
-                        problem.Description = form.Description;
-                        problem.Difficulty = form.Difficulty;
+                        problem.ExamType = string.IsNullOrWhiteSpace(form.ExamType) ? "TQC" : form.ExamType;
+                        problem.Title = form.Title ?? string.Empty;
+                        problem.Description = form.Description ?? string.Empty;
+                        problem.Difficulty = Math.Clamp(form.Difficulty, 1, 3);
                         problem.Status = string.IsNullOrWhiteSpace(form.Status) ? problem.Status : form.Status;
                         problem.SolutionLanguage = string.IsNullOrWhiteSpace(form.SolutionLanguage) ? problem.SolutionLanguage : form.SolutionLanguage;
                         problem.SolutionCode = form.SolutionCode ?? string.Empty;
                         problem.UpdatedAt = now;
 
-                        foreach (var testCase in form.TestCases)
+                        var formTestCases = form.TestCases ?? new List<ProblemImportTestCaseModel>();
+                        foreach (var testCase in formTestCases)
                         {
                             db.TestCases.Add(new TestCase
                             {
@@ -414,7 +614,7 @@ public class ProblemImportService : IDisposable
                             });
                         }
 
-                        batchTestCases += form.TestCases.Count;
+                        batchTestCases += formTestCases.Count;
                     }
 
                     await db.SaveChangesAsync(cancellationToken);
@@ -457,8 +657,8 @@ public class ProblemImportService : IDisposable
         row.Status = NormalizeRequired(row.Status, "Draft");
         row.SolutionLanguage = NormalizeLanguage(row.SolutionLanguage);
         row.SolutionCode ??= string.Empty;
-        row.TestInput = row.TestInput?.Trim() ?? string.Empty;
-        row.ExpectedOutput = row.ExpectedOutput?.Trim() ?? string.Empty;
+        row.TestInput = NormalizeTestInput(row.TestInput);
+        row.ExpectedOutput = NormalizeExpectedOutput(row.ExpectedOutput);
         row.Difficulty = Math.Clamp(row.Difficulty, 1, 3);
         ApplyRowValidation(row);
     }
@@ -709,43 +909,246 @@ public class ProblemImportService : IDisposable
         };
     }
 
+    private static void EnsureFileSizeAllowed(string filePath)
+    {
+        if (new FileInfo(filePath).Length > MaxDownloadBytes)
+        {
+            throw new InvalidOperationException("檔案超過 30 MB，無法匯入");
+        }
+    }
+
+    /// <summary>
+    /// CSV 位元組轉文字：依 BOM 判斷 UTF-8 / UTF-16 / UTF-32，沒有 BOM 時以 UTF-8 解讀，
+    /// 不是合法 UTF-8 則改用 Big5 (繁體中文 Excel 另存 CSV 的預設編碼)；都不符時丟出例外，不匯入亂碼
+    /// </summary>
+    private static string DecodeCsv(byte[] bytes)
+    {
+        const string message = "無法辨識 CSV 的文字編碼，請另存為「CSV UTF-8」後再匯入";
+        string text;
+        try
+        {
+            using var reader = new StreamReader(new MemoryStream(bytes), new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: true);
+            text = reader.ReadToEnd();
+        }
+        catch (DecoderFallbackException)
+        {
+            try
+            {
+                text = CodePagesEncodingProvider.Instance
+                    .GetEncoding(950, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback)!
+                    .GetString(bytes);
+            }
+            catch (DecoderFallbackException ex)
+            {
+                throw new InvalidOperationException(message, ex);
+            }
+        }
+
+        // 沒有 BOM 的 UTF-16 或二進位檔會含有 NUL；C1 控制字元與 U+F8F8 是 Big5 解不開的位元組
+        if (text.AsSpan().IndexOfAnyInRange('\u0080', '\u009F') >= 0 || text.Contains('\0') || text.Contains('\uF8F8'))
+        {
+            throw new InvalidOperationException(message);
+        }
+
+        return text;
+    }
+
     private List<ProblemImportSpreadsheetRow> ParseCsvRows(string filePath)
     {
-        using var parser = new TextFieldParser(filePath, Encoding.UTF8)
-        {
-            TextFieldType = FieldType.Delimited,
-            HasFieldsEnclosedInQuotes = true,
-            TrimWhiteSpace = false
-        };
+        EnsureFileSizeAllowed(filePath);
+        var text = DecodeCsv(File.ReadAllBytes(filePath));
 
-        parser.SetDelimiters(",");
-
-        if (parser.EndOfData)
+        var records = ReadCsvRecords(text).GetEnumerator();
+        if (!records.MoveNext())
         {
             return new List<ProblemImportSpreadsheetRow>();
         }
 
-        var headers = parser.ReadFields() ?? Array.Empty<string>();
+        var headers = records.Current;
+        // 移除標題列開頭可能殘留的 BOM
+        if (headers.Length > 0 && headers[0] != null)
+        {
+            headers[0] = headers[0].TrimStart('\uFEFF');
+        }
+
         var headerMap = BuildHeaderMap(headers);
         var rows = new List<ProblemImportSpreadsheetRow>();
         var rowNumber = 2;
-
-        while (!parser.EndOfData)
+        while (records.MoveNext())
         {
-            var fields = parser.ReadFields() ?? Array.Empty<string>();
-            rows.Add(BuildRow(fields, headerMap, rowNumber));
+            if (rows.Count >= MaxSpreadsheetRows)
+            {
+                throw new InvalidOperationException($"資料列超過 {MaxSpreadsheetRows} 列，無法匯入");
+            }
+
+            rows.Add(BuildRow(records.Current, headerMap, rowNumber));
             rowNumber++;
         }
 
         return rows;
     }
 
+    /// <summary>
+    /// 依 RFC 4180 切出 CSV 記錄：引號欄位內的逗號、換行與空白行都原樣保留 (含連續換行)，
+    /// "" 代表一個引號；引號外的空白行略過。引號沒有結尾時丟出含行號的例外。
+    /// (不使用 TextFieldParser：它會吞掉引號欄位內的空白行，讓期望輸出少一行而判錯)
+    /// </summary>
+    internal static IEnumerable<string[]> ReadCsvRecords(string text)
+    {
+        var fields = new List<string>();
+        var field = new StringBuilder();
+        var inQuotes = false;
+        var fieldWasQuoted = false;
+        var line = 1;
+        var quoteStartLine = 0;
+        var i = 0;
+
+        bool RecordIsBlank() => fields.Count == 0 && field.Length == 0 && !fieldWasQuoted;
+
+        while (i < text.Length)
+        {
+            var c = text[i];
+            if (inQuotes)
+            {
+                if (c == '"')
+                {
+                    if (i + 1 < text.Length && text[i + 1] == '"')
+                    {
+                        field.Append('"');
+                        i += 2;
+                        continue;
+                    }
+
+                    inQuotes = false;
+                    i++;
+                    continue;
+                }
+
+                if (c == '\n')
+                {
+                    line++;
+                }
+
+                field.Append(c);
+                i++;
+                continue;
+            }
+
+            switch (c)
+            {
+                case '"' when field.Length == 0 && !fieldWasQuoted:
+                    inQuotes = true;
+                    fieldWasQuoted = true;
+                    quoteStartLine = line;
+                    i++;
+                    break;
+                case ',':
+                    fields.Add(field.ToString());
+                    field.Clear();
+                    fieldWasQuoted = false;
+                    i++;
+                    break;
+                case '\r':
+                case '\n':
+                    if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n')
+                    {
+                        i++;
+                    }
+
+                    i++;
+                    line++;
+                    if (!RecordIsBlank())
+                    {
+                        fields.Add(field.ToString());
+                        yield return fields.ToArray();
+                    }
+
+                    fields = new List<string>();
+                    field.Clear();
+                    fieldWasQuoted = false;
+                    break;
+                default:
+                    field.Append(c);
+                    i++;
+                    break;
+            }
+        }
+
+        if (inQuotes)
+        {
+            throw new InvalidOperationException($"CSV 格式錯誤 (第 {quoteStartLine} 行)：引號沒有結尾");
+        }
+
+        if (!RecordIsBlank())
+        {
+            fields.Add(field.ToString());
+            yield return fields.ToArray();
+        }
+    }
+
     private List<ProblemImportSpreadsheetRow> ParseWorkbookRows(string filePath)
     {
+        EnsureFileSizeAllowed(filePath);
         using var stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        IWorkbook workbook = Path.GetExtension(filePath).Equals(".xls", StringComparison.OrdinalIgnoreCase)
-            ? new HSSFWorkbook(stream)
-            : new XSSFWorkbook(stream);
+        IWorkbook? workbook = null;
+        try
+        {
+            if (Path.GetExtension(filePath).Equals(".xls", StringComparison.OrdinalIgnoreCase))
+            {
+                workbook = new HSSFWorkbook(stream);
+            }
+            else
+            {
+                EnsureUncompressedSizeAllowed(stream);
+                workbook = new XSSFWorkbook(stream);
+            }
+
+            return ReadWorkbookRows(workbook);
+        }
+        catch (Exception ex) when (ex is not SpreadsheetLimitException)
+        {
+            // NPOI 對損毀檔案會丟出各種內部例外 (索引超出範圍、ZipException...)，統一成看得懂的訊息
+            throw new InvalidOperationException("無法讀取活頁簿：檔案已損毀、有密碼保護，或副檔名與實際格式不符", ex);
+        }
+        finally
+        {
+            (workbook as IDisposable)?.Dispose();
+        }
+    }
+
+    private sealed class SpreadsheetLimitException(string message) : InvalidOperationException(message);
+
+    /// <summary>XLSX 是 ZIP：先實際解壓計數 (不信任檔頭宣告的大小)，超過上限就不交給 NPOI 展開，避免壓縮炸彈耗盡記憶體</summary>
+    private static void EnsureUncompressedSizeAllowed(Stream stream)
+    {
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true))
+        {
+            var buffer = new byte[81920];
+            long total = 0;
+            foreach (var entry in archive.Entries)
+            {
+                using var content = entry.Open();
+                int read;
+                while ((read = content.Read(buffer)) > 0)
+                {
+                    total += read;
+                    if (total > MaxUncompressedBytes)
+                    {
+                        throw new SpreadsheetLimitException($"活頁簿解壓縮後超過 {MaxUncompressedBytes / 1024 / 1024} MB，無法匯入");
+                    }
+                }
+            }
+        }
+
+        stream.Position = 0;
+    }
+
+    private List<ProblemImportSpreadsheetRow> ReadWorkbookRows(IWorkbook workbook)
+    {
+        if (workbook.NumberOfSheets == 0)
+        {
+            return new List<ProblemImportSpreadsheetRow>();
+        }
 
         var sheet = workbook.GetSheetAt(0);
         if (sheet == null)
@@ -760,12 +1163,14 @@ public class ProblemImportService : IDisposable
         }
 
         var headers = new List<string>();
-        for (var cellIndex = headerRow.FirstCellNum; cellIndex < headerRow.LastCellNum; cellIndex++)
+        for (var cellIndex = 0; cellIndex < headerRow.LastCellNum; cellIndex++)
         {
             headers.Add(GetCellValue(headerRow.GetCell(cellIndex)));
         }
 
         var headerMap = BuildHeaderMap(headers.ToArray());
+        // 只讀到最後一個有標題的欄位，右側遠處的零星儲存格不會讓每列都掃過上萬欄
+        var columnCount = headerMap.Count == 0 ? 0 : headerMap.Values.Max() + 1;
         var rows = new List<ProblemImportSpreadsheetRow>();
 
         for (var rowIndex = sheet.FirstRowNum + 1; rowIndex <= sheet.LastRowNum; rowIndex++)
@@ -776,10 +1181,21 @@ public class ProblemImportService : IDisposable
                 continue;
             }
 
+            if (rows.Count >= MaxSpreadsheetRows)
+            {
+                throw new SpreadsheetLimitException($"資料列超過 {MaxSpreadsheetRows} 列，無法匯入");
+            }
+
+            // 從第 0 欄起讀取，欄位位置才會與標題列對齊 (FirstCellNum 會略過前面的空欄)
             var fields = new List<string>();
-            for (var cellIndex = row.FirstCellNum; cellIndex < row.LastCellNum; cellIndex++)
+            for (var cellIndex = 0; cellIndex < Math.Min(row.LastCellNum, columnCount); cellIndex++)
             {
                 fields.Add(GetCellValue(row.GetCell(cellIndex)));
+            }
+
+            if (fields.All(string.IsNullOrWhiteSpace))
+            {
+                continue;
             }
 
             rows.Add(BuildRow(fields.ToArray(), headerMap, rowIndex + 1));
@@ -824,15 +1240,10 @@ public class ProblemImportService : IDisposable
 
     private ProblemImportSpreadsheetRow BuildRow(string[] fields, IReadOnlyDictionary<string, int> headerMap, int rowNumber)
     {
-        string GetValue(string header)
-        {
-            if (!headerMap.TryGetValue(header, out var index) || index >= fields.Length)
-            {
-                return string.Empty;
-            }
+        string GetRawValue(string header) =>
+            headerMap.TryGetValue(header, out var index) && index < fields.Length ? fields[index] : string.Empty;
 
-            return fields[index].Trim();
-        }
+        string GetValue(string header) => GetRawValue(header).Trim();
 
         var row = new ProblemImportSpreadsheetRow
         {
@@ -847,8 +1258,8 @@ public class ProblemImportService : IDisposable
             SolutionCode = GetValue("SolutionCode"),
             OrderIndex = ParseInteger(GetValue("OrderIndex"), rowNumber - 1),
             IsExample = ParseBoolean(GetValue("IsExample"), true),
-            TestInput = GetValue("TestInput"),
-            ExpectedOutput = GetValue("ExpectedOutput")
+            TestInput = NormalizeTestInput(GetRawValue("TestInput")),
+            ExpectedOutput = NormalizeExpectedOutput(GetRawValue("ExpectedOutput"))
         };
 
         ApplyRowValidation(row);
@@ -922,9 +1333,19 @@ public class ProblemImportService : IDisposable
 
     private async Task<(Problem, int)> UpsertProblemAsync(ProblemImportFormModel form)
     {
-        var existing = await _problemRepo.GetByCodeAsync(form.ProblemCode);
+        // 前一次儲存失敗或其他匯入可能留下過期的追蹤實體，先清空再讀取
+        _dbContext.ChangeTracker.Clear();
+        var codes = CodeVariants(new[] { form.ProblemCode });
+        var existing = await _dbContext.Problems
+            .Include(problem => problem.TestCases)
+            .Where(problem => codes.Contains(problem.ProblemCode.ToUpper()) || codes.Contains(problem.ProblemCode))
+            .OrderByDescending(problem => problem.ProblemCode == form.ProblemCode)
+            .FirstOrDefaultAsync();
         var testCaseCount = form.TestCases?.Count ?? 0;
         await _categoryRepo.EnsureExistsAsync(form.ExamType);
+
+        // 題目與測試資料同一個交易：中途失敗時自動回滾，不會留下沒有測資的題目
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
         if (existing == null)
         {
@@ -944,6 +1365,7 @@ public class ProblemImportService : IDisposable
 
             var saved = await _problemRepo.AddAsync(problem);
             await InsertTestCasesAsync(saved.ProblemId, form.TestCases);
+            await transaction.CommitAsync();
             return (saved, testCaseCount);
         }
 
@@ -958,6 +1380,7 @@ public class ProblemImportService : IDisposable
 
         await _testCaseRepo.DeleteByProblemIdAsync(existing.ProblemId);
         await InsertTestCasesAsync(existing.ProblemId, form.TestCases);
+        await transaction.CommitAsync();
         return (existing, testCaseCount);
     }
 
@@ -1060,7 +1483,7 @@ public class ProblemImportService : IDisposable
             return defaultValue;
         }
 
-        var normalized = NormalizeText(value);
+        var normalized = NormalizeText(value).ToLowerInvariant();
         return normalized switch
         {
             "true" or "1" or "yes" or "y" or "是" or "對" => true,
@@ -1076,6 +1499,18 @@ public class ProblemImportService : IDisposable
             ? parsed
             : defaultValue;
     }
+
+    /// <summary>
+    /// 測試輸入：換行統一為 \n，只去除結尾換行。開頭的空白行與空白可能就是測資本身 (例如空字串)，不可去除
+    /// </summary>
+    private static string NormalizeTestInput(string? value) => UnifyNewLines(value).TrimEnd('\n');
+
+    /// <summary>期望輸出：去除開頭空白行與結尾空白 (判題時實際輸出也會去除)，保留第一行縮排讓圖形範例顯示正確</summary>
+    private static string NormalizeExpectedOutput(string? value) =>
+        Regex.Replace(UnifyNewLines(value).TrimEnd(), @"\A(?:[^\S\n]*\n)+", string.Empty);
+
+    private static string UnifyNewLines(string? value) =>
+        (value ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
 
     private string NormalizeRequired(string value, string defaultValue)
     {
@@ -1099,12 +1534,43 @@ public class ProblemImportService : IDisposable
             CellType.Boolean => cell.BooleanCellValue ? "True" : "False",
             CellType.Numeric => DateUtil.IsCellDateFormatted(cell)
                 ? $"{cell.DateCellValue:yyyy-MM-dd HH:mm:ss}"
-                : cell.NumericCellValue.ToString(CultureInfo.InvariantCulture),
-            CellType.Formula => cell.ToString() ?? string.Empty,
+                : FormatNumber(cell.NumericCellValue),
+            CellType.Formula => GetFormulaValue(cell),
             CellType.String => cell.StringCellValue,
             CellType.Blank => string.Empty,
             _ => cell.ToString() ?? string.Empty
         };
+    }
+
+    private string GetFormulaValue(ICell cell)
+    {
+        // 程式產生、從未在 Excel 計算過的公式沒有快取值，NPOI 會回報 0；視為空白讓驗證擋下，不匯入錯誤答案
+        if (cell is XSSFCell xssfCell && string.IsNullOrEmpty(xssfCell.GetRawValue()))
+        {
+            return string.Empty;
+        }
+
+        return cell.CachedFormulaResultType switch
+        {
+            CellType.Boolean => cell.BooleanCellValue ? "True" : "False",
+            CellType.Numeric => FormatNumber(cell.NumericCellValue),
+            CellType.String => cell.StringCellValue ?? string.Empty,
+            _ => string.Empty
+        };
+    }
+
+    /// <summary>數值轉文字：避免 1E+15、1E-05 這類科學記號 (答案會與程式輸出不符)，極大或極小值才保留</summary>
+    private static string FormatNumber(double value)
+    {
+        var text = value.ToString(CultureInfo.InvariantCulture);
+        if (!text.Contains('E') || Math.Abs(value) is >= 1e28 or < 1e-15)
+        {
+            return text;
+        }
+
+        return Math.Abs(value) >= 1
+            ? value.ToString("F0", CultureInfo.InvariantCulture)
+            : ((decimal)value).ToString(CultureInfo.InvariantCulture);
     }
 
     private string EscapeCsv(string value)
@@ -1116,6 +1582,13 @@ public class ProblemImportService : IDisposable
 
         return value;
     }
+
+    /// <summary>
+    /// 查詢既有題目用的代碼寫法 (原樣、大寫、小寫)。SQLite 的 upper() 只轉換 ASCII，
+    /// 只比對大寫會找不到含全形或重音字母的既有題目，重新匯入時就違反唯一索引
+    /// </summary>
+    private static List<string> CodeVariants(IEnumerable<string> codes) =>
+        codes.SelectMany(code => new[] { code, code.ToUpperInvariant(), code.ToLowerInvariant() }).Distinct().ToList();
 
     private string NormalizeProblemCode(string problemCode)
     {

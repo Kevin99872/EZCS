@@ -1,0 +1,63 @@
+EZCS 原創 EZAL022  拼字修正器
+
+難度：中等
+
+== 題目 ==
+輸入法要把單字 A 改成單字 B，每一步可以：在任意位置插入一個字母、刪除一個字母，或把一個字母換成另一個字母。請求出最少需要幾步。
+
+【輸入格式】
+兩行，各為一個小寫字母字串 A 與 B。
+
+【輸出格式】
+一個整數，為最少步數。
+
+【限制】
+兩字串長度皆介於 1 到 500。
+
+【範例】
+輸入：
+kitten
+sitting
+輸出：
+3
+
+== 參考解法 (Python) ==
+a = input().strip()
+b = input().strip()
+prev = list(range(len(b) + 1))
+for i, ca in enumerate(a, 1):
+    cur = [i]
+    for j, cb in enumerate(b, 1):
+        cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+    prev = cur
+print(prev[-1])
+
+== 範例 1 輸入 ==
+kitten
+sitting
+== 範例 1 輸出 ==
+3
+
+== 範例 2 輸入 ==
+abc
+abc
+== 範例 2 輸出 ==
+0
+
+== 範例 3 輸入 ==
+ccbccaabccaaaacccaaabbbbbcbccaacbbccaacbcbbbbcaaabaccbaccccaacabbcabbbabcaaccbbcbabbcbababccaacbaaaabbabaacbbcaaabcaabcaccabccaccbcbbabcccbababcbaacbaaabbcccabccccccbcccbaaaaabbcbaaccabbabbbcbaacbbabbcbccaaaabbbcacbbbbaabcbbcbbbcaacbacbaccabbabbabcaccccabbbaccbabcbbcccbacabbbbbccbcacbbcaabcbbababbcabbbabaacbcbbbcacacbcbccacabbabcbabacbbaccbcbaaabacbaacbbbbcbacaaabaaccbcbababbacbacaacaabcaaabbbaccccaacccbcabacacabcbbcbcbbcbcbccbaccaabccbabaabaccbbcaaacbcaaccaaabbcaccaa
+ccabcccccbbacbbabacbbcacaacabbbbbabbccccbbcaacbcbccbbaccaaccaaaabbbcbccabccbbabaacbabacbabaabbabbabbababbacbbbabbbbaabccabbccbcbabacccccacbaaacaacaabcbcbabcaccbcacabaaacccabbaccaacbaaaabcaabcccaacaaabbaaaaacbaccabababbbabaabcaabbacbbcbbabaccaccbaabaabbaabbcbcabaabcbcbcabbbabccbabcbccbccabcaccacccacaaccbcbbcbabcbbbaabbaccbaaacaacaabcabccaaabcbacbbcccccbbcaaaabbbccbbaabbbacbcabccbacbacbacacbccccaaccabbbbcccacacbcbcabbcabaaabaaacccabacabccbacbbbbaaaba
+== 範例 3 輸出 ==
+204
+
+== 範例 4 輸入 ==
+bcccabaabccacabbcccabbabbbcaacaccbcccacbbaccbcbcccaccbbbbacabbccaaabcccabcbacabcbbabcbcbcaabbabbccbcabcccacaabcabaccaaccbacaaacabbbbcaaccbcccaccbababaaacabaacbbcbcbabaacbccaacbbcbacbabbcabbcabbbabbccacacbbcbacbccacbcbcbabbcbbcbbbbababaacababaabcbaccabcbcbcbbcbbaaaacaaabcacbccbccbcacbcbcbbccacbacabbcacccacbcbacbbacacccacacccaacccbcabcbccabbabcbbaaacaaaaabacacaaccccbabaabbccccccccbaaabacbacbccbbcbbcacabaacccbaccbacbcbabcbabcabbccacaabcaaabcababbbccbbbbbcbabbac
+cbbbcababaabacacabcaaaaaccbbbbbcbbbbbacccbbbccabbacabcaabbbcbbaccbcacaaacabaabbacaaabccaaabacccbbbbacaabbccaaccacccacbacacaccbcccbbcbbbaaabcacbbcaaccbacccccbaabcccbbbcacccacccbaabcbbbbccacabcbbaaacccbcbccbaacbbaccaaaabccbcabbaaaabbabbcbaaaccabbbcbbaaabababcabbacaccacaacbbbbccababcacababbcaabccbbbbcabbaaabbbacabbccbcbabaacbacaabaacaaacaabccbcccbcaacabbcbcbbcbbccbccaccacacbabababcbacbacccaabaacaccbcbbbbcaabaaabcaacbaccacabaacaabbaaaabaaacbccbcbcbcabbbabacacacbcaabcaaaababcbcccbacaaaabbbbcacc
+== 範例 4 輸出 ==
+219
+
+== 範例 5 輸入 ==
+acacacbaabcbbcbccaacaacabcabacbbcabccccabcbaccbbbbcacbaacbabcacccaababcaaccbccaaabccaacaaaccabccccbababbbacaacaabcacbabbcaacbcacacaaccaabccabacccbbbaabbaacbaaabcccbabbcaccabcbbbbbbaabaaaaccabccbbcabcbcbcacbababaacacabcbccaccccbbaaccbcccaaaaabbabbccbbbbacabccacaccbbbbbbbbbbaacaccbabbabbcbbcaabccbbbccabcabbbbbaabbcbbbaacacababccbbcbbbbccbacbbaccabbbbcbbccbbcbaabcbccacbcbaaabaabacacbabbacbacbacacaacccabcbabaaccccacacbbcaccababbcbacaaaacccabacabbabbababcabbcbabacbbbaa
+bcaabbaaacbbcabbcbccabbbabbbbabccbbccaaccccbbaccaaabccacccbaaaaabbcbbbabbcbaaacccacccccbcbcccbbccbcccbcccccbbccbcaaabbacaaccbbaabcaccaaccacbbaccaccabacbaaccccabcbcabcbbbacbcbbabbccaaaacbbbababcaababbabbabbabaccbcaabbbabbaabacbababaabcbabcbbaaccabcbbacbabccbbcbbccbcccbabcaacccabcbbccccacabbccbbbabaccacccaacccbbabccbabaaabcabbccccabaabbbcbccbcaaabccbaaaabcbcccabaacabcbaabcbaababacccbcacacaacaaccababcaccaabaababacaacabccccbbcbbbaaaaaccabcababcabcbbabbccbaacbabacaabcacbb
+== 範例 5 輸出 ==
+210

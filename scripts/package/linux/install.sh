@@ -27,7 +27,8 @@ chmod 0755 "$INSTALL_DIR/EZCS"
 
 ln -sf "$INSTALL_DIR/EZCS" "$BIN_DIR/$APP_ID"
 cp "$HERE/$APP_ID.png" "$ICON_DIR/$APP_ID.png"
-sed "s|^Exec=.*|Exec=$INSTALL_DIR/EZCS|" "$HERE/$APP_ID.desktop" > "$DESKTOP_DIR/$APP_ID.desktop"
+ESC_EXEC=$(printf '%s' "$INSTALL_DIR/EZCS" | sed 's/[\\&|]/\\&/g')
+sed "s|^Exec=.*|Exec=\"$ESC_EXEC\"|" "$HERE/$APP_ID.desktop" > "$DESKTOP_DIR/$APP_ID.desktop"
 
 if command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database -q "$DESKTOP_DIR" || true; fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t -f "$(dirname "$(dirname "$(dirname "$ICON_DIR")")")" || true; fi

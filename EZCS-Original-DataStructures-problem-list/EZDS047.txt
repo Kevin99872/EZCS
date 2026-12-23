@@ -1,0 +1,717 @@
+EZCS 原創 資料結構 EZDS047  字典樹前綴統計
+
+難度：困難
+
+== 題目 ==
+【題目描述】
+請實作字典樹（Trie）資料結構，儲存的是一個「多重集合」：同一個單字可以被加入多次，各算一個。指令：
+INSERT w：加入單字 w（不輸出）。
+ERASE w：若 w 目前至少出現一次，移除其中一個並輸出 OK；否則輸出 NONE。
+PREFIX p：輸出目前儲存的單字中（含重複次數）以 p 為前綴的個數；單字本身等於 p 也算以 p 為前綴。
+
+【輸入格式】
+第一行為整數 m，代表指令數。接下來 m 行各一個指令。單字與前綴只含小寫英文字母，長度 1 ~ 10。
+
+【輸出格式】
+依序輸出 ERASE 與 PREFIX 指令的結果，每個結果一行。
+
+【限制】
+1 ≤ m ≤ 500；保證至少有一個會輸出的指令。
+
+【範例輸入】
+7
+INSERT apple
+INSERT app
+INSERT app
+PREFIX ap
+ERASE app
+PREFIX app
+ERASE zoo
+
+【範例輸出】
+3
+OK
+2
+NONE
+
+== 參考解法 (Python) ==
+import sys
+L = sys.stdin.read().split('\n')
+m = int(L[0])
+nxt = [{}]   # 每個節點：字元 -> 子節點索引
+cnt = [0]    # 通過該節點的單字數（含重複）
+end = [0]    # 恰在該節點結束的單字數
+def walk(w):
+    u = 0
+    for ch in w:
+        if ch not in nxt[u]:
+            return -1
+        u = nxt[u][ch]
+    return u
+for i in range(1, m + 1):
+    c, w = L[i].split()
+    if c == 'INSERT':
+        u = 0
+        cnt[0] += 1
+        for ch in w:
+            if ch not in nxt[u]:
+                nxt.append({})
+                cnt.append(0)
+                end.append(0)
+                nxt[u][ch] = len(nxt) - 1
+            u = nxt[u][ch]
+            cnt[u] += 1
+        end[u] += 1
+    elif c == 'ERASE':
+        u = walk(w)
+        if u < 0 or end[u] == 0:
+            print('NONE')
+        else:
+            end[u] -= 1
+            u = 0
+            cnt[0] -= 1
+            for ch in w:
+                u = nxt[u][ch]
+                cnt[u] -= 1
+            print('OK')
+    else:
+        u = walk(w)
+        print(0 if u < 0 else cnt[u])
+
+== 範例 1 輸入 ==
+7
+INSERT apple
+INSERT app
+INSERT app
+PREFIX ap
+ERASE app
+PREFIX app
+ERASE zoo
+== 範例 1 輸出 ==
+3
+OK
+2
+NONE
+
+== 範例 2 輸入 ==
+3
+PREFIX a
+ERASE a
+INSERT a
+== 範例 2 輸出 ==
+0
+NONE
+
+== 範例 3 輸入 ==
+13
+ERASE a
+INSERT accb
+INSERT bcc
+ERASE accb
+PREFIX cb
+ERASE bb
+INSERT abb
+INSERT a
+PREFIX ab
+INSERT bcac
+ERASE c
+ERASE bb
+PREFIX a
+== 範例 3 輸出 ==
+NONE
+OK
+0
+NONE
+1
+NONE
+NONE
+2
+
+== 範例 4 輸入 ==
+61
+ERASE abc
+INSERT cab
+ERASE ab
+PREFIX bbc
+PREFIX cbb
+PREFIX ba
+PREFIX bbb
+PREFIX aa
+ERASE abc
+INSERT b
+ERASE bcb
+PREFIX bb
+PREFIX a
+ERASE b
+INSERT bcb
+INSERT cac
+INSERT cab
+INSERT cab
+ERASE cab
+INSERT ab
+INSERT cab
+INSERT a
+PREFIX abc
+INSERT cc
+PREFIX cba
+PREFIX c
+PREFIX cba
+PREFIX ca
+INSERT bcb
+PREFIX cbc
+PREFIX b
+INSERT bcb
+INSERT cac
+ERASE abcb
+PREFIX cac
+INSERT a
+ERASE accc
+ERASE abc
+PREFIX bba
+INSERT cac
+PREFIX cc
+ERASE b
+INSERT accc
+INSERT abc
+PREFIX a
+PREFIX cca
+PREFIX bb
+ERASE ab
+INSERT cc
+INSERT b
+ERASE b
+PREFIX a
+PREFIX a
+INSERT ab
+INSERT b
+ERASE cac
+ERASE abcb
+ERASE abc
+INSERT ab
+INSERT bcb
+PREFIX a
+== 範例 4 輸出 ==
+NONE
+NONE
+0
+0
+0
+0
+0
+NONE
+NONE
+0
+0
+OK
+OK
+0
+0
+5
+0
+4
+0
+2
+NONE
+2
+NONE
+NONE
+0
+1
+NONE
+5
+0
+0
+OK
+OK
+4
+4
+OK
+NONE
+OK
+5
+
+== 範例 5 輸入 ==
+301
+PREFIX b
+PREFIX a
+PREFIX ab
+INSERT bba
+PREFIX bab
+PREFIX cc
+ERASE aba
+PREFIX a
+ERASE ba
+ERASE bbc
+PREFIX a
+ERASE bc
+ERASE cbcc
+INSERT cc
+PREFIX c
+PREFIX cac
+INSERT bb
+INSERT bba
+ERASE cc
+PREFIX bba
+PREFIX bac
+ERASE bba
+INSERT cc
+PREFIX a
+ERASE ba
+PREFIX bb
+PREFIX cab
+ERASE aba
+ERASE bba
+INSERT cbcc
+PREFIX cb
+INSERT acc
+INSERT aba
+PREFIX abc
+PREFIX bab
+PREFIX aba
+INSERT bb
+PREFIX cb
+PREFIX b
+INSERT cbcc
+PREFIX cc
+INSERT bb
+INSERT bc
+PREFIX aa
+INSERT acc
+INSERT bb
+INSERT a
+INSERT cc
+ERASE ba
+PREFIX a
+INSERT cc
+PREFIX c
+PREFIX cb
+INSERT bc
+PREFIX bb
+INSERT a
+INSERT acc
+ERASE aa
+PREFIX bca
+INSERT bc
+ERASE a
+INSERT ba
+INSERT bbc
+PREFIX bb
+PREFIX b
+INSERT ba
+INSERT aba
+PREFIX c
+INSERT bbc
+PREFIX c
+INSERT bbc
+ERASE bc
+ERASE acc
+PREFIX acc
+ERASE bba
+INSERT cc
+PREFIX a
+PREFIX b
+PREFIX ccb
+INSERT bba
+INSERT ba
+ERASE bb
+INSERT aa
+ERASE bba
+ERASE acc
+INSERT acc
+PREFIX cbc
+INSERT ba
+PREFIX b
+PREFIX c
+INSERT ba
+PREFIX bcb
+PREFIX ab
+PREFIX a
+ERASE cc
+PREFIX a
+INSERT ba
+PREFIX a
+INSERT bba
+PREFIX ccc
+ERASE bba
+INSERT cbcc
+INSERT bc
+ERASE cbcc
+ERASE bbc
+INSERT aa
+PREFIX c
+INSERT aa
+INSERT aa
+INSERT bba
+ERASE aa
+PREFIX ba
+INSERT bbc
+INSERT a
+PREFIX b
+INSERT bc
+INSERT a
+INSERT cc
+ERASE bbc
+ERASE bba
+PREFIX cab
+ERASE a
+PREFIX cbc
+INSERT aa
+INSERT bc
+PREFIX aac
+PREFIX cb
+ERASE bb
+INSERT bc
+INSERT bb
+PREFIX bb
+PREFIX aab
+PREFIX c
+INSERT ba
+ERASE cc
+PREFIX aaa
+PREFIX bb
+INSERT bb
+INSERT bc
+ERASE bba
+PREFIX b
+PREFIX ba
+INSERT bba
+PREFIX b
+ERASE cc
+INSERT bb
+INSERT cbcc
+ERASE cbcc
+INSERT bc
+INSERT bc
+INSERT bbc
+ERASE a
+ERASE ba
+ERASE cbcc
+INSERT a
+INSERT bc
+INSERT bc
+PREFIX aab
+INSERT bbc
+INSERT ba
+ERASE aba
+PREFIX aa
+ERASE a
+PREFIX cbb
+INSERT aba
+INSERT bbc
+ERASE acc
+PREFIX a
+ERASE bc
+PREFIX ab
+INSERT aa
+ERASE bb
+PREFIX cb
+INSERT bb
+PREFIX ab
+ERASE cc
+PREFIX c
+PREFIX bca
+ERASE aa
+INSERT bb
+PREFIX cc
+INSERT aba
+PREFIX bb
+INSERT bbc
+ERASE aba
+ERASE ba
+PREFIX cb
+INSERT cc
+INSERT bbc
+INSERT aa
+INSERT acc
+INSERT bba
+PREFIX a
+INSERT acc
+INSERT bb
+INSERT cbcc
+INSERT cbcc
+INSERT bbc
+ERASE aa
+ERASE bba
+PREFIX ab
+INSERT cc
+PREFIX abb
+PREFIX bb
+INSERT bb
+INSERT a
+INSERT bbc
+PREFIX bba
+PREFIX bcb
+INSERT cc
+INSERT cc
+ERASE bba
+ERASE aa
+INSERT bc
+PREFIX cbc
+INSERT bbc
+ERASE cbcc
+ERASE a
+ERASE bba
+PREFIX b
+INSERT cbcc
+INSERT bba
+PREFIX ca
+ERASE a
+INSERT aba
+ERASE acc
+INSERT bc
+PREFIX b
+PREFIX acb
+ERASE cc
+PREFIX b
+PREFIX bcb
+ERASE cc
+PREFIX aa
+INSERT bb
+PREFIX caa
+PREFIX b
+PREFIX bab
+PREFIX bb
+INSERT aba
+INSERT bb
+ERASE acc
+ERASE acc
+INSERT bbc
+INSERT bc
+ERASE a
+ERASE cbcc
+PREFIX a
+PREFIX bcc
+PREFIX c
+PREFIX bca
+ERASE cc
+INSERT bbc
+ERASE bb
+PREFIX bba
+ERASE acc
+PREFIX acb
+PREFIX ca
+INSERT cc
+INSERT cbcc
+ERASE a
+INSERT bb
+INSERT cc
+PREFIX b
+INSERT ba
+ERASE cbcc
+ERASE cc
+ERASE cc
+INSERT bba
+INSERT bbc
+PREFIX aa
+PREFIX c
+PREFIX cbb
+PREFIX aab
+INSERT cbcc
+ERASE bb
+ERASE bb
+INSERT cbcc
+PREFIX c
+INSERT bb
+INSERT bc
+PREFIX ca
+ERASE aa
+ERASE cc
+ERASE bbc
+INSERT aba
+INSERT bc
+INSERT cc
+INSERT cc
+ERASE aa
+INSERT ba
+INSERT cc
+PREFIX c
+ERASE aba
+PREFIX b
+PREFIX a
+PREFIX cba
+INSERT bba
+INSERT cc
+INSERT bbc
+PREFIX a
+== 範例 5 輸出 ==
+0
+0
+0
+0
+0
+NONE
+0
+NONE
+NONE
+0
+NONE
+NONE
+1
+0
+OK
+2
+0
+OK
+0
+NONE
+2
+0
+NONE
+OK
+1
+0
+0
+1
+1
+2
+1
+0
+NONE
+4
+5
+2
+4
+NONE
+0
+OK
+5
+9
+5
+5
+OK
+OK
+2
+NONE
+5
+11
+0
+OK
+OK
+OK
+2
+12
+6
+0
+2
+6
+OK
+6
+6
+0
+OK
+OK
+OK
+5
+OK
+6
+16
+OK
+OK
+0
+OK
+2
+0
+2
+OK
+5
+0
+6
+OK
+0
+5
+NONE
+20
+7
+21
+OK
+OK
+OK
+OK
+OK
+0
+OK
+4
+OK
+0
+OK
+8
+OK
+2
+OK
+1
+2
+OK
+2
+0
+OK
+1
+12
+OK
+OK
+1
+10
+OK
+OK
+2
+0
+16
+1
+0
+OK
+OK
+3
+OK
+OK
+NONE
+35
+0
+OK
+OK
+37
+0
+OK
+37
+0
+OK
+3
+0
+38
+0
+20
+OK
+OK
+NONE
+OK
+7
+0
+5
+0
+OK
+OK
+1
+NONE
+0
+0
+NONE
+42
+OK
+OK
+OK
+3
+4
+0
+0
+OK
+OK
+6
+0
+OK
+OK
+OK
+OK
+8
+OK
+46
+5
+0
+5

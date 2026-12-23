@@ -1,0 +1,337 @@
+EZCS 原創 資料結構 EZDS017  文字編輯器復原功能
+
+難度：中等
+
+== 題目 ==
+【題目描述】
+文字編輯器起始文字為空字串，並用堆疊記錄操作以支援復原。指令：
+APPEND s：在文字尾端接上字串 s。
+DELETE k：刪除文字尾端的 k 個字元；若 k 大於目前文字長度，則刪除全部文字。
+UNDO：復原最近一次尚未被復原的 APPEND 或 DELETE，使文字回到該次操作之前的內容；若沒有可復原的操作則不做任何事。（UNDO 本身不能被復原，PRINT 不算操作。）
+PRINT：輸出目前文字；若為空字串，輸出 (empty)。
+
+【輸入格式】
+第一行為整數 m，代表指令數。接下來 m 行各一個指令。s 是由小寫字母組成、不含空白的字串。
+
+【輸出格式】
+依序輸出每個 PRINT 指令的結果，每個結果一行。
+
+【限制】
+1 ≤ m ≤ 300；1 ≤ |s| ≤ 4；1 ≤ k ≤ 10；保證至少有一個 PRINT 指令。
+
+【範例輸入】
+7
+APPEND abc
+APPEND de
+PRINT
+DELETE 4
+PRINT
+UNDO
+PRINT
+
+【範例輸出】
+abcde
+a
+abcde
+
+== 參考解法 (Python) ==
+import sys
+L = sys.stdin.read().split('\n')
+m = int(L[0])
+text = ''
+hist = []
+for i in range(1, m + 1):
+    p = L[i].split()
+    c = p[0]
+    if c == 'APPEND':
+        hist.append(text)
+        text += p[1]
+    elif c == 'DELETE':
+        hist.append(text)
+        k = int(p[1])
+        text = text[:max(0, len(text) - k)]
+    elif c == 'UNDO':
+        if hist:
+            text = hist.pop()
+    else:
+        print(text if text else '(empty)')
+
+== 範例 1 輸入 ==
+7
+APPEND abc
+APPEND de
+PRINT
+DELETE 4
+PRINT
+UNDO
+PRINT
+== 範例 1 輸出 ==
+abcde
+a
+abcde
+
+== 範例 2 輸入 ==
+5
+UNDO
+PRINT
+APPEND q
+UNDO
+PRINT
+== 範例 2 輸出 ==
+(empty)
+(empty)
+
+== 範例 3 輸入 ==
+11
+APPEND bx
+PRINT
+UNDO
+UNDO
+UNDO
+PRINT
+APPEND zabc
+DELETE 2
+DELETE 6
+DELETE 1
+PRINT
+== 範例 3 輸出 ==
+bx
+(empty)
+(empty)
+
+== 範例 4 輸入 ==
+41
+APPEND zbyz
+UNDO
+PRINT
+DELETE 5
+DELETE 4
+PRINT
+APPEND y
+PRINT
+UNDO
+APPEND cc
+DELETE 3
+APPEND ycbz
+APPEND acc
+UNDO
+APPEND cacx
+PRINT
+PRINT
+UNDO
+UNDO
+UNDO
+UNDO
+DELETE 4
+UNDO
+PRINT
+PRINT
+APPEND aacb
+PRINT
+DELETE 1
+PRINT
+PRINT
+APPEND azb
+APPEND bzzz
+PRINT
+APPEND xca
+APPEND zycb
+DELETE 5
+APPEND c
+APPEND a
+APPEND yyxy
+APPEND yzc
+PRINT
+== 範例 4 輸出 ==
+(empty)
+(empty)
+y
+ycbzcacx
+ycbzcacx
+(empty)
+(empty)
+aacb
+aac
+aac
+aacazbbzzz
+aacazbbzzzxccayyxyyzc
+
+== 範例 5 輸入 ==
+151
+DELETE 5
+APPEND xz
+APPEND ab
+UNDO
+DELETE 4
+UNDO
+DELETE 5
+UNDO
+APPEND bbz
+APPEND yac
+UNDO
+DELETE 3
+APPEND cybz
+UNDO
+DELETE 4
+UNDO
+APPEND xya
+DELETE 3
+APPEND ycca
+PRINT
+PRINT
+UNDO
+PRINT
+PRINT
+DELETE 1
+PRINT
+DELETE 4
+UNDO
+APPEND y
+UNDO
+UNDO
+UNDO
+APPEND y
+UNDO
+UNDO
+UNDO
+UNDO
+PRINT
+APPEND a
+DELETE 3
+APPEND ybb
+UNDO
+APPEND xz
+APPEND x
+UNDO
+APPEND b
+APPEND b
+UNDO
+UNDO
+DELETE 6
+UNDO
+APPEND aby
+UNDO
+APPEND cyyc
+PRINT
+APPEND aby
+APPEND x
+APPEND xyc
+PRINT
+DELETE 3
+DELETE 3
+DELETE 5
+PRINT
+DELETE 4
+APPEND az
+UNDO
+PRINT
+DELETE 6
+APPEND b
+DELETE 2
+UNDO
+APPEND babz
+DELETE 2
+APPEND z
+APPEND yzy
+DELETE 6
+APPEND byxz
+UNDO
+UNDO
+UNDO
+UNDO
+UNDO
+APPEND xbyc
+APPEND xa
+APPEND cbab
+PRINT
+UNDO
+APPEND a
+UNDO
+UNDO
+PRINT
+UNDO
+APPEND za
+APPEND bbac
+UNDO
+APPEND cy
+APPEND zacb
+APPEND yxbb
+APPEND yxy
+PRINT
+APPEND baa
+UNDO
+UNDO
+PRINT
+PRINT
+APPEND z
+APPEND xb
+DELETE 4
+PRINT
+PRINT
+UNDO
+DELETE 1
+PRINT
+PRINT
+APPEND ya
+APPEND cbz
+APPEND ybab
+APPEND xx
+UNDO
+PRINT
+APPEND c
+UNDO
+APPEND a
+PRINT
+DELETE 2
+DELETE 3
+PRINT
+UNDO
+APPEND zyza
+UNDO
+DELETE 3
+UNDO
+DELETE 5
+UNDO
+UNDO
+APPEND cbb
+PRINT
+UNDO
+APPEND zcb
+DELETE 3
+DELETE 1
+UNDO
+UNDO
+APPEND bxab
+APPEND x
+PRINT
+APPEND xc
+APPEND b
+DELETE 1
+DELETE 2
+PRINT
+== 範例 5 輸出 ==
+xzycca
+xzycca
+xz
+xz
+x
+xz
+xzcyyc
+xzcyycabyxxyc
+xz
+(empty)
+bbabzxbycxacbab
+bbabzxbyc
+bbabzzacyzacbyxbbyxy
+bbabzzacyzacbyxbb
+bbabzzacyzacbyxbb
+bbabzzacyzacbyxb
+bbabzzacyzacbyxb
+bbabzzacyzacbyxbbzx
+bbabzzacyzacbyxbbzx
+bbabzzacyzacbyxbbzxyacbzybab
+bbabzzacyzacbyxbbzxyacbzybaba
+bbabzzacyzacbyxbbzxyacbz
+bbabzzacyzacbyxbbzxyacbzybabacbb
+bbabzzacyzacbyxbbzxyacbzybabazcbbxabx
+bbabzzacyzacbyxbbzxyacbzybabazcbbxabx

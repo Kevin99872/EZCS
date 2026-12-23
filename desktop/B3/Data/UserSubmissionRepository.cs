@@ -25,7 +25,7 @@ public class UserSubmissionRepository
     {
         submission.SubmittedAt = DateTime.Now;
         _context.UserSubmissions.Add(submission);
-        await _context.SaveChangesAsync();
+        await _context.SaveOrDiscardAsync();
         return submission;
     }
 
@@ -102,7 +102,7 @@ public class UserSubmissionRepository
     public async Task<UserSubmission> UpdateAsync(UserSubmission submission)
     {
         _context.UserSubmissions.Update(submission);
-        await _context.SaveChangesAsync();
+        await _context.SaveOrDiscardAsync();
         return submission;
     }
 
@@ -113,7 +113,7 @@ public class UserSubmissionRepository
         if (submission != null)
         {
             _context.UserSubmissions.Remove(submission);
-            await _context.SaveChangesAsync();
+            await _context.SaveOrDiscardAsync();
         }
     }
 }

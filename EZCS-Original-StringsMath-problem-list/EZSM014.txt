@@ -1,0 +1,45 @@
+EZCS 原創 EZSM014  單字首字母大寫
+
+難度：簡單
+
+== 題目 ==
+將每個英文單字轉成「首字母大寫、其餘字母小寫」的格式。單字之間以空白分隔，輸出時單字間只留一個空白。
+
+【輸入格式】
+一行文字，由英文字母組成的單字以空白分隔（空白數量可能不只一個）。
+
+【輸出格式】
+轉換後的一行。
+
+【限制】
+至少一個單字，總長度不超過 300。
+
+【範例】
+輸入：
+hello wORLD
+輸出：
+Hello World
+
+== 參考解法 (Python) ==
+w = input().split()
+print(" ".join(x[0].upper() + x[1:].lower() for x in w))
+
+== 範例 1 輸入 ==
+hello wORLD
+== 範例 1 輸出 ==
+Hello World
+
+== 範例 2 輸入 ==
+  tHE   quick  bROWN fox 
+== 範例 2 輸出 ==
+The Quick Brown Fox
+
+== 範例 3 輸入 ==
+a
+== 範例 3 輸出 ==
+A
+
+== 範例 4 輸入 ==
+ALL CAPS HERE
+== 範例 4 輸出 ==
+All Caps Here

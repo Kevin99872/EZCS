@@ -1,0 +1,61 @@
+EZCS 原創 EZPY021  單字頻率統計
+
+難度：中等
+
+== 題目 ==
+輸入一行以空白分隔的英文單字，請不分大小寫（一律轉成小寫）統計每個單字出現次數。
+輸入格式：
+一行，1~100 個單字，只含英文字母。
+輸出格式：
+每個相異單字一行，格式「單字 次數」。依次數由大到小排序，次數相同者依單字字典序由小到大。
+範例輸入：
+the cat and The dog and the bird
+範例輸出：
+the 3
+and 2
+bird 1
+cat 1
+dog 1
+
+== 參考解法 (Python) ==
+words = input().lower().split()
+d = {}
+for w in words:
+    d[w] = d.get(w, 0) + 1
+for w, c in sorted(d.items(), key=lambda x: (-x[1], x[0])):
+    print(w, c)
+
+== 範例 1 輸入 ==
+the cat and The dog and the bird
+== 範例 1 輸出 ==
+the 3
+and 2
+bird 1
+cat 1
+dog 1
+
+== 範例 2 輸入 ==
+a b c
+== 範例 2 輸出 ==
+a 1
+b 1
+c 1
+
+== 範例 3 輸入 ==
+Go go GO
+== 範例 3 輸出 ==
+go 3
+
+== 範例 4 輸入 ==
+to be or not to be
+== 範例 4 輸出 ==
+be 2
+to 2
+not 1
+or 1
+
+== 範例 5 輸入 ==
+x
+== 範例 5 輸出 ==
+x 1
+

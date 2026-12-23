@@ -93,7 +93,7 @@ public partial class BankViewModel : ViewModelBase, IDisposable
         }
 
         _isDisposed = true;
-        _dbGate.Dispose();
+        // 不釋放 _dbGate：載入中的工作在 finally 仍會 Release，釋放後會丟出 ObjectDisposedException
         _dbContext.Dispose();
         _importService.Dispose();
         GC.SuppressFinalize(this);
@@ -106,21 +106,9 @@ public partial class BankViewModel : ViewModelBase, IDisposable
         await LoadAsync();
     }
 
-    /// <summary>匯入 TQC 題庫</summary>
+    /// <summary>新增題庫：前往匯入頁，由使用者自行選擇 CSV / XLS / XLSX 檔或貼上網址</summary>
     [RelayCommand]
-    public async Task ImportTqcAsync()
-    {
-        var folder = FindSeedFolder("TQC-problem-list");
-        if (string.IsNullOrWhiteSpace(folder))
-        {
-            StatusMessage = "找不到 TQC-problem-list 資料夾";
-            return;
-        }
-
-        var count = await _importService.ImportFromFolderAsync(folder);
-        StatusMessage = count == 0 ? "沒有新增題目" : $"已匯入 {count} 題";
-        await LoadAsync();
-    }
+    public void ImportTqc() => _mainViewModel?.NavigateToPage("import");
 
     [RelayCommand]
     public void ToggleBankExpansion(BankItem? bank)
@@ -155,6 +143,12 @@ public partial class BankViewModel : ViewModelBase, IDisposable
         try
         {
             await _problemRepo.DeleteAsync(problem.ProblemId);
+        }
+        catch (Exception ex)
+        {
+            LoggerService.LogError("刪除題目失敗", ex);
+            StatusMessage = $"刪除失敗：{ex.Message}";
+            return;
         }
         finally
         {
@@ -204,6 +198,11 @@ public partial class BankViewModel : ViewModelBase, IDisposable
         finally
         {
             _dbGate.Release();
+        }
+
+        if (_isDisposed)
+        {
+            return;
         }
 
         TotalQuestionCount = problems.Count;
@@ -257,23 +256,6 @@ public partial class BankViewModel : ViewModelBase, IDisposable
                 OfficialBanks.Add(bank);
             }
         }
-    }
-
-    /// <summary>由執行路徑往上搜尋題庫資料夾</summary>
-    private string? FindSeedFolder(string folderName)
-    {
-        var current = new DirectoryInfo(AppContext.BaseDirectory);
-        for (int i = 0; i < 6 && current != null; i++)
-        {
-            var candidate = Path.Combine(current.FullName, folderName);
-            if (Directory.Exists(candidate))
-            {
-                return candidate;
-            }
-            current = current.Parent;
-        }
-
-        return null;
     }
 }
 

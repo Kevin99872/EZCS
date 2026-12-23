@@ -1,0 +1,131 @@
+EZCS 原創 EZSM046  羅馬數字雙向轉換
+
+難度：困難
+
+== 題目 ==
+羅馬數字符號：I=1、V=5、X=10、L=50、C=100、D=500、M=1000。標準寫法使用減法規則 IV=4、IX=9、XL=40、XC=90、CD=400、CM=900，並且寫成「最短、唯一」的標準形（例如 4 只能寫 IV，不可寫 IIII；MMMCMXCIX=3999）。
+對每一筆輸入：
+‧ 若是純阿拉伯數字，且值介於 1 到 3999，輸出標準羅馬數字；
+‧ 若是由 I V X L C D M 組成的字串且恰為某個 1 到 3999 的標準羅馬數字，輸出對應的整數值；
+‧ 其他情況（如 0、4000、IIII、VX、IC、含其他字元）一律輸出 INVALID。
+
+【輸入格式】
+第一行整數 N；接下來 N 行，每行一個不含空白的字串。
+
+【輸出格式】
+N 行，轉換結果或 INVALID。
+
+【限制】
+1 ≤ N ≤ 40；每個字串長度 1 到 12。
+
+【範例】
+輸入：
+8
+1994
+MCMXCIV
+4
+IIII
+VX
+3999
+0
+IC
+輸出：
+MCMXCIV
+1994
+IV
+INVALID
+INVALID
+MMMCMXCIX
+INVALID
+INVALID
+
+== 參考解法 (Python) ==
+T = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
+     (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+
+def to_roman(n):
+    r = []
+    for v, t in T:
+        while n >= v:
+            r.append(t)
+            n -= v
+    return "".join(r)
+
+def from_roman(s):
+    val = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+    tot = 0
+    for i, c in enumerate(s):
+        v = val[c]
+        if i + 1 < len(s) and val[s[i + 1]] > v:
+            tot -= v
+        else:
+            tot += v
+    return tot
+
+n = int(input())
+for _ in range(n):
+    s = input().strip()
+    if s.isdigit() and s.isascii():
+        v = int(s)
+        print(to_roman(v) if 1 <= v <= 3999 else "INVALID")
+    elif s and all(c in "IVXLCDM" for c in s):
+        v = from_roman(s)
+        print(v if 1 <= v <= 3999 and to_roman(v) == s else "INVALID")
+    else:
+        print("INVALID")
+
+== 範例 1 輸入 ==
+8
+1994
+MCMXCIV
+4
+IIII
+VX
+3999
+0
+IC
+== 範例 1 輸出 ==
+MCMXCIV
+1994
+IV
+INVALID
+INVALID
+MMMCMXCIX
+INVALID
+INVALID
+
+== 範例 2 輸入 ==
+4
+MMMM
+4000
+444
+XLII
+== 範例 2 輸出 ==
+INVALID
+INVALID
+CDXLIV
+42
+
+== 範例 3 輸入 ==
+5
+XIV
+2024
+MMXXIV
+CCCC
+LXXXIX
+== 範例 3 輸出 ==
+14
+MMXXIV
+2024
+INVALID
+89
+
+== 範例 4 輸入 ==
+3
+IL
+1
+I
+== 範例 4 輸出 ==
+INVALID
+I
+1

@@ -27,6 +27,9 @@ public static class WinLibsInstaller
     /// <summary>解壓縮後需要的磁碟空間 (約 1.6 GB) 加上下載的 zip (約 0.3 GB) 的保守估計</summary>
     private const long RequiredFreeBytes = 2_500_000_000;
 
+    /// <summary>連線或單次讀取多久沒有資料就視為停滯</summary>
+    private static readonly TimeSpan StallTimeout = TimeSpan.FromSeconds(60);
+
     private static readonly HttpClient Http = CreateClient();
 
     private static HttpClient CreateClient()
@@ -59,6 +62,12 @@ public static class WinLibsInstaller
     /// </summary>
     public static async Task InstallFromAsync(string url, string expectedSha256, string targetDir, IProgress<string>? progress, CancellationToken ct)
     {
+        // 只允許 HTTPS 下載 (雜湊驗證為第二道防線)
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+        {
+            throw new InvalidOperationException(string.Format(T("GccDownloadFailedFmt"), "HTTPS required"));
+        }
+
         var parent = Path.GetDirectoryName(targetDir) ?? targetDir;
         Directory.CreateDirectory(parent);
 
@@ -70,23 +79,43 @@ public static class WinLibsInstaller
 
         var zipPath = Path.Combine(Path.GetTempPath(), $"b3_winlibs_{Guid.NewGuid():N}.zip");
         var staging = targetDir + ".tmp-" + Guid.NewGuid().ToString("N")[..8];
+        string? backup = null;
         try
         {
             await DownloadAsync(url, expectedSha256, zipPath, progress, ct);
             await Task.Run(() => Extract(zipPath, staging, progress, ct), ct);
 
             // 換上新版本；舊版本若正在被使用 (g++ 執行中) 刪除會失敗，此時保留原狀並回報
+            // 先把舊版本改名備份，新版本就位後才刪除；就位失敗時還原，避免留下半毀的安裝
             if (Directory.Exists(targetDir))
             {
-                Directory.Delete(targetDir, true);
+                backup = targetDir + ".old-" + Guid.NewGuid().ToString("N")[..8];
+                Directory.Move(targetDir, backup);
             }
 
-            Directory.Move(staging, targetDir);
+            try
+            {
+                Directory.Move(staging, targetDir);
+            }
+            catch
+            {
+                if (backup != null && !Directory.Exists(targetDir) && Directory.Exists(backup))
+                {
+                    Directory.Move(backup, targetDir);
+                    backup = null;
+                }
+
+                throw;
+            }
         }
         finally
         {
             TryDelete(zipPath);
             TryDeleteDirectory(staging);
+            if (backup != null)
+            {
+                TryDeleteDirectory(backup);
+            }
         }
     }
 
@@ -96,7 +125,13 @@ public static class WinLibsInstaller
         HttpResponseMessage response;
         try
         {
-            response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
+            using var connectCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            connectCts.CancelAfter(StallTimeout);
+            response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, connectCts.Token);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new InvalidOperationException(string.Format(T("GccDownloadFailedFmt"), "timeout"));
         }
         catch (HttpRequestException ex)
         {
@@ -122,8 +157,29 @@ public static class WinLibsInstaller
             long lastBytes = 0;
             double speed = 0;
             int read;
-            while ((read = await source.ReadAsync(buffer, ct)) > 0)
+            while (true)
             {
+                // 每次讀取都有停滯逾時，連線中斷但未關閉時不會永遠卡住
+                try
+                {
+                    using var readCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    readCts.CancelAfter(StallTimeout);
+                    read = await source.ReadAsync(buffer, readCts.Token);
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    throw new InvalidOperationException(string.Format(T("GccDownloadFailedFmt"), "timeout"));
+                }
+                catch (IOException ex)
+                {
+                    throw new InvalidOperationException(string.Format(T("GccDownloadFailedFmt"), ex.InnerException?.Message ?? ex.Message), ex);
+                }
+
+                if (read <= 0)
+                {
+                    break;
+                }
+
                 hash.AppendData(buffer, 0, read);
                 await file.WriteAsync(buffer.AsMemory(0, read), ct);
                 done += read;

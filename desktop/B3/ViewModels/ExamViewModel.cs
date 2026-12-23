@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using B3.Models;
 using B3.Data;
 using B3.Services;
+using B3.Localization;
 using Avalonia.Threading;
 using System;
 using System.Collections.Generic;
@@ -213,7 +214,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
 
     /// <summary>考試標題</summary>
     [ObservableProperty]
-    private string examTitle = "新考試";
+    private string examTitle = LocalizationService.T("ExamDefaultTitle");
 
     /// <summary>可修改的考試類型（考前卡片用）</summary>
     [ObservableProperty]
@@ -239,15 +240,15 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
 
     /// <summary>花費時間文字</summary>
     [ObservableProperty]
-    private string elapsedTimeText = "0分0秒";
+    private string elapsedTimeText = string.Format(LocalizationService.T("ElapsedTimeFmt"), 0, 0);
 
     /// <summary>分數等級</summary>
     [ObservableProperty]
-    private string scoreGrade = "未開始";
+    private string scoreGrade = LocalizationService.T("GradeNotStarted");
 
     /// <summary>最近一次提交的判題狀態</summary>
     [ObservableProperty]
-    private string lastSubmissionStatusText = "尚未提交";
+    private string lastSubmissionStatusText = LocalizationService.T("JudgeNotSubmitted");
 
     /// <summary>最近一次提交的判題細節</summary>
     [ObservableProperty]
@@ -285,6 +286,10 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         if (_isDisposed) return;
         _isDisposed = true;
 
+        // 讓進行中的倒數與判題失效，否則會在釋放後繼續開始考試或使用已釋放的 DbContext
+        _prepareVersion++;
+        _examSession++;
+
         // 停止並釋放計時器（Avalonia DispatcherTimer 無 Dispose 方法）
         _examTimer?.Stop();
         _examTimer = null;
@@ -305,7 +310,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
     {
         if (EditableQuestionCount <= 0)
         {
-            OutputResult = "請先選擇題數後再開始考試。";
+            OutputResult = LocalizationService.T("ExamPickCount");
             return;
         }
 
@@ -325,7 +330,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         OutputResult = string.Empty;
         LastSubmittedCode = string.Empty;
         LastProblemDescription = string.Empty;
-        LastSubmissionStatusText = "尚未提交";
+        LastSubmissionStatusText = LocalizationService.T("JudgeNotSubmitted");
         LastSubmissionDetailText = string.Empty;
         CurrentProblem = null;
         CurrentTestCases = new ObservableCollection<TestCase>();
@@ -363,18 +368,26 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     public async Task RunCodeAsync()
     {
+        // 判題中不可試跑：試跑結束會把 IsJudging 改回 false，讓使用者在判題途中跳題而記錯題目
+        if (IsJudging)
+        {
+            return;
+        }
+
         if (!IsExamActive || CurrentProblem == null)
         {
-            OutputResult = "考試尚未開始。";
+            OutputResult = LocalizationService.T("ExamNotStarted");
             return;
         }
 
         if (string.IsNullOrWhiteSpace(UserCode))
         {
-            OutputResult = "請先輸入程式碼後再執行。";
+            OutputResult = LocalizationService.T("RunNeedCode");
             return;
         }
 
+        var session = _examSession;
+        var language = SelectedLanguage;
         IsJudging = true;
         try
         {
@@ -382,12 +395,16 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
             var useCustomInput = !string.IsNullOrWhiteSpace(Workspace.InputText);
             var sampleCase = useCustomInput ? null : CurrentTestCases.FirstOrDefault();
             var sampleInput = useCustomInput ? Workspace.InputText : sampleCase?.Input ?? string.Empty;
-            OutputResult = "執行中...";
-            var actual = await _judgeService.ExecuteAsync(SelectedLanguage, UserCode, sampleInput, Workspace.ExtraFiles);
+            OutputResult = LocalizationService.T("Running");
+            var actual = await _judgeService.ExecuteAsync(language, UserCode, sampleInput, Workspace.ExtraFiles);
+            if (session != _examSession)
+            {
+                return;
+            }
 
             var output = new System.Text.StringBuilder();
             output.AppendLine("Run Result");
-            output.AppendLine($"Language: {SelectedLanguage}");
+            output.AppendLine($"Language: {language}");
             if (useCustomInput)
             {
                 output.AppendLine("Input source: input.txt");
@@ -404,9 +421,20 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
 
             OutputResult = output.ToString();
         }
+        catch (Exception ex)
+        {
+            LoggerService.LogError("程式碼試跑失敗", ex);
+            if (session == _examSession)
+            {
+                OutputResult = string.Format(LocalizationService.T("RunFailedFmt"), ex.Message);
+            }
+        }
         finally
         {
-            IsJudging = false;
+            if (session == _examSession)
+            {
+                IsJudging = false;
+            }
         }
     }
 
@@ -426,6 +454,12 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
     /// <summary>倒數流程版本號 (取消時遞增，使舊的倒數失效)</summary>
     private int _prepareVersion;
 
+    /// <summary>
+    /// 考試場次編號：考試開始、結束與釋放時遞增。試跑與判題開始時先記下，
+    /// 完成時若已不同，代表結果屬於先前的考試，必須整筆丟棄，不可計入目前的題目
+    /// </summary>
+    private int _examSession;
+
     /// <summary>考前準備流程 - 顯示倒數後開始考試</summary>
     private async Task PrepareAndStartExamAsync(int examDurationMinutes, string examType, int requestedQuestionCount)
     {
@@ -441,7 +475,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
 
         if (AvailableQuestionCount == 0)
         {
-            OutputResult = "尚未找到可用題庫，請先匯入題庫。";
+            OutputResult = LocalizationService.T("ExamNoBank");
             return;
         }
 
@@ -459,8 +493,23 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
             }
         }
 
-        IsPreparingExam = false;
-        await StartExamAsync(examDurationMinutes, examType, EditableQuestionCount);
+        // 維持 IsPreparingExam 直到考試真正開始，避免載入題目期間被重複觸發而開出兩場考試
+        try
+        {
+            await StartExamAsync(examDurationMinutes, examType, EditableQuestionCount);
+        }
+        catch (Exception ex)
+        {
+            LoggerService.LogError("開始考試失敗", ex);
+            OutputResult = string.Format(LocalizationService.T("ExamStartFailedFmt"), ex.Message);
+        }
+        finally
+        {
+            if (version == _prepareVersion)
+            {
+                IsPreparingExam = false;
+            }
+        }
     }
 
     /// <summary>開始考試 初始化計時器和題目</summary>
@@ -475,11 +524,13 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         var problems = await GetExamProblemsAsync(examType);
         if (problems.Count == 0)
         {
-            OutputResult = "尚未找到可用題庫，請先匯入題庫。";
+            OutputResult = LocalizationService.T("ExamNoBank");
             IsExamActive = false;
             return;
         }
 
+        _examSession++;
+        IsJudging = false;
         IsExamActive = true;
         IsExamFinished = false;
         RemainingSeconds = examDurationMinutes * 60;
@@ -494,7 +545,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         AiAnalysis = string.Empty;
         LastSubmittedCode = string.Empty;
         LastProblemDescription = string.Empty;
-        LastSubmissionStatusText = "考試進行中";
+        LastSubmissionStatusText = LocalizationService.T("ExamInProgress");
         LastSubmissionDetailText = string.Empty;
         IsJudgeOk = false;
         IsJudgeFail = false;
@@ -562,10 +613,12 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
     {
         if (CurrentProblem == null || IsJudging) return;
 
+        var session = _examSession;
         IsJudging = true;
         try
         {
-            // 判題期間使用者仍可編輯，先固定本次送出的內容
+            // 判題期間使用者仍可編輯或切換語言，先固定本次送出的內容
+            var language = SelectedLanguage;
             var submittedCode = UserCode;
             var extraFiles = Workspace.ExtraFiles;
             var problem = CurrentProblem;
@@ -574,6 +627,8 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
             var testCases = await _testCaseRepo.GetByProblemIdAsync(problem.ProblemId);
 
             bool isCorrect;
+            string statusText;
+            string detailText;
             var output = new System.Text.StringBuilder();
 
             if (testCases.Count == 0)
@@ -581,10 +636,10 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
                 // 題目沒有任何測試資料時，無從驗證程式碼是否正確，
                 // 不可視為「通過」，避免無測資的題目被誤判為正確。
                 isCorrect = false;
-                LastSubmissionStatusText = "判題結果：無法判題";
-                LastSubmissionDetailText = $"{problem.ProblemCode} 沒有任何測試資料，無法自動判題。請聯絡題庫維護者補上測試資料。";
-                output.AppendLine(LastSubmissionStatusText);
-                output.AppendLine(LastSubmissionDetailText);
+                statusText = LocalizationService.T("JudgeUnavailable");
+                detailText = string.Format(LocalizationService.T("JudgeNoTestCasesFmt"), problem.ProblemCode);
+                output.AppendLine(statusText);
+                output.AppendLine(detailText);
             }
             else
             {
@@ -595,14 +650,21 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
                 foreach (var testCase in testCases)
                 {
                     caseIndex++;
-                    var actual = await _judgeService.ExecuteAsync(SelectedLanguage, submittedCode, testCase.Input, extraFiles);
+                    var actual = await _judgeService.ExecuteAsync(language, submittedCode, testCase.Input, extraFiles);
+
+                    // 判題途中考試已結束 (時間到 / 手動結束) 或換了一場：結果作廢，剩下的測資也不必再跑
+                    if (session != _examSession)
+                    {
+                        return;
+                    }
+
                     var passed = _judgeService.CompareOutput(actual, testCase.ExpectedOutput);
                     if (!passed)
                     {
                         isCorrect = false;
                         if (firstFailureDetail == null)
                         {
-                            firstFailureDetail = $"第 {caseIndex} 筆測資失敗\nInput: {testCase.Input}\nExpected: {testCase.ExpectedOutput}\nActual: {actual}";
+                            firstFailureDetail = $"{string.Format(LocalizationService.T("JudgeCaseFailedFmt"), caseIndex)}\nInput: {testCase.Input}\nExpected: {testCase.ExpectedOutput}\nActual: {actual}";
                         }
                     }
 
@@ -616,19 +678,21 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
                     }
                 }
 
-                LastSubmissionStatusText = isCorrect ? "判題結果：正確" : "判題結果：錯誤";
-                LastSubmissionDetailText = isCorrect
-                    ? $"{problem.ProblemCode} 已通過全部測資，共 {testCases.Count} 筆。"
-                    : firstFailureDetail ?? $"{problem.ProblemCode} 判定失敗，但未取得具體錯誤細節。";
+                statusText = LocalizationService.T(isCorrect ? "JudgeCorrect" : "JudgeWrong");
+                detailText = isCorrect
+                    ? string.Format(LocalizationService.T("JudgeAllPassedFmt"), problem.ProblemCode, testCases.Count)
+                    : firstFailureDetail ?? string.Format(LocalizationService.T("JudgeNoDetailFmt"), problem.ProblemCode);
 
-                output.Insert(0, $"{LastSubmissionStatusText}\n");
+                output.Insert(0, $"{statusText}\n");
                 if (!isCorrect)
                 {
                     output.AppendLine();
-                    output.AppendLine(LastSubmissionDetailText);
+                    output.AppendLine(detailText);
                 }
             }
 
+            LastSubmissionStatusText = statusText;
+            LastSubmissionDetailText = detailText;
             OutputResult = output.ToString().Trim();
             IsJudgeOk = isCorrect;
             IsJudgeFail = !isCorrect;
@@ -660,15 +724,28 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
             LastSubmittedCode = submittedCode;
             LastProblemDescription = problem.Description;
 
-            // 判題途中考試可能已因時間到而結束，此時不再換題
             if (IsExamActive)
             {
                 await SelectNextProblemAsync();
             }
         }
+        catch (Exception ex)
+        {
+            LoggerService.LogError("提交答案失敗", ex);
+            if (session == _examSession)
+            {
+                OutputResult = string.Format(LocalizationService.T("JudgeFailedFmt"), ex.Message);
+                IsJudgeOk = false;
+                IsJudgeFail = true;
+            }
+        }
         finally
         {
-            IsJudging = false;
+            // 場次已換時 IsJudging 屬於新的考試，不可由舊的判題改動
+            if (session == _examSession)
+            {
+                IsJudging = false;
+            }
         }
     }
 
@@ -677,7 +754,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
     public async Task SkipProblem()
     {
         // 判題中不可跳題，避免判題結果記到下一題
-        if (IsJudging)
+        if (IsJudging || !IsExamActive)
         {
             return;
         }
@@ -698,6 +775,9 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         // 立即停止計時器，避免多餘觸發
         _examTimer?.Stop();
 
+        // 進行中的判題結果作廢 (見 _examSession)
+        _examSession++;
+        IsJudging = false;
         IsExamActive = false;
         IsExamFinished = true;
         CurrentProblem = null;
@@ -707,7 +787,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         var elapsedSeconds = _examStartSeconds - RemainingSeconds;
         var minutes = elapsedSeconds / 60;
         var seconds = elapsedSeconds % 60;
-        ElapsedTimeText = $"{minutes}分{seconds}秒";
+        ElapsedTimeText = string.Format(LocalizationService.T("ElapsedTimeFmt"), minutes, seconds);
 
         // 計算分數等級
         CalculateScoreGrade();
@@ -725,19 +805,19 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
     {
         if (TotalProblems == 0)
         {
-            ScoreGrade = "未開始";
+            ScoreGrade = LocalizationService.T("GradeNotStarted");
             return;
         }
 
         int percent = ScorePercent;
-        ScoreGrade = percent switch
+        ScoreGrade = LocalizationService.T(percent switch
         {
-            >= 90 => "優秀",
-            >= 80 => "良好",
-            >= 70 => "及格",
-            >= 60 => "待加強",
-            _ => "需努力"
-        };
+            >= 90 => "GradeExcellent",
+            >= 80 => "GradeGood",
+            >= 70 => "GradePass",
+            >= 60 => "GradeWeak",
+            _ => "GradePoor"
+        });
     }
 
     /// <summary>AI 問答</summary>
@@ -766,7 +846,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
     {
         if (string.IsNullOrWhiteSpace(LastSubmittedCode))
         {
-            AiAnalysis = "尚無可分析的程式碼";
+            AiAnalysis = LocalizationService.T("AiNoCode");
             return;
         }
 
@@ -903,10 +983,21 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
     {
         // 快速切換考試種類時，只採用最後一次查詢的結果
         var version = ++_bankInfoVersion;
-        var problems = await GetExamProblemsAsync(examType);
-        if (version == _bankInfoVersion)
+        try
         {
-            AvailableQuestionCount = problems.Count;
+            var problems = await GetExamProblemsAsync(examType);
+            if (version == _bankInfoVersion)
+            {
+                AvailableQuestionCount = problems.Count;
+            }
+        }
+        catch (Exception ex)
+        {
+            LoggerService.LogError("載入題庫數量失敗", ex);
+            if (version == _bankInfoVersion)
+            {
+                AvailableQuestionCount = 0;
+            }
         }
     }
 

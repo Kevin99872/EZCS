@@ -1,0 +1,59 @@
+EZCS 原創 EZSM021  連續字元還原
+
+難度：中等
+
+== 題目 ==
+上一類「連續字元壓縮」的反向操作：輸入的壓縮字串由「一個英文字母＋一個十進位正整數」重複組成，請還原成原字串。例如 a3b2 還原為 aaabb。
+
+【輸入格式】
+一行壓縮字串。每個區段為單一英文字母後接 1 到 99 的整數（可能是一位或兩位數，不含前導 0）。
+
+【輸出格式】
+還原後的字串。
+
+【限制】
+區段數 1 到 100；還原後長度不超過 10000。
+
+【範例】
+輸入：
+a3b2c1
+輸出：
+aaabbc
+
+== 參考解法 (Python) ==
+s = input().strip()
+i = 0
+out = []
+while i < len(s):
+    ch = s[i]
+    j = i + 1
+    while j < len(s) and s[j].isdigit():
+        j += 1
+    out.append(ch * int(s[i + 1:j]))
+    i = j
+print("".join(out))
+
+== 範例 1 輸入 ==
+a3b2c1
+== 範例 1 輸出 ==
+aaabbc
+
+== 範例 2 輸入 ==
+x12y1Z10
+== 範例 2 輸出 ==
+xxxxxxxxxxxxyZZZZZZZZZZ
+
+== 範例 3 輸入 ==
+q1
+== 範例 3 輸出 ==
+q
+
+== 範例 4 輸入 ==
+a99
+== 範例 4 輸出 ==
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+== 範例 5 輸入 ==
+A2a2B1b11
+== 範例 5 輸出 ==
+AAaaBbbbbbbbbbbb

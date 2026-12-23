@@ -1,0 +1,80 @@
+EZCS 原創 EZSM039  自動換行排版
+
+難度：中等
+
+== 題目 ==
+將一段文字依指定寬度 W 自動換行。採貪婪法：依序放入單字，若放入目前這一行後長度（單字間以一個空白相隔）會超過 W，就另起新行。單字不可切開；長度本身超過 W 的單字獨佔一行。每行行尾不留空白。
+
+【輸入格式】
+第一行整數 W；第二行為文字，單字以空白分隔（空白數量不定）。
+
+【輸出格式】
+排版後的各行。
+
+【限制】
+1 ≤ W ≤ 80；單字數 1 到 200；每個單字長 1 到 30，不含空白。
+
+【範例】
+輸入：
+20
+The quick brown fox jumps over the lazy dog
+輸出：
+The quick brown fox
+jumps over the lazy
+dog
+
+== 參考解法 (Python) ==
+w = int(input())
+words = input().split()
+lines = []
+cur = ""
+for x in words:
+    if cur == "":
+        cur = x
+    elif len(cur) + 1 + len(x) <= w:
+        cur += " " + x
+    else:
+        lines.append(cur)
+        cur = x
+lines.append(cur)
+print("\n".join(lines))
+
+== 範例 1 輸入 ==
+20
+The quick brown fox jumps over the lazy dog
+== 範例 1 輸出 ==
+The quick brown fox
+jumps over the lazy
+dog
+
+== 範例 2 輸入 ==
+5
+a bb ccc dddd eeeee ffffff g
+== 範例 2 輸出 ==
+a bb
+ccc
+dddd
+eeeee
+ffffff
+g
+
+== 範例 3 輸入 ==
+10
+single
+== 範例 3 輸出 ==
+single
+
+== 範例 4 輸入 ==
+7
+ab  cd ef gh ij kl
+== 範例 4 輸出 ==
+ab cd
+ef gh
+ij kl
+
+== 範例 5 輸入 ==
+30
+Wrapping text neatly is an old and humble art
+== 範例 5 輸出 ==
+Wrapping text neatly is an old
+and humble art

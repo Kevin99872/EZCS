@@ -14,7 +14,7 @@ namespace B3.ViewModels;
 /// 任一設定變更即儲存並立即套用
 /// 連結: ThemeService (主題清單 / 套用) / App.ApplySettings
 /// </summary>
-public partial class StyleViewModel : ViewModelBase
+public partial class StyleViewModel : ViewModelBase, IDisposable
 {
     private const string DefaultFontFamily = "Segoe UI Variable Text, Microsoft JhengHei UI, Noto Sans TC";
 
@@ -77,6 +77,13 @@ public partial class StyleViewModel : ViewModelBase
         }
 
         LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
+    }
+
+    /// <summary>取消語言切換事件訂閱 (LocalizationService 為單例，不取消會讓每次開啟本頁的 ViewModel 都無法被回收)</summary>
+    public void Dispose()
+    {
+        LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>目前主題是否為毛玻璃 (控制「毛玻璃效果」說明的提示)</summary>

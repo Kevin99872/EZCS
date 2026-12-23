@@ -1,0 +1,57 @@
+EZCS 原創 EZPY044  字母異位詞分組
+
+難度：困難
+
+== 題目 ==
+若兩個單字的字母組成相同（僅順序不同），稱為異位詞。請把輸入單字分組。每組內單字由小到大排序（字典序），各組之間依組內第一個單字由小到大排序。重複的單字視為不同個體，皆保留。
+輸入格式：
+第一行為 n（1 ≤ n ≤ 50）。
+第二行為 n 個小寫英文單字，以空白分隔。
+輸出格式：
+每組一行，單字以空白分隔。
+範例輸入：
+6
+eat tea tan ate nat bat
+範例輸出：
+ate eat tea
+bat
+nat tan
+
+== 參考解法 (Python) ==
+n = int(input())
+words = input().split()
+g = {}
+for w in words:
+    g.setdefault("".join(sorted(w)), []).append(w)
+groups = [sorted(v) for v in g.values()]
+groups.sort(key=lambda x: x[0])
+for x in groups:
+    print(*x)
+
+== 範例 1 輸入 ==
+6
+eat tea tan ate nat bat
+== 範例 1 輸出 ==
+ate eat tea
+bat
+nat tan
+
+== 範例 2 輸入 ==
+3
+abc abc cba
+== 範例 2 輸出 ==
+abc abc cba
+
+== 範例 3 輸入 ==
+1
+z
+== 範例 3 輸出 ==
+z
+
+== 範例 4 輸入 ==
+5
+listen silent enlist google gogole
+== 範例 4 輸出 ==
+enlist listen silent
+gogole google
+

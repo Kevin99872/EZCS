@@ -1,0 +1,72 @@
+EZCS 原創 EZPY033  迷你電話簿
+
+難度：中等
+
+== 題目 ==
+請實作電話簿，支援三種指令：ADD 姓名 號碼（新增或覆蓋）、DEL 姓名（刪除，若不存在則忽略）、FIND 姓名（輸出號碼，不存在輸出 NONE）。
+輸入格式：
+第一行為指令數 q。
+接著 q 行，每行一個指令（姓名與號碼皆不含空白）。
+輸出格式：
+每個 FIND 指令輸出一行結果，依指令順序。
+範例輸入：
+5
+ADD amy 0911
+FIND amy
+DEL amy
+FIND amy
+FIND bob
+範例輸出：
+0911
+NONE
+NONE
+
+== 參考解法 (Python) ==
+q = int(input())
+book = {}
+for _ in range(q):
+    p = input().split()
+    if p[0] == "ADD":
+        book[p[1]] = p[2]
+    elif p[0] == "DEL":
+        book.pop(p[1], None)
+    else:
+        print(book.get(p[1], "NONE"))
+
+== 範例 1 輸入 ==
+5
+ADD amy 0911
+FIND amy
+DEL amy
+FIND amy
+FIND bob
+== 範例 1 輸出 ==
+0911
+NONE
+NONE
+
+== 範例 2 輸入 ==
+3
+ADD x 1
+ADD x 2
+FIND x
+== 範例 2 輸出 ==
+2
+
+== 範例 3 輸入 ==
+4
+DEL a
+ADD a 5
+FIND a
+FIND b
+== 範例 3 輸出 ==
+5
+NONE
+
+== 範例 4 輸入 ==
+2
+ADD k 000
+FIND k
+== 範例 4 輸出 ==
+000
+

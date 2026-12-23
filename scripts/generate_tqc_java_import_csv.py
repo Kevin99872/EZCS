@@ -102,6 +102,11 @@ def parse_problem_file(txt_path: Path) -> dict:
     }
 
 
+# 編譯與執行都固定用 UTF-8，否則中文輸出會隨系統編碼 (例如 Big5) 改變，驗證就會失敗
+JAVAC_CMD = ["javac", "-encoding", "UTF-8", "Main.java"]
+JAVA_CMD = ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "Main"]
+
+
 def compile_and_run(solution_code: str, test_input: str, workdir: Path) -> tuple[bool, str]:
     """Compile solution_code as Main.java in workdir and run it with test_input on stdin.
     Returns (success, stdout_or_error)."""
@@ -109,21 +114,21 @@ def compile_and_run(solution_code: str, test_input: str, workdir: Path) -> tuple
     main_java.write_text(solution_code, encoding="utf-8")
 
     compile_proc = subprocess.run(
-        ["javac", "Main.java"],
+        JAVAC_CMD,
         cwd=workdir,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         timeout=60,
     )
     if compile_proc.returncode != 0:
         return False, f"COMPILE ERROR:\n{compile_proc.stderr}"
 
     run_proc = subprocess.run(
-        ["java", "Main"],
+        JAVA_CMD,
         cwd=workdir,
         input=test_input,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         timeout=20,
     )
     if run_proc.returncode != 0 and not run_proc.stdout:
@@ -142,7 +147,7 @@ def verify_problem(problem: dict, verbose: bool = True) -> tuple[int, int]:
         main_java = workdir / "Main.java"
         main_java.write_text(problem["solution"], encoding="utf-8")
         compile_proc = subprocess.run(
-            ["javac", "Main.java"], cwd=workdir, capture_output=True, text=True, timeout=60
+            JAVAC_CMD, cwd=workdir, capture_output=True, encoding="utf-8", timeout=60
         )
         if compile_proc.returncode != 0:
             if verbose:
@@ -151,11 +156,11 @@ def verify_problem(problem: dict, verbose: bool = True) -> tuple[int, int]:
 
         for idx, (test_input, expected_output) in enumerate(problem["examples"], start=1):
             run_proc = subprocess.run(
-                ["java", "Main"],
+                JAVA_CMD,
                 cwd=workdir,
                 input=test_input,
                 capture_output=True,
-                text=True,
+                encoding="utf-8",
                 timeout=20,
             )
             actual = run_proc.stdout.rstrip("\n").rstrip("\r")
@@ -229,7 +234,7 @@ def reverify_csv() -> tuple[int, int]:
             main_java = workdir / "Main.java"
             main_java.write_text(solution, encoding="utf-8")
             compile_proc = subprocess.run(
-                ["javac", "Main.java"], cwd=workdir, capture_output=True, text=True, timeout=60
+                JAVAC_CMD, cwd=workdir, capture_output=True, encoding="utf-8", timeout=60
             )
             if compile_proc.returncode != 0:
                 total += len(code_rows)
@@ -239,11 +244,11 @@ def reverify_csv() -> tuple[int, int]:
             for row in code_rows:
                 total += 1
                 run_proc = subprocess.run(
-                    ["java", "Main"],
+                    JAVA_CMD,
                     cwd=workdir,
                     input=row["TestInput"],
                     capture_output=True,
-                    text=True,
+                    encoding="utf-8",
                     timeout=20,
                 )
                 actual = run_proc.stdout.rstrip("\n").rstrip("\r")

@@ -1,0 +1,51 @@
+EZCS 原創 EZSM001  回文偵測器
+
+難度：簡單
+
+== 題目 ==
+給定一行文字，只考慮其中的英文字母與數字（其餘字元如空白、標點一律忽略），且不分大小寫，判斷它是否為回文（正讀與反讀相同）。
+
+【輸入格式】
+一行 ASCII 字串 S。
+
+【輸出格式】
+是回文輸出 YES，否則輸出 NO。
+
+【限制】
+1 ≤ |S| ≤ 200，S 至少含一個英文字母或數字。
+
+【範例】
+輸入：
+A man, a plan: a canal... Panama!
+輸出：
+YES
+
+== 參考解法 (Python) ==
+s = input()
+t = [c.lower() for c in s if c.isalnum()]
+print("YES" if t == t[::-1] else "NO")
+
+== 範例 1 輸入 ==
+A man, a plan: a canal... Panama!
+== 範例 1 輸出 ==
+YES
+
+== 範例 2 輸入 ==
+Hello, World
+== 範例 2 輸出 ==
+NO
+
+== 範例 3 輸入 ==
+12321
+== 範例 3 輸出 ==
+YES
+
+== 範例 4 輸入 ==
+No lemon, no melon
+== 範例 4 輸出 ==
+YES
+
+== 範例 5 輸入 ==
+ab
+== 範例 5 輸出 ==
+NO

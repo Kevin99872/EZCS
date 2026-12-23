@@ -1,0 +1,60 @@
+EZCS 原創 EZPY028  凱薩密碼
+
+難度：中等
+
+== 題目 ==
+凱薩密碼把每個英文字母往後位移 k 位（z 後接 a，Z 後接 A），大小寫保持不變，非字母字元不變。k 可為負數，表示往前位移。
+輸入格式：
+第一行為整數 k（-1000 ≤ k ≤ 1000）。
+第二行為要加密的字串。
+輸出格式：
+一行，加密後的字串。
+範例輸入：
+3
+Hello, World!
+範例輸出：
+Khoor, Zruog!
+
+== 參考解法 (Python) ==
+k = int(input())
+s = input()
+r = []
+for ch in s:
+    if "a" <= ch <= "z":
+        r.append(chr((ord(ch) - 97 + k) % 26 + 97))
+    elif "A" <= ch <= "Z":
+        r.append(chr((ord(ch) - 65 + k) % 26 + 65))
+    else:
+        r.append(ch)
+print("".join(r))
+
+== 範例 1 輸入 ==
+3
+Hello, World!
+== 範例 1 輸出 ==
+Khoor, Zruog!
+
+== 範例 2 輸入 ==
+-3
+Khoor, Zruog!
+== 範例 2 輸出 ==
+Hello, World!
+
+== 範例 3 輸入 ==
+26
+No change
+== 範例 3 輸出 ==
+No change
+
+== 範例 4 輸入 ==
+29
+xyz XYZ
+== 範例 4 輸出 ==
+abc ABC
+
+== 範例 5 輸入 ==
+-1
+abc
+== 範例 5 輸出 ==
+zab
+

@@ -1,0 +1,58 @@
+EZCS 原創 EZSM006  變位詞判定
+
+難度：簡單
+
+== 題目 ==
+兩個字串若在忽略大小寫與空白之後，所含的字母種類與各自出現次數完全相同，就稱為變位詞（例如 "Dormitory" 與 "dirty room"）。請判斷兩行輸入是否互為變位詞。
+
+【輸入格式】
+兩行，各為一個字串（僅含英文字母與空白）。
+
+【輸出格式】
+是輸出 YES，否則輸出 NO。
+
+【限制】
+每行長度 1 到 200，且各至少含一個字母。
+
+【範例】
+輸入：
+Dormitory
+dirty room
+輸出：
+YES
+
+== 參考解法 (Python) ==
+a = input()
+b = input()
+f = lambda s: sorted(c.lower() for c in s if c.isalpha())
+print("YES" if f(a) == f(b) else "NO")
+
+== 範例 1 輸入 ==
+Dormitory
+dirty room
+== 範例 1 輸出 ==
+YES
+
+== 範例 2 輸入 ==
+listen
+silent 
+== 範例 2 輸出 ==
+YES
+
+== 範例 3 輸入 ==
+Hello
+World
+== 範例 3 輸出 ==
+NO
+
+== 範例 4 輸入 ==
+aab
+abb
+== 範例 4 輸出 ==
+NO
+
+== 範例 5 輸入 ==
+Astronomer
+Moon starer
+== 範例 5 輸出 ==
+YES

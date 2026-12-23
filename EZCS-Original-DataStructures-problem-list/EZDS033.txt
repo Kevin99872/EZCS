@@ -1,0 +1,385 @@
+EZCS 原創 資料結構 EZDS033  游標文字編輯器
+
+難度：中等
+
+== 題目 ==
+【題目描述】
+文字編輯器內有一個游標，游標位於某兩個字元之間（或最前、最後）。起始文字為空、游標在最前面。指令：
+INSERT c：在游標處插入字元 c，游標停在新字元的右邊。
+LEFT：游標左移一格；若游標已在最前面則不動。
+RIGHT：游標右移一格；若游標已在最後面則不動。
+BACKSPACE：刪除游標左邊的那個字元；若游標左邊沒有字元則不動。
+PRINT：輸出目前文字，並用字元 | 表示游標位置（例如游標在 a 與 b 之間，輸出 a|b）。
+
+【輸入格式】
+第一行為整數 m，代表指令數。接下來 m 行各一個指令。c 為一個小寫英文字母。
+
+【輸出格式】
+依序輸出每個 PRINT 指令的結果，每個結果一行。
+
+【限制】
+1 ≤ m ≤ 300；保證至少有一個 PRINT 指令。
+
+【範例輸入】
+8
+INSERT a
+INSERT b
+LEFT
+INSERT c
+PRINT
+RIGHT
+BACKSPACE
+PRINT
+
+【範例輸出】
+ac|b
+ac|
+
+== 參考解法 (Python) ==
+import sys
+L = sys.stdin.read().split('\n')
+m = int(L[0])
+left, right = [], []
+for i in range(1, m + 1):
+    p = L[i].split()
+    c = p[0]
+    if c == 'INSERT':
+        left.append(p[1])
+    elif c == 'LEFT':
+        if left:
+            right.append(left.pop())
+    elif c == 'RIGHT':
+        if right:
+            left.append(right.pop())
+    elif c == 'BACKSPACE':
+        if left:
+            left.pop()
+    else:
+        print(''.join(left) + '|' + ''.join(reversed(right)))
+
+== 範例 1 輸入 ==
+8
+INSERT a
+INSERT b
+LEFT
+INSERT c
+PRINT
+RIGHT
+BACKSPACE
+PRINT
+== 範例 1 輸出 ==
+ac|b
+ac|
+
+== 範例 2 輸入 ==
+4
+LEFT
+BACKSPACE
+RIGHT
+PRINT
+== 範例 2 輸出 ==
+|
+
+== 範例 3 輸入 ==
+13
+LEFT
+LEFT
+BACKSPACE
+BACKSPACE
+INSERT a
+BACKSPACE
+PRINT
+RIGHT
+INSERT e
+INSERT g
+LEFT
+INSERT e
+PRINT
+== 範例 3 輸出 ==
+|
+ee|g
+
+== 範例 4 輸入 ==
+41
+PRINT
+PRINT
+PRINT
+LEFT
+PRINT
+RIGHT
+INSERT b
+RIGHT
+INSERT b
+PRINT
+INSERT f
+INSERT b
+PRINT
+INSERT g
+BACKSPACE
+PRINT
+INSERT b
+LEFT
+LEFT
+INSERT a
+PRINT
+RIGHT
+LEFT
+RIGHT
+LEFT
+INSERT g
+LEFT
+PRINT
+LEFT
+INSERT a
+PRINT
+RIGHT
+BACKSPACE
+INSERT b
+INSERT a
+RIGHT
+BACKSPACE
+INSERT f
+INSERT c
+RIGHT
+PRINT
+== 範例 4 輸出 ==
+|
+|
+|
+|
+bb|
+bbfb|
+bbfb|
+bbfa|bb
+bbfa|gbb
+bbfa|agbb
+bbfabafcb|b
+
+== 範例 5 輸入 ==
+201
+INSERT b
+LEFT
+BACKSPACE
+LEFT
+BACKSPACE
+INSERT c
+INSERT b
+INSERT e
+PRINT
+RIGHT
+BACKSPACE
+INSERT h
+RIGHT
+BACKSPACE
+LEFT
+BACKSPACE
+LEFT
+RIGHT
+INSERT d
+LEFT
+BACKSPACE
+PRINT
+PRINT
+RIGHT
+BACKSPACE
+INSERT a
+LEFT
+RIGHT
+BACKSPACE
+INSERT e
+LEFT
+INSERT f
+INSERT a
+INSERT c
+INSERT d
+INSERT d
+RIGHT
+INSERT g
+RIGHT
+INSERT h
+LEFT
+INSERT b
+LEFT
+LEFT
+INSERT d
+RIGHT
+BACKSPACE
+RIGHT
+BACKSPACE
+BACKSPACE
+PRINT
+INSERT d
+INSERT f
+BACKSPACE
+INSERT d
+PRINT
+LEFT
+INSERT f
+RIGHT
+LEFT
+RIGHT
+LEFT
+INSERT d
+PRINT
+BACKSPACE
+INSERT f
+BACKSPACE
+INSERT a
+RIGHT
+INSERT f
+INSERT f
+LEFT
+LEFT
+INSERT e
+INSERT b
+INSERT g
+INSERT h
+PRINT
+RIGHT
+INSERT e
+PRINT
+LEFT
+LEFT
+BACKSPACE
+LEFT
+INSERT f
+INSERT c
+BACKSPACE
+INSERT b
+RIGHT
+INSERT d
+RIGHT
+LEFT
+INSERT d
+INSERT d
+INSERT h
+INSERT d
+LEFT
+BACKSPACE
+INSERT e
+LEFT
+RIGHT
+INSERT e
+LEFT
+INSERT b
+BACKSPACE
+INSERT c
+BACKSPACE
+PRINT
+BACKSPACE
+INSERT c
+BACKSPACE
+RIGHT
+BACKSPACE
+INSERT e
+RIGHT
+PRINT
+INSERT g
+INSERT b
+LEFT
+LEFT
+PRINT
+INSERT a
+RIGHT
+INSERT e
+PRINT
+RIGHT
+BACKSPACE
+INSERT h
+INSERT h
+INSERT g
+LEFT
+LEFT
+LEFT
+LEFT
+PRINT
+INSERT b
+RIGHT
+LEFT
+LEFT
+INSERT c
+RIGHT
+PRINT
+LEFT
+RIGHT
+BACKSPACE
+BACKSPACE
+INSERT a
+INSERT a
+PRINT
+INSERT c
+INSERT a
+INSERT a
+INSERT f
+INSERT a
+INSERT d
+LEFT
+LEFT
+INSERT c
+PRINT
+PRINT
+PRINT
+PRINT
+RIGHT
+INSERT h
+INSERT a
+INSERT g
+LEFT
+BACKSPACE
+RIGHT
+RIGHT
+BACKSPACE
+PRINT
+LEFT
+INSERT a
+INSERT b
+PRINT
+BACKSPACE
+LEFT
+INSERT h
+LEFT
+INSERT f
+BACKSPACE
+INSERT e
+INSERT d
+INSERT b
+INSERT b
+INSERT d
+PRINT
+PRINT
+LEFT
+INSERT e
+RIGHT
+BACKSPACE
+BACKSPACE
+LEFT
+BACKSPACE
+LEFT
+RIGHT
+INSERT d
+PRINT
+== 範例 5 輸出 ==
+cbe|b
+|de
+|de
+facddeg|h
+facddegdd|h
+facddegdfd|dh
+facddegdfadebgh|ffh
+facddegdfadebghfe|fh
+facddegdfadebfbgddde|edfefh
+facddegdfadebfbgddded|fefh
+facddegdfadebfbgddded|gbfefh
+facddegdfadebfbgdddedage|bfefh
+facddegdfadebfbgdddedag|ehhgfefh
+facddegdfadebfbgdddedagcb|ehhgfefh
+facddegdfadebfbgdddedagaa|ehhgfefh
+facddegdfadebfbgdddedagaacaafc|adehhgfefh
+facddegdfadebfbgdddedagaacaafc|adehhgfefh
+facddegdfadebfbgdddedagaacaafc|adehhgfefh
+facddegdfadebfbgdddedagaacaafc|adehhgfefh
+facddegdfadebfbgdddedagaacaafcahg|ehhgfefh
+facddegdfadebfbgdddedagaacaafcahab|gehhgfefh
+facddegdfadebfbgdddedagaacaafcahedbbd|hagehhgfefh
+facddegdfadebfbgdddedagaacaafcahedbbd|hagehhgfefh
+facddegdfadebfbgdddedagaacaafcahedd|bhagehhgfefh
