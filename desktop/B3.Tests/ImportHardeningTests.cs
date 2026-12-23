@@ -220,6 +220,22 @@ public sealed class ImportFileHardeningTests : IDisposable
     }
 
     [Fact]
+    public async Task Xls_whose_stream_is_shorter_than_declared_is_refused_instead_of_hanging()
+    {
+        // 小於 4096 位元組的串流放在 mini FAT (標頭 0x3C 是它的起始磁區)；目錄項目 0x74 是起始區塊、0x78 是大小。
+        // 把區塊鏈截短成 11 塊後，NPOI 讀完剩餘區塊仍等不到宣告的長度，會無限迴圈
+        var content = Workbook(false, _ => { });
+        var entry = content.AsSpan().IndexOf(Encoding.Unicode.GetBytes("Workbook\0"));
+        Assert.InRange(BitConverter.ToInt32(content, entry + 0x78), 1000, 4095);
+        var miniFat = (BitConverter.ToInt32(content, 0x3C) + 1) * 512;
+        var firstBlock = BitConverter.ToInt32(content, entry + 0x74);
+        BitConverter.GetBytes(-2).CopyTo(content, miniFat + (firstBlock + 10) * 4);
+        var path = Write("short.xls", content);
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.PreviewSpreadsheetAsync(path).WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.Contains("活頁簿", ex.Message);
+    }
+
+    [Fact]
     public async Task Zip_bomb_xlsx_is_refused_before_it_is_expanded()
     {
         var path = Write("bomb.xlsx", Workbook(true, _ => { }));
@@ -227,7 +243,7 @@ public sealed class ImportFileHardeningTests : IDisposable
         {
             using var stream = zip.CreateEntry("xl/media/pad.bin", CompressionLevel.Fastest).Open();
             var block = new byte[1 << 20];
-            for (var i = 0; i < 210; i++) { stream.Write(block); }
+            for (var i = 0; i < 101; i++) { stream.Write(block); }
         }
         Assert.True(new FileInfo(path).Length < 5 * 1024 * 1024);
         var ex = await Assert.ThrowsAnyAsync<InvalidOperationException>(() => _svc.PreviewSpreadsheetAsync(path));

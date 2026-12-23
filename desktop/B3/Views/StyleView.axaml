@@ -13,6 +13,8 @@
             <StackPanel Spacing="4">
                 <TextBlock Classes="page-title" Text="{loc:Loc NavStyle}"/>
                 <TextBlock Classes="muted" Text="{loc:Loc StyleSubtitle}"/>
+                <TextBlock Text="{Binding SaveError}" Foreground="#E5534B" TextWrapping="Wrap"
+                           IsVisible="{Binding SaveError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
             </StackPanel>
             <Button Grid.Column="1" Content="{loc:Loc RestoreDefaults}" Classes="ghost" VerticalAlignment="Center"
                     Command="{Binding RestoreDefaultsCommand}"/>

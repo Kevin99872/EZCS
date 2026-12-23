@@ -30,7 +30,7 @@ public partial class ImportView : UserControl
 
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "選擇題目表單",
+            Title = B3.Localization.LocalizationService.T("ImportPickTitle"),
             AllowMultiple = true,
             FileTypeFilter = new[]
             {
@@ -97,7 +97,7 @@ public partial class ImportView : UserControl
 
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "下載匯入模板",
+            Title = B3.Localization.LocalizationService.T("ImportSaveTemplateTitle"),
             SuggestedFileName = "problem-import-template.csv",
             DefaultExtension = ".csv"
         });

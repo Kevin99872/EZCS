@@ -3,6 +3,7 @@ using B3.Models;
 using B3.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using NPOI.HSSF.UserModel;
+using NPOI.POIFS.FileSystem;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using System;
@@ -219,8 +220,8 @@ public class ProblemImportService : IDisposable
     private const int MaxRedirects = 5;
     private const int MaxSpreadsheetRows = 100000;
 
-    /// <summary>XLSX 解壓縮後的總大小上限 (位元組)</summary>
-    private const long MaxUncompressedBytes = 200L * 1024 * 1024;
+    /// <summary>XLSX 解壓縮後的總大小上限 (位元組)；NPOI 載入儲存格約需 XML 大小 24 倍的記憶體，再大就可能耗盡記憶體</summary>
+    private const long MaxUncompressedBytes = 100L * 1024 * 1024;
 
     /// <summary>
     /// 把網址 (例如 GitHub 上的題庫 CSV) 下載到暫存資料夾，回傳本機路徑。
@@ -937,6 +938,11 @@ public class ProblemImportService : IDisposable
                 text = CodePagesEncodingProvider.Instance
                     .GetEncoding(950, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback)!
                     .GetString(bytes);
+                // Big5 解不開的位元組不會丟例外，而是變成 C1 控制字元或 U+F8F8
+                if (text.AsSpan().IndexOfAnyInRange('\u0080', '\u009F') >= 0 || text.Contains('\uF8F8'))
+                {
+                    throw new InvalidOperationException(message);
+                }
             }
             catch (DecoderFallbackException ex)
             {
@@ -944,8 +950,8 @@ public class ProblemImportService : IDisposable
             }
         }
 
-        // 沒有 BOM 的 UTF-16 或二進位檔會含有 NUL；C1 控制字元與 U+F8F8 是 Big5 解不開的位元組
-        if (text.AsSpan().IndexOfAnyInRange('\u0080', '\u009F') >= 0 || text.Contains('\0') || text.Contains('\uF8F8'))
+        // 沒有 BOM 的 UTF-16 或二進位檔會含有 NUL
+        if (text.Contains('\0'))
         {
             throw new InvalidOperationException(message);
         }
@@ -1095,7 +1101,9 @@ public class ProblemImportService : IDisposable
         {
             if (Path.GetExtension(filePath).Equals(".xls", StringComparison.OrdinalIgnoreCase))
             {
-                workbook = new HSSFWorkbook(stream);
+                var fileSystem = new POIFSFileSystem(stream);
+                EnsureStreamsComplete(fileSystem);
+                workbook = new HSSFWorkbook(fileSystem);
             }
             else
             {
@@ -1117,6 +1125,31 @@ public class ProblemImportService : IDisposable
     }
 
     private sealed class SpreadsheetLimitException(string message) : InvalidOperationException(message);
+
+    /// <summary>XLS 損毀時，串流宣告的大小可能超過實際的區塊鏈，NPOI 讀到結尾會無限迴圈 (畫面永遠停在解析中)，因此先核對</summary>
+    private static void EnsureStreamsComplete(POIFSFileSystem fileSystem)
+    {
+        var entries = fileSystem.Root.Entries;
+        while (entries.MoveNext())
+        {
+            if (entries.Current is not DocumentNode node)
+            {
+                continue;
+            }
+
+            long available = 0;
+            var blocks = new NPOIFSDocument(node).GetBlockIterator();
+            while (available < node.Size && blocks.MoveNext())
+            {
+                available += blocks.Current.Remaining();
+            }
+
+            if (available < node.Size)
+            {
+                throw new InvalidDataException("XLS 串流長度與宣告不符");
+            }
+        }
+    }
 
     /// <summary>XLSX 是 ZIP：先實際解壓計數 (不信任檔頭宣告的大小)，超過上限就不交給 NPOI 展開，避免壓縮炸彈耗盡記憶體</summary>
     private static void EnsureUncompressedSizeAllowed(Stream stream)

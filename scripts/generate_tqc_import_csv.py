@@ -53,7 +53,8 @@ def extract_description(content: str) -> str:
     if match:
         desc = match.group(1)
     else:
-        desc = content[:500]
+        # 原始檔用全形冒號「設計說明：」，會走到這裡：整份題目都保留，不可截斷
+        desc = content
     return normalize_block(desc)
 
 
@@ -84,6 +85,8 @@ if __name__ == "__main__":
     for txt_path in sorted(TQC_FOLDER.glob("PYD*.txt")):
         problem_code = txt_path.stem
         content = txt_path.read_text(encoding="utf-8")
+        # 原始檔整份包在 Python 的三引號字串裡；不去掉的話結尾的 ''' 會混進最後一組期望輸出，正確答案也會判錯
+        content = re.sub(r"\A\s*'''|'''\s*\Z", "", content).strip()
         title = extract_title(content)
         description = extract_description(content)
         difficulty = difficulty_from_problem_code(problem_code)

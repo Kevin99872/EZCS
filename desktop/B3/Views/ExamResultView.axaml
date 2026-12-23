@@ -16,8 +16,8 @@
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="16,10"/>
-            <Setter Property="MinWidth" Value="104"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="MinWidth" Value="84"/>
         </Style>
         <Style Selector="Border.stat TextBlock.value">
             <Setter Property="FontSize" Value="20"/>
@@ -34,12 +34,12 @@
     <Grid RowDefinitions="Auto,*" RowSpacing="12">
         <!-- 成績摘要 -->
         <Border Classes="panel" Padding="20,16">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="24">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
                 <StackPanel Spacing="4" VerticalAlignment="Center">
                     <TextBlock Text="{loc:Loc ExamResult}" Classes="muted"/>
                     <TextBlock Text="{Binding ScoreGrade}" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}"/>
                     <TextBlock Classes="muted" FontSize="12" Text="{Binding ScorePercent, Converter={StaticResource LocFmt}, ConverterParameter=AccuracyFmt}"/>
-                    <ProgressBar Classes="stat-progress" Minimum="0" Maximum="100" Value="{Binding ScorePercent}" Height="6" MinHeight="6" Width="180" HorizontalAlignment="Left"/>
+                    <ProgressBar Classes="stat-progress" Minimum="0" Maximum="100" Value="{Binding ScorePercent}" Height="6" MinHeight="6" MinWidth="120" HorizontalAlignment="Stretch"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
@@ -74,7 +74,15 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1" ColumnDefinitions="280,12,*,12,420">
+        <!-- 視窗較窄時三欄一起縮小，避免固定寬度的兩側把中間的程式碼欄擠到看不見 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="4*" MaxWidth="280"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="7*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="6*" MaxWidth="420"/>
+            </Grid.ColumnDefinitions>
             <!-- 左：提交記錄 / 本次考題 -->
             <Grid RowDefinitions="*,12,*">
                 <Border Classes="panel" Padding="12">

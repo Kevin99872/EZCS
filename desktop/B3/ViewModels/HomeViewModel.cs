@@ -32,6 +32,17 @@ public partial class HomeViewModel : ViewModelBase
     [ObservableProperty]
     private bool hasNoBanks;
 
+    /// <summary>已載入且有題庫 (顯示卡片、統計與下拉選單)</summary>
+    [ObservableProperty]
+    private bool hasBanks;
+
+    /// <summary>載入失敗的原因；不為空時顯示錯誤與重試，不可誤報成「尚無題庫」</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLoadFailed))]
+    private string loadError = string.Empty;
+
+    public bool IsLoadFailed => LoadError.Length > 0;
+
     /// <summary>可用的題庫數量 (首頁主視覺的統計)</summary>
     [ObservableProperty]
     private int bankCount;
@@ -71,9 +82,11 @@ public partial class HomeViewModel : ViewModelBase
     /// 題庫卡片完全由資料庫動態組成，不再寫死任何預設題庫；
     /// 一旦沒有任何題庫，HasNoBanks 會變 true 以顯示空狀態畫面。
     /// </summary>
+    [RelayCommand]
     private async Task LoadCardsAsync()
     {
         var all = new ObservableCollection<ExamCard>();
+        var error = string.Empty;
 
         try
         {
@@ -115,12 +128,16 @@ public partial class HomeViewModel : ViewModelBase
         catch (Exception ex)
         {
             LoggerService.LogError("從資料庫載入題庫卡片失敗", ex);
+            all.Clear();
+            error = ex.GetBaseException().Message;
         }
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
             AllCards = all;
-            HasNoBanks = all.Count == 0;
+            LoadError = error;
+            HasBanks = all.Count > 0;
+            HasNoBanks = all.Count == 0 && error.Length == 0;
             BankCount = all.Count;
             TotalQuestionCount = all.Sum(card => card.QuestionCount);
             SelectedCard = all.FirstOrDefault();

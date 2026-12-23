@@ -16,6 +16,9 @@ public partial class App : Application
 {
     public Models.AppSettings CurrentSettings { get; private set; } = new Models.AppSettings();
 
+    /// <summary>啟動前就發生的致命錯誤 (資料庫無法開啟)；不為 null 時只顯示錯誤視窗，不進入主畫面</summary>
+    public static Exception? StartupError { get; set; }
+
     private readonly Services.LocalSettingsService _settingsService = new Services.LocalSettingsService();
     private MainWindowViewModel? _mainWindowViewModel;
 
@@ -50,7 +53,11 @@ public partial class App : Application
         LoggerService.LogDebug("App.OnFrameworkInitializationCompleted() 開始...");
         try
         {
-            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            if (StartupError != null && ApplicationLifetime is IClassicDesktopStyleApplicationLifetime failed)
+            {
+                failed.MainWindow = new StartupErrorWindow(AppPaths.DataDirectory, StartupError);
+            }
+            else if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
                 _mainWindowViewModel = new MainWindowViewModel();
                 var mainWindow = new MainWindow

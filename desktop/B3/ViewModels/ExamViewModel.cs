@@ -32,6 +32,9 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
     private DispatcherTimer? _examTimer;
     private List<Problem> _remainingProblems = new();
     private bool _isDisposed;
+
+    /// <summary>離開考試頁時中止進行中的 AI 呼叫</summary>
+    private readonly CancellationTokenSource _aiCts = new();
     
     /// <summary>本次考試的題目清單（用於結算畫面顯示）</summary>
     [ObservableProperty]
@@ -289,6 +292,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         // 讓進行中的倒數與判題失效，否則會在釋放後繼續開始考試或使用已釋放的 DbContext
         _prepareVersion++;
         _examSession++;
+        _aiCts.Cancel();
 
         // 停止並釋放計時器（Avalonia DispatcherTimer 無 Dispose 方法）
         _examTimer?.Stop();
@@ -832,7 +836,11 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         IsAiBusy = true;
         try
         {
-            AiAnswer = await _ollamaService.AskAsync(AiQuestion);
+            AiAnswer = await _ollamaService.AskAsync(AiQuestion, _aiCts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // 已離開考試頁
         }
         finally
         {
@@ -853,7 +861,11 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         IsAiBusy = true;
         try
         {
-            AiAnalysis = await _ollamaService.AnalyzeCodeAsync(LastSubmittedCode, LastProblemDescription);
+            AiAnalysis = await _ollamaService.AnalyzeCodeAsync(LastSubmittedCode, LastProblemDescription, _aiCts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // 已離開考試頁
         }
         finally
         {

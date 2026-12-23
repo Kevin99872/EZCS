@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using B3.Data;
+using B3.Localization;
 using B3.Models;
 using B3.Services;
 using System;
@@ -41,6 +42,10 @@ public partial class BankViewModel : ViewModelBase, IDisposable
     /// <summary>題目總數</summary>
     [ObservableProperty]
     private int totalQuestionCount = 0;
+
+    /// <summary>已載入完成且沒有任何題目 (顯示新增題庫的引導)</summary>
+    [ObservableProperty]
+    private bool hasNoBanks;
 
     /// <summary>已作答題數</summary>
     [ObservableProperty]
@@ -108,7 +113,7 @@ public partial class BankViewModel : ViewModelBase, IDisposable
 
     /// <summary>新增題庫：前往匯入頁，由使用者自行選擇 CSV / XLS / XLSX 檔或貼上網址</summary>
     [RelayCommand]
-    public void ImportTqc() => _mainViewModel?.NavigateToPage("import");
+    public void OpenImport() => _mainViewModel?.NavigateToPage("import");
 
     [RelayCommand]
     public void ToggleBankExpansion(BankItem? bank)
@@ -147,7 +152,7 @@ public partial class BankViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             LoggerService.LogError("刪除題目失敗", ex);
-            StatusMessage = $"刪除失敗：{ex.Message}";
+            StatusMessage = string.Format(LocalizationService.T("DeleteFailedFmt"), ex.Message);
             return;
         }
         finally
@@ -155,7 +160,7 @@ public partial class BankViewModel : ViewModelBase, IDisposable
             _dbGate.Release();
         }
 
-        StatusMessage = $"已刪除題目 {problem.ProblemCode}";
+        StatusMessage = string.Format(LocalizationService.T("ProblemDeletedFmt"), problem.ProblemCode);
         await LoadAsync();
     }
 
@@ -175,7 +180,7 @@ public partial class BankViewModel : ViewModelBase, IDisposable
         }
 
         _mainViewModel.ShowImport(problem);
-        StatusMessage = $"已開啟題目 {problem.ProblemCode} 供編輯";
+        StatusMessage = string.Format(LocalizationService.T("ProblemOpenedFmt"), problem.ProblemCode);
     }
 
     /// <summary>載入題庫統計</summary>
@@ -192,7 +197,7 @@ public partial class BankViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             LoggerService.LogError("載入題庫統計失敗", ex);
-            StatusMessage = $"載入失敗：{ex.Message}";
+            StatusMessage = string.Format(LocalizationService.T("LoadFailedFmt"), ex.Message);
             return;
         }
         finally
@@ -206,12 +211,15 @@ public partial class BankViewModel : ViewModelBase, IDisposable
         }
 
         TotalQuestionCount = problems.Count;
+        HasNoBanks = problems.Count == 0;
         LoadedBankCount = problems.Select(p => p.ExamType).Distinct().Count();
         AnsweredQuestionCount = submissions.Count;
         AccuracyPercent = submissions.Count == 0
             ? 0
             : (int)Math.Round(submissions.Count(s => s.IsCorrect) * 100.0 / submissions.Count);
-        StatusMessage = TotalQuestionCount == 0 ? "尚無題庫" : $"已載入 {TotalQuestionCount} 題";
+        StatusMessage = HasNoBanks
+            ? LocalizationService.T("NoBanksTitle")
+            : string.Format(LocalizationService.T("BankLoadedFmt"), TotalQuestionCount);
 
         _allOfficialBanks.Clear();
         foreach (var group in problems.GroupBy(p => p.ExamType))
@@ -224,9 +232,9 @@ public partial class BankViewModel : ViewModelBase, IDisposable
             var progress = group.Count() == 0 ? 0 : (int)Math.Round(answered * 100.0 / group.Count());
             var updated = group.Max(p => p.UpdatedAt).ToString("yyyy-MM-dd");
             var bank = new BankItem(
-                $"{group.Key} 題庫",
-                "使用中",
-                "官方",
+                string.Format(LocalizationService.T("BankTitleFmt"), group.Key),
+                LocalizationService.T("BankInUse"),
+                LocalizationService.T("BankOfficial"),
                 group.Count(),
                 updated,
                 progress,

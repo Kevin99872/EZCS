@@ -826,7 +826,6 @@ internal static class B3ConsoleEncoding
 /// 建立或加入失敗時不影響判題，只是沒有這層保護
 /// 連結: CodeJudgeService.RunProcessCoreAsync
 /// </summary>
-[System.Runtime.Versioning.SupportedOSPlatform("windows")]
 internal sealed class JudgeJob : IDisposable
 {
     private const int AssociateCompletionPortInformation = 7;

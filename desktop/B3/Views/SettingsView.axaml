@@ -10,7 +10,7 @@
              x:DataType="vm:SettingsViewModel">
 
     <Grid RowDefinitions="Auto,*" RowSpacing="16">
-        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
             <TextBlock Classes="page-title" Text="{loc:Loc Settings}"/>
             <TextBlock Grid.Row="1" Classes="muted" Text="{loc:Loc SettingsSubtitle}"/>
 
@@ -18,6 +18,9 @@
                 <Button Content="{loc:Loc RestoreDefaults}" Classes="ghost" Command="{Binding ResetSettingsCommand}"/>
                 <Button Content="{loc:Loc SaveChanges}" Classes="primary" Command="{Binding SaveSettingsCommand}"/>
             </StackPanel>
+
+            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding SaveError}" Foreground="#E5534B" TextWrapping="Wrap"
+                       IsVisible="{Binding SaveError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
         </Grid>
 
         <Grid Grid.Row="1" ColumnDefinitions="220,*" ColumnSpacing="24">
@@ -68,21 +71,21 @@
                                     <TextBlock FontWeight="Bold" Text="{loc:Loc ShowAnswerTitle}"/>
                                     <TextBlock Classes="muted" Text="{loc:Loc ShowAnswerDesc}"/>
                                 </StackPanel>
-                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowAnswerOnSubmit}"/>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowAnswerOnSubmit}" OnContent="{loc:Loc ToggleOn}" OffContent="{loc:Loc ToggleOff}"/>
                             </Grid>
                             <Grid Row="1" ColumnDefinitions="*,Auto">
                                 <StackPanel>
                                     <TextBlock FontWeight="Bold" Text="{loc:Loc CountdownTitle}"/>
                                     <TextBlock Classes="muted" Text="{loc:Loc CountdownDesc}"/>
                                 </StackPanel>
-                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding EnableCountdown}"/>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding EnableCountdown}" OnContent="{loc:Loc ToggleOn}" OffContent="{loc:Loc ToggleOff}"/>
                             </Grid>
                             <Grid Row="2" ColumnDefinitions="*,Auto">
                                 <StackPanel>
                                     <TextBlock FontWeight="Bold" Text="{loc:Loc ShuffleTitle}"/>
                                     <TextBlock Classes="muted" Text="{loc:Loc ShuffleDesc}"/>
                                 </StackPanel>
-                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShuffleQuestions}"/>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShuffleQuestions}" OnContent="{loc:Loc ToggleOn}" OffContent="{loc:Loc ToggleOff}"/>
                             </Grid>
                             <Grid Row="3" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
                                 <StackPanel>
@@ -99,10 +102,14 @@
                                     <TextBlock FontWeight="Bold" Text="{loc:Loc DifficultyFilterTitle}"/>
                                     <TextBlock Classes="muted" Text="{loc:Loc DifficultyFilterDesc}"/>
                                 </StackPanel>
-                                <ComboBox Grid.Column="1" SelectedItem="{Binding Difficulty}" Width="120">
-                                    <x:String>簡單</x:String>
-                                    <x:String>中等</x:String>
-                                    <x:String>困難</x:String>
+                                <ComboBox Grid.Column="1" Width="120" ItemsSource="{Binding DifficultyOptions}"
+                                          SelectedValue="{Binding Difficulty}"
+                                          SelectedValueBinding="{Binding Key, DataType=vm:SettingsSection}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:SettingsSection">
+                                            <TextBlock Text="{Binding Title}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
                                 </ComboBox>
                             </Grid>
                         </Grid>
@@ -117,18 +124,18 @@
                             <Grid ColumnDefinitions="*,Auto">
                                 <StackPanel>
                                     <TextBlock FontWeight="Bold" Text="{loc:Loc SyntaxHighlightTitle}"/>
-                                    <TextBlock Classes="muted" Text="{loc:Loc SyntaxHighlightDesc}"/>
+                                    <TextBlock Classes="muted" Text="{loc:Loc SyntaxHighlightDesc}" TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding EnableSyntaxHighlighting}"/>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding EnableSyntaxHighlighting}" OnContent="{loc:Loc ToggleOn}" OffContent="{loc:Loc ToggleOff}"/>
                             </Grid>
                         </Border>
 
                         <Border Classes="card" IsEnabled="{Binding EnableSyntaxHighlighting}">
                             <StackPanel Spacing="12">
-                                <Grid ColumnDefinitions="*,Auto">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                     <StackPanel>
                                         <TextBlock FontWeight="Bold" Text="{loc:Loc SyntaxColorsTitle}"/>
-                                        <TextBlock Classes="muted" Text="{loc:Loc SyntaxColorsDesc}"/>
+                                        <TextBlock Classes="muted" Text="{loc:Loc SyntaxColorsDesc}" TextWrapping="Wrap"/>
                                     </StackPanel>
                                     <Button Grid.Column="1" Content="{loc:Loc SyntaxResetColors}" Classes="ghost"
                                             Command="{Binding ResetSyntaxColorsCommand}" VerticalAlignment="Center"/>
@@ -143,7 +150,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:SyntaxColorItem">
                                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" Margin="0,4,16,4">
-                                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                                 <TextBlock Grid.Column="1" Text="{Binding Hex}" Classes="muted" VerticalAlignment="Center"
                                                            FontFamily="Cascadia Code,Consolas,monospace"/>
                                                 <ColorPicker Grid.Column="2" Color="{Binding Color, Mode=TwoWay}" IsAlphaEnabled="False"/>
@@ -198,253 +205,257 @@
                 </StackPanel>
 
                 <!-- 資料管理 -->
-                <StackPanel IsVisible="{Binding IsDataSection}" Spacing="16">
-                    <TextBlock FontWeight="Bold" Text="{loc:Loc DataManagement}"/>
-                    <Border Classes="card">
-                        <ItemsControl ItemsSource="{Binding DataActions}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,16">
-                                        <StackPanel Spacing="4">
-                                            <TextBlock FontWeight="Bold" Text="{Binding Title}"/>
-                                            <TextBlock Classes="muted" Text="{Binding Description}"/>
-                                        </StackPanel>
-                                        <Button Grid.Column="1" Content="{Binding ActionLabel}" Classes="ghost"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Border>
+                <ScrollViewer IsVisible="{Binding IsDataSection}" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="16">
+                        <TextBlock FontWeight="Bold" Text="{loc:Loc DataManagement}"/>
+                        <Border Classes="card">
+                            <ItemsControl ItemsSource="{Binding DataActions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock FontWeight="Bold" Text="{Binding Title}"/>
+                                                <TextBlock Classes="muted" Text="{Binding Description}"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="{Binding ActionLabel}" Classes="ghost"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
 
-                    <Border Classes="card">
-                        <StackPanel Spacing="12">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                <StackPanel Spacing="4">
-                                    <TextBlock FontWeight="Bold" Text="{loc:Loc RuntimeEnvironment}"/>
-                                    <TextBlock Classes="muted" Text="{loc:Loc RuntimeEnvironmentDesc}" TextWrapping="Wrap"/>
+                        <Border Classes="card">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock FontWeight="Bold" Text="{loc:Loc RuntimeEnvironment}"/>
+                                        <TextBlock Classes="muted" Text="{loc:Loc RuntimeEnvironmentDesc}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="{loc:Loc AutoConfigureAll}" Classes="primary" VerticalAlignment="Center"
+                                            Command="{Binding AutoConfigureAllRuntimesCommand}" IsEnabled="{Binding IsRuntimeSetupIdle}"/>
+                                </Grid>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="muted" Text="{loc:Loc PythonPath}"/>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <TextBox Text="{Binding PythonPath}"/>
+                                        <Button Grid.Column="1" Content="{loc:Loc AutoInstall}" Classes="ghost"
+                                                Command="{Binding AutoConfigureRuntimeCommand}" CommandParameter="Python" IsEnabled="{Binding IsRuntimeSetupIdle}"/>
+                                    </Grid>
+                                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding PythonSetupStatus}"
+                                               IsVisible="{Binding PythonSetupStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="{loc:Loc AutoConfigureAll}" Classes="primary" VerticalAlignment="Center"
-                                        Command="{Binding AutoConfigureAllRuntimesCommand}" IsEnabled="{Binding IsRuntimeSetupIdle}"/>
-                            </Grid>
-                            <StackPanel Spacing="6">
-                                <TextBlock Classes="muted" Text="{loc:Loc PythonPath}"/>
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                    <TextBox Text="{Binding PythonPath}"/>
-                                    <Button Grid.Column="1" Content="{loc:Loc AutoInstall}" Classes="ghost"
-                                            Command="{Binding AutoConfigureRuntimeCommand}" CommandParameter="Python" IsEnabled="{Binding IsRuntimeSetupIdle}"/>
-                                </Grid>
-                                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding PythonSetupStatus}"
-                                           IsVisible="{Binding PythonSetupStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="muted" Text="{loc:Loc CppCompiler}"/>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <TextBox Text="{Binding CppCompilerPath}"/>
+                                        <Button Grid.Column="1" Content="{loc:Loc AutoInstall}" Classes="ghost"
+                                                Command="{Binding AutoConfigureRuntimeCommand}" CommandParameter="Cpp" IsEnabled="{Binding IsRuntimeSetupIdle}"/>
+                                    </Grid>
+                                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding CppSetupStatus}"
+                                               IsVisible="{Binding CppSetupStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="muted" Text="{loc:Loc DotNetPath}"/>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <TextBox Text="{Binding DotNetPath}"/>
+                                        <Button Grid.Column="1" Content="{loc:Loc AutoInstall}" Classes="ghost"
+                                                Command="{Binding AutoConfigureRuntimeCommand}" CommandParameter="DotNet" IsEnabled="{Binding IsRuntimeSetupIdle}"/>
+                                    </Grid>
+                                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding DotNetSetupStatus}"
+                                               IsVisible="{Binding DotNetSetupStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="muted" Text="{loc:Loc JavaPath}"/>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <TextBox Text="{Binding JavaPath}"/>
+                                        <Button Grid.Column="1" Content="{loc:Loc AutoInstall}" Classes="ghost"
+                                                Command="{Binding AutoConfigureRuntimeCommand}" CommandParameter="Java" IsEnabled="{Binding IsRuntimeSetupIdle}"/>
+                                    </Grid>
+                                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding JavaSetupStatus}"
+                                               IsVisible="{Binding JavaSetupStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="2">
+                                    <TextBlock FontWeight="Bold" Text="{loc:Loc OtherLanguages}"/>
+                                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{loc:Loc OtherLanguagesDesc}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="muted" Text="{loc:Loc CCompilerPath}"/>
+                                    <TextBox Text="{Binding CCompilerPath}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="muted" Text="{loc:Loc NodePath}"/>
+                                    <TextBox Text="{Binding NodePath}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="muted" Text="{loc:Loc GoPath}"/>
+                                    <TextBox Text="{Binding GoPath}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="muted" Text="{loc:Loc RustcPath}"/>
+                                    <TextBox Text="{Binding RustcPath}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="muted" Text="{loc:Loc RubyPath}"/>
+                                    <TextBox Text="{Binding RubyPath}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="muted" Text="{loc:Loc PhpPath}"/>
+                                    <TextBox Text="{Binding PhpPath}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="muted" Text="{loc:Loc DefaultLanguage}"/>
+                                    <ComboBox SelectedItem="{Binding DefaultLanguage}" Width="160">
+                                        <x:String>Python</x:String>
+                                        <x:String>C#</x:String>
+                                        <x:String>C++</x:String>
+                                        <x:String>Java</x:String>
+                                        <x:String>C</x:String>
+                                        <x:String>JavaScript</x:String>
+                                        <x:String>Go</x:String>
+                                        <x:String>Rust</x:String>
+                                        <x:String>Ruby</x:String>
+                                        <x:String>PHP</x:String>
+                                    </ComboBox>
+                                </StackPanel>
                             </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Classes="muted" Text="{loc:Loc CppCompiler}"/>
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                    <TextBox Text="{Binding CppCompilerPath}"/>
-                                    <Button Grid.Column="1" Content="{loc:Loc AutoInstall}" Classes="ghost"
-                                            Command="{Binding AutoConfigureRuntimeCommand}" CommandParameter="Cpp" IsEnabled="{Binding IsRuntimeSetupIdle}"/>
-                                </Grid>
-                                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding CppSetupStatus}"
-                                           IsVisible="{Binding CppSetupStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Classes="muted" Text="{loc:Loc DotNetPath}"/>
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                    <TextBox Text="{Binding DotNetPath}"/>
-                                    <Button Grid.Column="1" Content="{loc:Loc AutoInstall}" Classes="ghost"
-                                            Command="{Binding AutoConfigureRuntimeCommand}" CommandParameter="DotNet" IsEnabled="{Binding IsRuntimeSetupIdle}"/>
-                                </Grid>
-                                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding DotNetSetupStatus}"
-                                           IsVisible="{Binding DotNetSetupStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Classes="muted" Text="{loc:Loc JavaPath}"/>
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                    <TextBox Text="{Binding JavaPath}"/>
-                                    <Button Grid.Column="1" Content="{loc:Loc AutoInstall}" Classes="ghost"
-                                            Command="{Binding AutoConfigureRuntimeCommand}" CommandParameter="Java" IsEnabled="{Binding IsRuntimeSetupIdle}"/>
-                                </Grid>
-                                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding JavaSetupStatus}"
-                                           IsVisible="{Binding JavaSetupStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="2">
-                                <TextBlock FontWeight="Bold" Text="{loc:Loc OtherLanguages}"/>
-                                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{loc:Loc OtherLanguagesDesc}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="4">
-                                <TextBlock Classes="muted" Text="{loc:Loc CCompilerPath}"/>
-                                <TextBox Text="{Binding CCompilerPath}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="4">
-                                <TextBlock Classes="muted" Text="{loc:Loc NodePath}"/>
-                                <TextBox Text="{Binding NodePath}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="4">
-                                <TextBlock Classes="muted" Text="{loc:Loc GoPath}"/>
-                                <TextBox Text="{Binding GoPath}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="4">
-                                <TextBlock Classes="muted" Text="{loc:Loc RustcPath}"/>
-                                <TextBox Text="{Binding RustcPath}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="4">
-                                <TextBlock Classes="muted" Text="{loc:Loc RubyPath}"/>
-                                <TextBox Text="{Binding RubyPath}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="4">
-                                <TextBlock Classes="muted" Text="{loc:Loc PhpPath}"/>
-                                <TextBox Text="{Binding PhpPath}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Classes="muted" Text="{loc:Loc DefaultLanguage}"/>
-                                <ComboBox SelectedItem="{Binding DefaultLanguage}" Width="160">
-                                    <x:String>Python</x:String>
-                                    <x:String>C#</x:String>
-                                    <x:String>C++</x:String>
-                                    <x:String>Java</x:String>
-                                    <x:String>C</x:String>
-                                    <x:String>JavaScript</x:String>
-                                    <x:String>Go</x:String>
-                                    <x:String>Rust</x:String>
-                                    <x:String>Ruby</x:String>
-                                    <x:String>PHP</x:String>
-                                </ComboBox>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
 
                 <!-- AI 模型 -->
-                <StackPanel IsVisible="{Binding IsAiSection}" Spacing="16">
-                    <TextBlock FontWeight="Bold" Text="{loc:Loc AiModel}"/>
-                    <Border Classes="panel">
-                        <StackPanel Spacing="14">
-                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock FontWeight="Bold" Text="{loc:Loc AiProviderTitle}"/>
-                                    <TextBlock Classes="muted" Text="{loc:Loc AiProviderDesc}"/>
-                                </StackPanel>
-                                <ComboBox Grid.Column="1" Width="200" VerticalAlignment="Center"
-                                          ItemsSource="{Binding AiProviderOptions}"
-                                          SelectedItem="{Binding SelectedProviderOption}">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:AiProviderOption">
-                                            <TextBlock Text="{Binding Name}"/>
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                                <Button Grid.Column="2" Content="{loc:Loc AiAddCustom}" Classes="ghost" VerticalAlignment="Center"
-                                        Command="{Binding AddCustomProviderCommand}"/>
-                            </Grid>
+                <ScrollViewer IsVisible="{Binding IsAiSection}" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="16">
+                        <TextBlock FontWeight="Bold" Text="{loc:Loc AiModel}"/>
+                        <Border Classes="panel">
+                            <StackPanel Spacing="14">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock FontWeight="Bold" Text="{loc:Loc AiProviderTitle}"/>
+                                        <TextBlock Classes="muted" Text="{loc:Loc AiProviderDesc}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="200" VerticalAlignment="Center"
+                                              ItemsSource="{Binding AiProviderOptions}"
+                                              SelectedItem="{Binding SelectedProviderOption}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:AiProviderOption">
+                                                <TextBlock Text="{Binding Name}"/>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <Button Grid.Column="2" Content="{loc:Loc AiAddCustom}" Classes="ghost" VerticalAlignment="Center"
+                                            Command="{Binding AddCustomProviderCommand}"/>
+                                </Grid>
 
-                            <!-- Ollama -->
-                            <StackPanel Spacing="12" IsVisible="{Binding IsOllamaProvider}">
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc OllamaEndpoint}"/>
-                                    <TextBox Text="{Binding OllamaEndpoint}" PlaceholderText="http://localhost:11434"/>
+                                <!-- Ollama -->
+                                <StackPanel Spacing="12" IsVisible="{Binding IsOllamaProvider}">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc OllamaEndpoint}"/>
+                                        <TextBox Text="{Binding OllamaEndpoint}" PlaceholderText="http://localhost:11434"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc ModelName}"/>
+                                        <TextBox Text="{Binding OllamaModel}" PlaceholderText="qwen2.5-coder:7b"/>
+                                    </StackPanel>
+                                    <Button Content="{loc:Loc AiManageLocal}" Classes="ghost" HorizontalAlignment="Left"
+                                            Command="{Binding OpenLocalAiCommand}"/>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc UseLocalTransformers}"/>
+                                        <ToggleSwitch IsChecked="{Binding UseLocalTransformers}" OnContent="" OffContent=""/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6" IsVisible="{Binding UseLocalTransformers}">
+                                        <TextBlock Classes="muted" Text="{loc:Loc LocalModelPath}"/>
+                                        <TextBox Text="{Binding LocalTransformersModelPath}"/>
+                                    </StackPanel>
                                 </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc ModelName}"/>
-                                    <TextBox Text="{Binding OllamaModel}" PlaceholderText="qwen2.5-coder:7b"/>
+
+                                <!-- OpenAI -->
+                                <StackPanel Spacing="12" IsVisible="{Binding IsOpenAiProvider}">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc OpenAiEndpoint}"/>
+                                        <TextBox Text="{Binding OpenAiEndpoint}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc ApiKeyLabel}"/>
+                                        <TextBox Text="{Binding OpenAiApiKey}"
+                                                 PasswordChar="●"
+                                                 Classes="revealPasswordButton"
+                                                 PlaceholderText="sk-..."/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc ModelName}"/>
+                                        <TextBox Text="{Binding OpenAiModel}" PlaceholderText="gpt-4o-mini"/>
+                                    </StackPanel>
                                 </StackPanel>
-                                <Button Content="{loc:Loc AiManageLocal}" Classes="ghost" HorizontalAlignment="Left"
-                                        Command="{Binding OpenLocalAiCommand}"/>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc UseLocalTransformers}"/>
-                                    <ToggleSwitch IsChecked="{Binding UseLocalTransformers}" OnContent="" OffContent=""/>
+
+                                <!-- Claude -->
+                                <StackPanel Spacing="12" IsVisible="{Binding IsClaudeProvider}">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc ClaudeEndpointLabel}"/>
+                                        <TextBox Text="{Binding ClaudeEndpoint}" PlaceholderText="https://api.anthropic.com"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc ApiKeyLabel}"/>
+                                        <TextBox Text="{Binding ClaudeApiKey}"
+                                                 PasswordChar="●"
+                                                 Classes="revealPasswordButton"
+                                                 PlaceholderText="sk-ant-..."/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc ModelName}"/>
+                                        <TextBox Text="{Binding ClaudeModel}" PlaceholderText="claude-opus-4-8"/>
+                                    </StackPanel>
                                 </StackPanel>
-                                <StackPanel Spacing="6" IsVisible="{Binding UseLocalTransformers}">
-                                    <TextBlock Classes="muted" Text="{loc:Loc LocalModelPath}"/>
-                                    <TextBox Text="{Binding LocalTransformersModelPath}"/>
+
+                                <!-- 自訂 API (OpenAI 相容) -->
+                                <StackPanel Spacing="12" IsVisible="{Binding IsCustomProvider}">
+                                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{loc:Loc AiCustomHint}"/>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc AiCustomName}"/>
+                                        <TextBox Text="{Binding SelectedCustomProvider.Name}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc AiCustomEndpoint}"/>
+                                        <TextBox Text="{Binding SelectedCustomProvider.Endpoint}" PlaceholderText="https://openrouter.ai/api/v1"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc AiCustomKey}"/>
+                                        <TextBox Text="{Binding SelectedCustomProvider.ApiKey}"
+                                                 PasswordChar="●"
+                                                 Classes="revealPasswordButton"
+                                                 PlaceholderText="sk-..."/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="muted" Text="{loc:Loc ModelName}"/>
+                                        <TextBox Text="{Binding SelectedCustomProvider.Model}" PlaceholderText="gpt-4o-mini / deepseek-chat / llama-3.3-70b"/>
+                                    </StackPanel>
+                                    <Button Content="{loc:Loc AiRemoveCustom}" Classes="danger" HorizontalAlignment="Left"
+                                            Command="{Binding RemoveCustomProviderCommand}"/>
                                 </StackPanel>
+
+                                <!-- 測試連線 -->
+                                <StackPanel Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Button Content="{loc:Loc AiTestConnection}" Classes="ghost"
+                                                Command="{Binding TestAiConnectionCommand}" IsEnabled="{Binding IsAiNotTesting}"/>
+                                        <ProgressBar IsIndeterminate="True" Width="60" Height="4" MinHeight="4" VerticalAlignment="Center"
+                                                     IsVisible="{Binding IsAiTesting}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding AiTestStatus}" TextWrapping="Wrap" FontSize="12"
+                                               Foreground="#E5534B" Classes.ok="{Binding AiTestOk}"
+                                               IsVisible="{Binding AiTestStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                        <TextBlock.Styles>
+                                            <Style Selector="TextBlock.ok">
+                                                <Setter Property="Foreground" Value="#3FB950"/>
+                                            </Style>
+                                        </TextBlock.Styles>
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <TextBlock Classes="muted" FontSize="12" Text="{loc:Loc AiApplyNote}"/>
                             </StackPanel>
-
-                            <!-- OpenAI -->
-                            <StackPanel Spacing="12" IsVisible="{Binding IsOpenAiProvider}">
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc OpenAiEndpoint}"/>
-                                    <TextBox Text="{Binding OpenAiEndpoint}"/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc ApiKeyLabel}"/>
-                                    <TextBox Text="{Binding OpenAiApiKey}"
-                                             PasswordChar="●"
-                                             Classes="revealPasswordButton"
-                                             PlaceholderText="sk-..."/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc ModelName}"/>
-                                    <TextBox Text="{Binding OpenAiModel}" PlaceholderText="gpt-4o-mini"/>
-                                </StackPanel>
-                            </StackPanel>
-
-                            <!-- Claude -->
-                            <StackPanel Spacing="12" IsVisible="{Binding IsClaudeProvider}">
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc ClaudeEndpointLabel}"/>
-                                    <TextBox Text="{Binding ClaudeEndpoint}" PlaceholderText="https://api.anthropic.com"/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc ApiKeyLabel}"/>
-                                    <TextBox Text="{Binding ClaudeApiKey}"
-                                             PasswordChar="●"
-                                             Classes="revealPasswordButton"
-                                             PlaceholderText="sk-ant-..."/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc ModelName}"/>
-                                    <TextBox Text="{Binding ClaudeModel}" PlaceholderText="claude-opus-4-8"/>
-                                </StackPanel>
-                            </StackPanel>
-
-                            <!-- 自訂 API (OpenAI 相容) -->
-                            <StackPanel Spacing="12" IsVisible="{Binding IsCustomProvider}">
-                                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{loc:Loc AiCustomHint}"/>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc AiCustomName}"/>
-                                    <TextBox Text="{Binding SelectedCustomProvider.Name}"/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc AiCustomEndpoint}"/>
-                                    <TextBox Text="{Binding SelectedCustomProvider.Endpoint}" PlaceholderText="https://openrouter.ai/api/v1"/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc AiCustomKey}"/>
-                                    <TextBox Text="{Binding SelectedCustomProvider.ApiKey}"
-                                             PasswordChar="●"
-                                             Classes="revealPasswordButton"
-                                             PlaceholderText="sk-..."/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="muted" Text="{loc:Loc ModelName}"/>
-                                    <TextBox Text="{Binding SelectedCustomProvider.Model}" PlaceholderText="gpt-4o-mini / deepseek-chat / llama-3.3-70b"/>
-                                </StackPanel>
-                                <Button Content="{loc:Loc AiRemoveCustom}" Classes="danger" HorizontalAlignment="Left"
-                                        Command="{Binding RemoveCustomProviderCommand}"/>
-                            </StackPanel>
-
-                            <!-- 測試連線 -->
-                            <StackPanel Spacing="8">
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Button Content="{loc:Loc AiTestConnection}" Classes="ghost"
-                                            Command="{Binding TestAiConnectionCommand}" IsEnabled="{Binding IsAiNotTesting}"/>
-                                    <ProgressBar IsIndeterminate="True" Width="60" Height="4" MinHeight="4" VerticalAlignment="Center"
-                                                 IsVisible="{Binding IsAiTesting}"/>
-                                </StackPanel>
-                                <TextBlock Text="{Binding AiTestStatus}" TextWrapping="Wrap" FontSize="12"
-                                           Foreground="#E5534B" Classes.ok="{Binding AiTestOk}"
-                                           IsVisible="{Binding AiTestStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                    <TextBlock.Styles>
-                                        <Style Selector="TextBlock.ok">
-                                            <Setter Property="Foreground" Value="#3FB950"/>
-                                        </Style>
-                                    </TextBlock.Styles>
-                                </TextBlock>
-                            </StackPanel>
-
-                            <TextBlock Classes="muted" FontSize="12" Text="{loc:Loc AiApplyNote}"/>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
 
                 <!-- 關於 -->
                 <StackPanel IsVisible="{Binding IsAboutSection}" Spacing="16">

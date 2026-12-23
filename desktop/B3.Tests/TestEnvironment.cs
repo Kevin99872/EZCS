@@ -23,14 +23,21 @@ internal static class TestEnvironment
         };
     }
 
-    public static string RepoRoot()
+    /// <summary>由輸出目錄往上找；輸出目錄放在 repo 外時 (--artifacts-path) 改由本檔的原始碼位置往上找</summary>
+    public static string RepoRoot() =>
+        FindRepoRoot(AppContext.BaseDirectory) ?? FindRepoRoot(Path.GetDirectoryName(SourcePath())!)
+        ?? throw new DirectoryNotFoundException("找不到 repo 根目錄");
+
+    private static string SourcePath([CallerFilePath] string path = "") => path;
+
+    private static string? FindRepoRoot(string start)
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        var dir = new DirectoryInfo(start);
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Skills-Contest-problem-list", "Skills-Contest-problems.csv")))
         {
             dir = dir.Parent;
         }
-        return dir?.FullName ?? throw new DirectoryNotFoundException("找不到 repo 根目錄");
+        return dir?.FullName;
     }
 }
 

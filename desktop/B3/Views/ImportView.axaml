@@ -31,11 +31,11 @@
                                 <StackPanel Spacing="12">
                                         <TextBlock FontWeight="Bold" Text="{loc:Loc BasicInfo}"/>
                                         <StackPanel Spacing="6">
-                                            <TextBlock Classes="muted" Text="{loc:Loc LoadedBanks}"/>
+                                            <TextBlock Classes="muted" Text="{loc:Loc LoadedProblemPicker}"/>
                                             <ComboBox ItemsSource="{Binding LoadedProblems}" SelectedItem="{Binding SelectedLoadedProblem}" Width="520">
                                                 <ComboBox.ItemTemplate>
                                                     <DataTemplate>
-                                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding Converter={x:Static ObjectConverters.IsNotNull}}">
                                                             <StackPanel Orientation="Vertical">
                                                                 <TextBlock FontWeight="Bold" Text="{Binding ProblemCode}"/>
                                                                 <TextBlock Classes="muted" Text="{Binding CreatedAt, StringFormat=yyyy-MM-dd HH:mm}"/>
@@ -203,7 +203,8 @@
                                                     <StackPanel Spacing="8">
                                                         <StackPanel Orientation="Horizontal" Spacing="10">
                                                             <TextBlock Classes="muted" Text="{Binding RowNumber, Converter={StaticResource LocFmt}, ConverterParameter=RowFmt}"/>
-                                                            <TextBlock Text="{Binding IsValid, StringFormat=Valid: {0}}"/>
+                                                            <TextBlock Text="{loc:Loc ImportRowValid}" IsVisible="{Binding IsValid}"/>
+                                                            <TextBlock Text="{loc:Loc ImportRowInvalid}" Foreground="#E5534B" IsVisible="{Binding !IsValid}"/>
                                                             <Button Content="{loc:Loc Remove}" Classes="ghost" Command="{Binding DataContext.RemoveSpreadsheetRowCommand, ElementName=Root}" CommandParameter="{Binding}"/>
                                                         </StackPanel>
 

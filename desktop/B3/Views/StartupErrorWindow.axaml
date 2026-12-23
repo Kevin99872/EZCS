@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:B3.Localization"
+        x:Class="B3.Views.StartupErrorWindow"
+        Title="{loc:Loc AppTitle}"
+        Icon="avares://EZCS/Assets/app-icon.png"
+        Width="560" MinWidth="420" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SurfaceOpaqueBrush}">
+
+    <StackPanel Margin="24" Spacing="14">
+        <TextBlock FontSize="18" FontWeight="Bold" TextWrapping="Wrap" Text="{loc:Loc StartupDbErrorTitle}"/>
+        <TextBlock TextWrapping="Wrap" Text="{loc:Loc StartupDbErrorDesc}"/>
+
+        <StackPanel Spacing="4">
+            <TextBlock Classes="muted" Text="{loc:Loc StartupDbErrorPath}"/>
+            <SelectableTextBlock x:Name="PathText" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Spacing="4">
+            <TextBlock Classes="muted" Text="{loc:Loc StartupDbErrorReason}"/>
+            <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
+                <SelectableTextBlock x:Name="ReasonText" TextWrapping="Wrap" Foreground="#E5534B"/>
+            </ScrollViewer>
+        </StackPanel>
+
+        <Button HorizontalAlignment="Right" Classes="primary" Content="{loc:Loc Close}" IsDefault="True" IsCancel="True" Click="OnCloseClicked"/>
+    </StackPanel>
+</Window>

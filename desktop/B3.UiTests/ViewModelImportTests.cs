@@ -1,6 +1,10 @@
+using System.Net;
+using System.Reflection;
 using System.Text;
 using Avalonia.Controls;
 using B3.Data;
+using B3.Localization;
+using B3.Services;
 using B3.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
@@ -66,12 +70,68 @@ public class ViewModelImportTests
         Assert.Equal(0, ProblemCount());
         Assert.True(vm.ShowInvalidRowsOnly);
         var bad = Assert.Single(vm.PreviewRows);
-        Assert.Equal("Title", Assert.Single(vm.ValidationIssues).Field);
+        Assert.Contains("標題", Assert.Single(vm.ValidationIssues).Message);
 
         bad.Title = "Fixed";
         Assert.True(bad.IsValid);
         await vm.ImportSpreadsheetAsync();
         Assert.Equal(2, ProblemCount());
+    });
+
+    [Fact]
+    public Task Single_form_keeps_blank_lines_and_indentation_of_test_data() => UiHost.Run(async () =>
+    {
+        using var vm = new ImportViewModel();
+        vm.SingleProblemCode = "CPE042";
+        vm.SingleTitle = "T";
+        vm.SingleDescription = "D";
+        vm.SingleSolutionCode = "print(1)";
+        vm.SingleTestCases.Clear();
+        vm.SingleTestCases.Add(new() { OrderIndex = 1, Input = "\r\n  a b\r\n", ExpectedOutput = "\r\n  *\r\n ***\r\n" });
+        await vm.ImportSingleProblemAsync();
+
+        using var db = new ExamDbContext();
+        var saved = await db.TestCases.AsNoTracking().SingleAsync();
+        Assert.Equal("\n  a b", saved.Input);
+        Assert.Equal("  *\n ***", saved.ExpectedOutput);
+
+        // 只有空白的驗證資料仍視為沒有填寫
+        vm.SingleTestCases[0].ExpectedOutput = " \r\n ";
+        await vm.ImportSingleProblemAsync();
+        Assert.Contains(vm.ValidationIssues, issue => issue.Field == "ExpectedOutput");
+        Assert.Equal("  *\n ***", (await db.TestCases.AsNoTracking().SingleAsync()).ExpectedOutput);
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task Url_download_can_be_cancelled(bool byLeavingThePage) => UiHost.Run(async () =>
+    {
+        // 所有連線都導向本機一個不回應的代理伺服器，不會真的連到外部
+        using var proxy = new ViewModelFailureTests.FakeOllama(null);
+        var vm = new ImportViewModel { ImportUrl = "http://8.8.8.8/bank.csv" };
+        typeof(ImportViewModel).GetField("_importService", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(vm, new ProblemImportService(new WebProxy(proxy.Endpoint)));
+
+        var load = vm.LoadFromUrlAsync();
+        await UiHost.WaitFor(() => proxy.Connected.Task.IsCompleted, "開始下載");
+        var couldCancel = vm.CanCancelOperation;
+        if (byLeavingThePage)
+        {
+            vm.Dispose();
+        }
+        else
+        {
+            vm.CancelOperation();
+        }
+
+        await UiHost.WaitFor(() => load.IsCompleted, "下載被取消", 5000);
+        await load;
+        Assert.True(couldCancel);
+        Assert.False(vm.IsBusy);
+        Assert.False(vm.CanCancelOperation);
+        Assert.Equal(LocalizationService.T("ImportCancelled"), vm.ImportStatusMessage);
+        vm.Dispose();
     });
 
     [Fact]

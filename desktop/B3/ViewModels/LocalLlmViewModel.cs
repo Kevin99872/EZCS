@@ -415,7 +415,16 @@ public sealed partial class LocalLlmViewModel : ViewModelBase
         settings.AiProvider = "Ollama";
         settings.UseLocalTransformers = false;
         settings.OllamaModel = item.Name;
-        _settingsService.Save(settings);
+        try
+        {
+            _settingsService.Save(settings);
+        }
+        catch (Exception ex)
+        {
+            LoggerService.LogError("儲存使用的模型失敗", ex);
+            SetMessage(string.Format(LocalizationService.T("SettingsSaveFailedFmt"), ex.Message), true);
+            return;
+        }
 
         ActiveModel = item.Name;
         foreach (var model in InstalledModels)

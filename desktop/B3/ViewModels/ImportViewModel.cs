@@ -1,6 +1,7 @@
 using B3.Models;
 using B3.Services;
 using B3.Data;
+using B3.Localization;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -48,10 +49,10 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
     private bool _isDisposed;
 
     [ObservableProperty]
-    private string supportedFormats = "CSV / XLS / XLSX / TXT";
+    private string supportedFormats = "CSV / XLS / XLSX";
 
     [ObservableProperty]
-    private string importStatusMessage = "請先填寫單題表單或選擇 CSV/XLS/XLSX 檔案。";
+    private string importStatusMessage = string.Empty;
 
     [ObservableProperty]
     private string spreadsheetFilePath = string.Empty;
@@ -68,10 +69,11 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
     private string importUrl = string.Empty;
 
     [ObservableProperty]
-    private string templateSpecification = "欄位順序：ProblemCode, ExamType, Title, Description, Difficulty, Status, SolutionLanguage, SolutionCode, OrderIndex, IsExample, TestInput, ExpectedOutput";
+    private string templateSpecification = string.Format(LocalizationService.T("ImportTemplateColumnsFmt"),
+        "ProblemCode, ExamType, Title, Description, Difficulty, Status, SolutionLanguage, SolutionCode, OrderIndex, IsExample, TestInput, ExpectedOutput");
 
     [ObservableProperty]
-    private string templateNotes = "批次匯入時，每一列代表一筆測試資料；相同 ProblemCode 的列會合併成同一題。";
+    private string templateNotes = LocalizationService.T("ImportTemplateNotes");
 
     [ObservableProperty]
     private string singleProblemCode = string.Empty;
@@ -161,6 +163,8 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
     public ImportViewModel()
     {
         ResetSingleForm();
+        // 剛進入頁面時顯示操作說明，而不是 ResetSingleForm 的「已重設」
+        ImportStatusMessage = LocalizationService.T("ImportStart");
         _dbContext = new ExamDbContext();
         _problemRepo = new ProblemRepository(_dbContext);
 
@@ -227,7 +231,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
             }
         };
 
-        ImportStatusMessage = "已重設單題表單。";
+        ImportStatusMessage = LocalizationService.T("ImportFormReset");
     }
 
     public Task PreviewSpreadsheetAsync(string filePath) =>
@@ -243,14 +247,14 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
             .ToList();
         if (files.Count == 0)
         {
-            ImportStatusMessage = "請先選擇有效的 CSV/XLS/XLSX 檔案。";
+            ImportStatusMessage = LocalizationService.T("ImportNeedFile");
             return;
         }
 
         await RunBusyAsync(async () =>
         {
             _selectedFiles = files;
-            SpreadsheetFilePath = files.Count == 1 ? files[0] : $"{files.Count} 個檔案：" + string.Join("； ", files.Select(Path.GetFileName));
+            SpreadsheetFilePath = files.Count == 1 ? files[0] : string.Format(LocalizationService.T("ImportFilesFmt"), files.Count, string.Join("; ", files.Select(Path.GetFileName)));
             await LoadSpreadsheetCoreAsync(files);
         });
     }
@@ -264,24 +268,39 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
     {
         if (string.IsNullOrWhiteSpace(ImportUrl))
         {
-            ImportStatusMessage = "請先輸入題庫檔案的網址 (.csv / .xlsx)。";
+            ImportStatusMessage = LocalizationService.T("ImportNeedUrl");
             return;
         }
 
         await RunBusyAsync(async () =>
         {
-            SetProgress("下載題庫中...", indeterminate: true);
+            SetProgress(LocalizationService.T("ImportDownloading"), indeterminate: true);
+            _operationCts = new CancellationTokenSource();
+            CanCancelOperation = true;
+            var token = _operationCts.Token;
             try
             {
-                var path = await _importService.DownloadToTempAsync(ImportUrl);
+                var path = await _importService.DownloadToTempAsync(ImportUrl, token);
+                token.ThrowIfCancellationRequested();
+                CanCancelOperation = false; // 下載完成，之後的解析無法中途取消
                 _selectedFiles = new List<string> { path };
                 SpreadsheetFilePath = ImportUrl.Trim();
                 await LoadSpreadsheetCoreAsync(_selectedFiles);
             }
+            catch (Exception) when (token.IsCancellationRequested)
+            {
+                ImportStatusMessage = LocalizationService.T("ImportCancelled");
+            }
             catch (Exception ex)
             {
                 LoggerService.LogError("下載題庫失敗", ex);
-                ImportStatusMessage = $"下載失敗：{ex.Message}";
+                ImportStatusMessage = string.Format(LocalizationService.T("ImportDownloadFailedFmt"), ex.Message);
+            }
+            finally
+            {
+                CanCancelOperation = false;
+                _operationCts.Dispose();
+                _operationCts = null;
             }
         });
     }
@@ -290,7 +309,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
     {
         if (_allRows.Count == 0 && !_selectedFiles.Any(File.Exists))
         {
-            ImportStatusMessage = "請先選擇有效的 CSV/XLS/XLSX 檔案。";
+            ImportStatusMessage = LocalizationService.T("ImportNeedFile");
             return;
         }
 
@@ -310,7 +329,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
                 // 1. 分塊驗證全部列
                 if (!await ValidateAllRowsInChunksAsync(token))
                 {
-                    ImportStatusMessage = $"已取消驗證。{RowSummaryText}";
+                    ImportStatusMessage = string.Format(LocalizationService.T("ImportValidateCancelledFmt"), RowSummaryText);
                     return;
                 }
 
@@ -318,18 +337,18 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
                 if (invalidCount > 0)
                 {
                     ShowInvalidRowsOnly = true;
-                    ImportStatusMessage = $"匯入中止：有 {invalidCount} 列未通過驗證，已切換為只顯示錯誤列，修正後再匯入。";
+                    ImportStatusMessage = string.Format(LocalizationService.T("ImportInvalidRowsFmt"), invalidCount);
                     return;
                 }
 
                 // 2. 合併題目 (背景執行緒)
-                SetProgress("整理題目資料...", indeterminate: true);
+                SetProgress(LocalizationService.T("ImportPreparing"), indeterminate: true);
                 var snapshot = _allRows.ToList();
                 var forms = await Task.Run(() => _importService.BuildProblemForms(snapshot), token);
 
                 // 3. 小批次寫入資料庫
                 var progress = new Progress<ImportProgressInfo>(info =>
-                    SetProgress($"{info.Stage}：{info.Completed} / {info.Total} 題", info.Percent));
+                    SetProgress(string.Format(LocalizationService.T("ImportWritingFmt"), info.Completed, info.Total), info.Percent));
                 var result = await _importService.ImportProblemFormsAsync(forms, progress, token, OverwriteExisting);
 
                 ImportStatusMessage = result.Summary;
@@ -337,12 +356,12 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
             }
             catch (OperationCanceledException)
             {
-                ImportStatusMessage = "已取消作業。";
+                ImportStatusMessage = LocalizationService.T("ImportCancelled");
             }
             catch (Exception ex)
             {
                 LoggerService.LogError("表單匯入失敗", ex);
-                ImportStatusMessage = $"匯入失敗：{ex.Message}";
+                ImportStatusMessage = string.Format(LocalizationService.T("ImportFailedFmt"), ex.Message);
             }
             finally
             {
@@ -358,7 +377,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
     public void CancelOperation()
     {
         _operationCts?.Cancel();
-        ProgressText = "正在取消...";
+        ProgressText = LocalizationService.T("ImportCancelling");
     }
 
     public async Task LoadLoadedProblemsAsync()
@@ -393,12 +412,12 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
     {
         try
         {
-            await LoadProblemIntoFormAsync(problem, $"正在編輯題目 {problem.ProblemCode}");
+            await LoadProblemIntoFormAsync(problem, string.Format(LocalizationService.T("ImportEditingFmt"), problem.ProblemCode));
         }
         catch (Exception ex)
         {
             LoggerService.LogError("載入題目編輯資料失敗", ex);
-            ImportStatusMessage = $"載入題目編輯資料失敗：{ex.Message}";
+            ImportStatusMessage = string.Format(LocalizationService.T("ImportEditFailedFmt"), ex.Message);
         }
     }
 
@@ -421,7 +440,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
         ShowInvalidRowsOnly = false;
         ShowPage(int.MaxValue);
         RefreshValidationSummary();
-        ImportStatusMessage = "已新增一列，可直接編輯欄位內容，驗證結果會即時更新。";
+        ImportStatusMessage = LocalizationService.T("ImportRowAdded");
     }
 
     [RelayCommand]
@@ -454,7 +473,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
 
         ShowPage(CurrentPage);
         RefreshValidationSummary();
-        ImportStatusMessage = "已刪除一列。";
+        ImportStatusMessage = LocalizationService.T("ImportRowRemoved");
     }
 
     [RelayCommand]
@@ -462,7 +481,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
     {
         if (_allRows.Count == 0)
         {
-            ImportStatusMessage = "目前沒有可驗證的列資料。";
+            ImportStatusMessage = LocalizationService.T("ImportNoRows");
             ValidationIssues = new ObservableCollection<ProblemImportValidationIssue>();
             return;
         }
@@ -474,7 +493,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
             try
             {
                 var completed = await ValidateAllRowsInChunksAsync(_operationCts.Token);
-                ImportStatusMessage = completed ? $"驗證完成。{RowSummaryText}" : $"已取消驗證。{RowSummaryText}";
+                ImportStatusMessage = string.Format(LocalizationService.T(completed ? "ImportValidatedFmt" : "ImportValidateCancelledFmt"), RowSummaryText);
             }
             finally
             {
@@ -525,7 +544,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
             catch (Exception ex)
             {
                 LoggerService.LogError("儲存題目失敗", ex);
-                ImportStatusMessage = $"儲存失敗：{ex.InnerException?.Message ?? ex.Message}";
+                ImportStatusMessage = string.Format(LocalizationService.T("ImportSaveFailedFmt"), ex.InnerException?.Message ?? ex.Message);
             }
         });
 
@@ -570,12 +589,12 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
             }
 
             await LoadLoadedProblemsAsync();
-            ImportStatusMessage = $"已刪除題目 {problem.ProblemCode}";
+            ImportStatusMessage = string.Format(LocalizationService.T("ProblemDeletedFmt"), problem.ProblemCode);
         }
         catch (Exception ex)
         {
             LoggerService.LogError("刪除題目失敗", ex);
-            ImportStatusMessage = $"刪除失敗：{ex.InnerException?.Message ?? ex.Message}";
+            ImportStatusMessage = string.Format(LocalizationService.T("DeleteFailedFmt"), ex.InnerException?.Message ?? ex.Message);
         }
     }
 
@@ -594,25 +613,34 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        await LoadProblemIntoFormAsync(problem, $"正在編輯題目 {problem.ProblemCode}（按「匯入 / 更新」以儲存變更）");
+        await LoadProblemIntoFormAsync(problem, string.Format(LocalizationService.T("ImportEditingFmt"), problem.ProblemCode));
     }
 
     public async Task DownloadTemplateAsync(string filePath)
     {
         if (string.IsNullOrWhiteSpace(filePath))
         {
-            ImportStatusMessage = "請指定模板儲存位置。";
+            ImportStatusMessage = LocalizationService.T("ImportTemplatePath");
             return;
         }
 
-        await File.WriteAllTextAsync(filePath, _importService.BuildTemplateCsv(), Encoding.UTF8);
-        ImportStatusMessage = $"模板已輸出到 {filePath}";
+        try
+        {
+            await File.WriteAllTextAsync(filePath, _importService.BuildTemplateCsv(), Encoding.UTF8);
+            ImportStatusMessage = string.Format(LocalizationService.T("ImportTemplateSavedFmt"), filePath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // 由 async void 的按鈕事件呼叫，例外若不處理會讓程式直接結束 (例如檔案正被 Excel 開啟)
+            LoggerService.LogError("儲存匯入模板失敗", ex);
+            ImportStatusMessage = string.Format(LocalizationService.T("ImportTemplateFailedFmt"), ex.Message);
+        }
     }
 
     /// <summary>解析檔案 (背景執行緒) 並顯示第一頁</summary>
     private async Task LoadSpreadsheetCoreAsync(IReadOnlyList<string> filePaths)
     {
-        SetProgress("解析檔案中...", indeterminate: true);
+        SetProgress(LocalizationService.T("ImportParsing"), indeterminate: true);
         try
         {
             var preview = await _importService.PreviewSpreadsheetsAsync(filePaths);
@@ -624,12 +652,12 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
             ShowInvalidRowsOnly = false;
             ShowPage(1);
             RefreshValidationSummary();
-            ImportStatusMessage = $"已載入檔案。{RowSummaryText}";
+            ImportStatusMessage = string.Format(LocalizationService.T("ImportFileLoadedFmt"), RowSummaryText);
         }
         catch (Exception ex)
         {
             LoggerService.LogError("解析匯入檔案失敗", ex);
-            ImportStatusMessage = $"讀取檔案失敗：{ex.Message}";
+            ImportStatusMessage = string.Format(LocalizationService.T("ImportReadFailedFmt"), ex.Message);
         }
     }
 
@@ -657,7 +685,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
                     _importService.NormalizeRow(_allRows[index], index);
                 }
 
-                SetProgress($"驗證中：{end} / {total} 列", end * 100.0 / total);
+                SetProgress(string.Format(LocalizationService.T("ImportValidatingFmt"), end, total), end * 100.0 / total);
                 await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
             }
 
@@ -721,13 +749,13 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
         var problemCount = _allRows.Select(row => row.ProblemCode.Trim().ToUpperInvariant()).Distinct().Count();
         RowSummaryText = total == 0
             ? string.Empty
-            : $"共 {total} 列（{problemCount} 題），通過 {total - invalid} 列，錯誤 {invalid} 列";
+            : string.Format(LocalizationService.T("ImportRowSummaryFmt"), total, problemCount, total - invalid, invalid);
 
         var issues = _importService.BuildIssues(_allRows);
         ValidationIssues = new ObservableCollection<ProblemImportValidationIssue>(issues.Take(MaxDisplayedIssues));
         IssueSummaryText = issues.Count > MaxDisplayedIssues
-            ? $"共 {issues.Count} 項問題，僅顯示前 {MaxDisplayedIssues} 項（可勾選「只顯示錯誤列」逐頁修正）"
-            : issues.Count == 0 ? string.Empty : $"共 {issues.Count} 項問題";
+            ? string.Format(LocalizationService.T("ImportIssuesLimitedFmt"), issues.Count, MaxDisplayedIssues)
+            : issues.Count == 0 ? string.Empty : string.Format(LocalizationService.T("ImportIssuesFmt"), issues.Count);
     }
 
     private void SetProgress(string text, double percent = 0, bool indeterminate = false)
@@ -780,6 +808,20 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
         ImportStatusMessage = statusMessage;
     }
 
+    /// <summary>測資套用與表單匯入相同的規則：開頭空白行、縮排可能就是測資本身，不可直接 Trim</summary>
+    private ProblemImportTestCaseModel NormalizeTestData(ProblemImportTestCaseModel testCase)
+    {
+        var row = new ProblemImportSpreadsheetRow { TestInput = testCase.Input, ExpectedOutput = testCase.ExpectedOutput };
+        _importService.NormalizeRow(row, 0);
+        return new ProblemImportTestCaseModel
+        {
+            OrderIndex = testCase.OrderIndex,
+            Input = row.TestInput,
+            ExpectedOutput = row.ExpectedOutput,
+            IsExample = testCase.IsExample
+        };
+    }
+
     private ProblemImportFormModel BuildSingleForm()
     {
         return new ProblemImportFormModel
@@ -793,11 +835,12 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
             SolutionLanguage = string.IsNullOrWhiteSpace(SingleSolutionLanguage) ? "Python" : SingleSolutionLanguage.Trim(),
             SolutionCode = SingleSolutionCode,
             TestCases = SingleTestCases
+                .Select(NormalizeTestData)
                 .Select((testCase, index) => new ProblemImportTestCaseModel
                 {
                     OrderIndex = testCase.OrderIndex <= 0 ? index + 1 : testCase.OrderIndex,
-                    Input = testCase.Input?.Trim() ?? string.Empty,
-                    ExpectedOutput = testCase.ExpectedOutput?.Trim() ?? string.Empty,
+                    Input = testCase.Input,
+                    ExpectedOutput = testCase.ExpectedOutput,
                     IsExample = testCase.IsExample
                 })
                 .ToList()

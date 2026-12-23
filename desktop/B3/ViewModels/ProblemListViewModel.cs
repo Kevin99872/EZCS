@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using B3.Models;
 using B3.Data;
+using B3.Localization;
 using B3.Services;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -81,6 +82,10 @@ public partial class ProblemListViewModel : ViewModelBase, IDisposable
     /// <summary>是否正在載入</summary>
     [ObservableProperty]
     private bool isLoading = false;
+
+    /// <summary>資料庫中完全沒有題目 (提示先匯入，而不是「從左側選擇題目」)</summary>
+    [ObservableProperty]
+    private bool hasNoProblems;
 
     public ProblemListViewModel()
     {
@@ -172,6 +177,7 @@ public partial class ProblemListViewModel : ViewModelBase, IDisposable
         try
         {
             _allProblems = await _problemRepo.GetAllAsync();
+            HasNoProblems = _allProblems.Count == 0;
 
             // 依題庫內容補齊考照類型選項 (只新增不移除，避免打斷目前的選取)
             foreach (var type in _allProblems.Select(p => p.ExamType).Distinct().OrderBy(t => t))
@@ -182,8 +188,8 @@ public partial class ProblemListViewModel : ViewModelBase, IDisposable
                 }
             }
 
-            // 預設的 TQC 不存在時改顯示全部，避免一進頁面就是空清單 (變更會觸發 ApplyFilter)
-            if (SelectedExamType == "TQC" && _allProblems.Count > 0 && _allProblems.All(p => p.ExamType != "TQC"))
+            // 預設的 TQC 不存在時 (含完全沒有題目) 改顯示全部，避免一進頁面就是空清單或空白的下拉選單 (變更會觸發 ApplyFilter)
+            if (SelectedExamType == "TQC" && _allProblems.All(p => p.ExamType != "TQC"))
             {
                 SelectedExamType = "All";
                 return;
@@ -318,29 +324,37 @@ public partial class ProblemListViewModel : ViewModelBase, IDisposable
         var source = Workspace.SourceCode;
         if (string.IsNullOrWhiteSpace(source))
         {
-            CompilerOutput = "錯誤: 程式碼為空";
-            EditorStatusText = "執行失敗";
+            CompilerOutput = LocalizationService.T("RunEmptyCode");
+            EditorStatusText = LocalizationService.T("RunFailed");
             return;
         }
 
         IsRunning = true;
-        CompilerOutput = "執行中...";
-        EditorStatusText = $"{SelectedLanguage} 執行中";
+        var language = SelectedLanguage;
+        var problemId = _workspaceProblemId;
+        CompilerOutput = LocalizationService.T("Running");
+        EditorStatusText = string.Format(LocalizationService.T("RunningLanguageFmt"), language);
 
         try
         {
-            var output = await _codeJudgeService.ExecuteAsync(SelectedLanguage, source, Workspace.InputText, Workspace.ExtraFiles);
+            var output = await _codeJudgeService.ExecuteAsync(language, source, Workspace.InputText, Workspace.ExtraFiles);
+
+            // 執行期間已改選其他題目：輸出屬於上一題，不顯示在新題目上
+            if (_workspaceProblemId != problemId)
+            {
+                return;
+            }
 
             CompilerOutput = string.IsNullOrWhiteSpace(output)
-                ? "（無輸出）"
+                ? LocalizationService.T("RunNoOutput")
                 : output.Trim();
 
-            EditorStatusText = $"{SelectedLanguage} 執行完成";
+            EditorStatusText = string.Format(LocalizationService.T("RunDoneLanguageFmt"), language);
         }
         catch (Exception ex)
         {
-            CompilerOutput = $"執行失敗：{ex.Message}";
-            EditorStatusText = "執行失敗";
+            CompilerOutput = string.Format(LocalizationService.T("RunFailedFmt"), ex.Message);
+            EditorStatusText = LocalizationService.T("RunFailed");
         }
         finally
         {

@@ -105,6 +105,14 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private ObservableCollection<int> questionsPerExamOptions = new();
 
+    /// <summary>難度選項：Key 為儲存的值 (不隨語言改變)，Title 為顯示文字</summary>
+    public ObservableCollection<SettingsSection> DifficultyOptions { get; } = new()
+    {
+        new("簡單", LocalizationService.T("DiffEasy")),
+        new("中等", LocalizationService.T("DiffMedium")),
+        new("困難", LocalizationService.T("DiffHard"))
+    };
+
     /// <summary>難度篩選</summary>
     [ObservableProperty]
     private string difficulty = "中等";
@@ -374,6 +382,10 @@ public partial class SettingsViewModel : ViewModelBase
             section.Title = LocalizationService.T(SectionTitleKey(section.Key));
         }
 
+        DifficultyOptions[0].Title = LocalizationService.T("DiffEasy");
+        DifficultyOptions[1].Title = LocalizationService.T("DiffMedium");
+        DifficultyOptions[2].Title = LocalizationService.T("DiffHard");
+
         foreach (var item in SyntaxColorItems)
         {
             item.RefreshTitle();
@@ -386,8 +398,8 @@ public partial class SettingsViewModel : ViewModelBase
         KeyBindings = new ObservableCollection<KeyBindingItem>
         {
             new(LocalizationService.T("KbRunCode"), "Ctrl + Enter"),
-            new(LocalizationService.T("KbNext"), "→ 或 N"),
-            new(LocalizationService.T("KbPrev"), "← 或 P"),
+            new(LocalizationService.T("KbNext"), LocalizationService.T("KbNextKeys")),
+            new(LocalizationService.T("KbPrev"), LocalizationService.T("KbPrevKeys")),
             new(LocalizationService.T("KbMark"), "M"),
             new(LocalizationService.T("KbToggleAnswer"), "Space"),
             new(LocalizationService.T("KbHome"), "Ctrl + H"),
@@ -582,6 +594,25 @@ public partial class SettingsViewModel : ViewModelBase
         SyntaxAppearanceChanged?.Invoke();
     }
 
+    /// <summary>設定無法寫入時的說明 (磁碟已滿、檔案唯讀或被佔用)；成功儲存後清空</summary>
+    [ObservableProperty]
+    private string saveError = string.Empty;
+
+    /// <summary>寫入設定檔；失敗時顯示原因，而不是讓例外中斷操作</summary>
+    private void TrySave(AppSettings settings)
+    {
+        try
+        {
+            _settingsService.Save(settings);
+            SaveError = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            LoggerService.LogError("儲存設定失敗", ex);
+            SaveError = string.Format(LocalizationService.T("SettingsSaveFailedFmt"), ex.Message);
+        }
+    }
+
     /// <summary>儲存本機設定</summary>
     [RelayCommand]
     public void SaveSettings()
@@ -589,7 +620,7 @@ public partial class SettingsViewModel : ViewModelBase
         // 以現有設定為基底，避免覆寫樣式頁維護的欄位 (主題、字體等)
         var settings = _settingsService.Load();
         ApplyToSettings(settings);
-        _settingsService.Save(settings);
+        TrySave(settings);
     }
 
     /// <summary>把畫面上的設定值寫入設定物件 (儲存與測試連線共用)</summary>
@@ -635,7 +666,7 @@ public partial class SettingsViewModel : ViewModelBase
         _suppressAutoSave = true;
         var settings = new AppSettings();
         ApplyToViewModel(settings);
-        _settingsService.Save(settings);
+        TrySave(settings);
         _suppressAutoSave = false;
 
         // 立即套用 (主題、字體、介面語言)，不必重新啟動
@@ -718,7 +749,12 @@ public partial class SettingsViewModel : ViewModelBase
             if (result.Success && result.ExecutablePath != null)
             {
                 SetRuntimePath(kind, result.ExecutablePath);
-                SaveSettings();
+
+                // 安裝可能花上數分鐘，期間使用者可能已在其他頁面改過設定；
+                // 只寫入這一個路徑，不可把本頁的舊值整批存回去
+                var settings = _settingsService.Load();
+                WriteRuntimePath(settings, kind, result.ExecutablePath);
+                _settingsService.Save(settings);
             }
 
             SetRuntimeStatus(kind, result.Message);
@@ -747,6 +783,17 @@ public partial class SettingsViewModel : ViewModelBase
             case RuntimeKind.Cpp: CppCompilerPath = path; break;
             case RuntimeKind.DotNet: DotNetPath = path; break;
             case RuntimeKind.Java: JavaPath = path; break;
+        }
+    }
+
+    private static void WriteRuntimePath(AppSettings settings, RuntimeKind kind, string path)
+    {
+        switch (kind)
+        {
+            case RuntimeKind.Python: settings.PythonPath = path; break;
+            case RuntimeKind.Cpp: settings.CppCompilerPath = path; break;
+            case RuntimeKind.DotNet: settings.DotNetPath = path; break;
+            case RuntimeKind.Java: settings.JavaPath = path; break;
         }
     }
 

@@ -21,7 +21,7 @@
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <TextBox Width="240" Text="{Binding SearchKeyword}" PlaceholderText="{loc:Loc SearchBankName}" VerticalAlignment="Center"/>
                 <Button Content="{loc:Loc SyncUpdate}" Classes="ghost" Command="{Binding RefreshCommand}"/>
-                <Button Content="{loc:Loc AddBank}" Classes="primary" Command="{Binding ImportTqcCommand}"/>
+                <Button Content="{loc:Loc AddBank}" Classes="primary" Command="{Binding OpenImportCommand}"/>
             </StackPanel>
         </Grid>
 
@@ -58,7 +58,8 @@
             <StackPanel Spacing="24" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="10" HorizontalAlignment="Stretch">
                     <TextBlock Classes="section-title" Text="{loc:Loc OfficialBanks}"/>
-                    <TextBlock Classes="muted" Text="{loc:Loc OfficialBanksDesc}"/>
+                    <TextBlock Classes="muted" Text="{loc:Loc OfficialBanksDesc}" IsVisible="{Binding OfficialBanks.Count}"/>
+                    <TextBlock Classes="muted" Text="{loc:Loc BankEmptyHint}" TextWrapping="Wrap" IsVisible="{Binding HasNoBanks}"/>
                     <ItemsControl ItemsSource="{Binding OfficialBanks}" HorizontalAlignment="Stretch">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

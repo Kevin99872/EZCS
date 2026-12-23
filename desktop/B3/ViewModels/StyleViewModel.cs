@@ -50,6 +50,10 @@ public partial class StyleViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool reduceMotion;
 
+    /// <summary>樣式無法寫入設定檔時的說明；成功儲存後清空</summary>
+    [ObservableProperty]
+    private string saveError = string.Empty;
+
     public StyleViewModel()
     {
         Themes = new ObservableCollection<ThemeOption>(ThemeService.All.Select(p => new ThemeOption(p)));
@@ -142,16 +146,20 @@ public partial class StyleViewModel : ViewModelBase, IDisposable
             settings.ShowProgress = ShowProgress;
             settings.EnableTransparency = EnableTransparency;
             settings.ReduceMotion = ReduceMotion;
-            _settingsService.Save(settings);
 
+            // 先套用再存檔：檔案寫不進去時，本次使用期間仍看得到變更
             if (Avalonia.Application.Current is B3.App app)
             {
                 app.ApplySettings(settings);
             }
+
+            _settingsService.Save(settings);
+            SaveError = string.Empty;
         }
         catch (Exception ex)
         {
             LoggerService.LogError("儲存樣式設定失敗", ex);
+            SaveError = string.Format(LocalizationService.T("SettingsSaveFailedFmt"), ex.Message);
         }
     }
 

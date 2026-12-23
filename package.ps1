@@ -5,7 +5,7 @@
 # 而且 Compress-Archive 不保留 Unix 執行權限，Linux / macOS 的 zip 解開後無法啟動
 $ErrorActionPreference = "Stop"
 
-$packageArgs = if ($args.Count -gt 0) { $args } else { @("all") }
+$packageArgs = @(if ($args.Count -gt 0) { $args } else { "all" })   # 外層 @() 不可省：單一參數會被攤成字串再逐字展開
 $python = Get-Command python, py -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $python) {
     Write-Host "找不到 Python 3，請先安裝: https://www.python.org/downloads/" -ForegroundColor Red

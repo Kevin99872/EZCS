@@ -365,13 +365,13 @@ public sealed partial class AiChatViewModel : ViewModelBase
         catch (AiException ex)
         {
             reply.IsError = true;
-            latest = ex.Message;
+            latest = WithError(latest, ex.Message);
         }
         catch (Exception ex)
         {
             LoggerService.LogError("AI 對話失敗", ex);
             reply.IsError = true;
-            latest = ex.Message;
+            latest = WithError(latest, ex.Message);
         }
         finally
         {
@@ -390,6 +390,19 @@ public sealed partial class AiChatViewModel : ViewModelBase
             IsBusy = false;
             ScrollRequested?.Invoke();
         }
+    }
+
+    /// <summary>回答到一半中斷時保留已收到的內容，錯誤原因接在後面 (先關閉未結束的程式碼區塊)</summary>
+    private static string WithError(string partial, string error)
+    {
+        if (string.IsNullOrWhiteSpace(partial))
+        {
+            return error;
+        }
+
+        var openCode = partial.Split('\n').Count(line => line.TrimStart().StartsWith("```", StringComparison.Ordinal)) % 2 == 1;
+        return partial.TrimEnd() + (openCode ? "\n```" : string.Empty)
+            + "\n\n" + string.Format(LocalizationService.T("AiInterruptedFmt"), error);
     }
 
     /// <summary>歷史訊息：不含本次回覆、錯誤訊息與空訊息，並限制總長度 (保留最近的)</summary>

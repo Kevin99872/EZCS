@@ -21,7 +21,7 @@ sealed class Program
             e.SetObserved();
         };
 
-        // 同步初始化資料庫，若失敗則直接終止應用（避免後續功能完全無法使用）
+        // 同步初始化資料庫；失敗時不進入主畫面，改開啟錯誤視窗說明位置與原因
         try
         {
             LoggerService.Log("應用啟動...");
@@ -33,15 +33,21 @@ sealed class Program
         catch (Exception ex)
         {
             LoggerService.LogError("數據庫初始化失敗", ex);
-            // 資料庫無法初始化時不繼續啟動，避免後續所有功能崩潰
+            // 圖形介面的使用者看不到 stderr，只輸出文字會像是程式打不開
             Console.Error.WriteLine($"[FATAL] 資料庫初始化失敗，應用終止。\n{ex.Message}");
-            Environment.Exit(1);
+            App.StartupError = ex;
         }
 
         try
         {
             BuildAvaloniaApp()
                 .StartWithClassicDesktopLifetime(args);
+
+            // Avalonia 結束時會改寫結束代碼，必須在它之後設定
+            if (App.StartupError != null)
+            {
+                Environment.ExitCode = 1;
+            }
         }
         catch (Exception ex)
         {

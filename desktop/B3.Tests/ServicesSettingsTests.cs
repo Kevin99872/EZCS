@@ -140,19 +140,21 @@ public sealed class ServicesSettingsTests : IDisposable
     }
 
     [Fact]
-    public async Task TemporarilyLockedFile_IsRetried_InsteadOfReturningDefaults()
+    public void TemporarilyLockedFile_IsRetried_InsteadOfReturningDefaults()
     {
         // 防毒或另一個執行個體短暫佔用時若回傳預設值，下一次存檔就會把 API Key 等設定全部清掉
         _service.Save(new AppSettings { OpenAiApiKey = FakeKey });
         var locked = new FileStream(_service.SettingsPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-        var release = Task.Run(async () =>
+        // 用專屬執行緒：其他測試佔滿執行緒池時，Task 可能拖過重試時間才釋放
+        var release = new Thread(() =>
         {
-            await Task.Delay(80);
+            Thread.Sleep(80);
             locked.Dispose();
         });
+        release.Start();
 
         var settings = _service.Load();
-        await release;
+        release.Join();
         Assert.Equal(FakeKey, settings.OpenAiApiKey);
     }
 

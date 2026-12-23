@@ -14,6 +14,10 @@
 
     <UserControl.Resources>
         <conv:DifficultyToLabelConverter x:Key="DifficultyToLabelConverter"/>
+        <conv:OptionLabelConverter x:Key="OptionLabel"/>
+        <DataTemplate x:Key="OptionTemplate">
+            <TextBlock Text="{Binding Converter={StaticResource OptionLabel}}" TextTrimming="CharacterEllipsis"/>
+        </DataTemplate>
     </UserControl.Resources>
 
     <UserControl.Styles>
@@ -47,12 +51,12 @@
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                         <StackPanel Spacing="4">
                             <TextBlock Classes="muted" FontSize="12" Text="{loc:Loc ExamType}"/>
-                            <ComboBox ItemsSource="{Binding ExamTypeOptions}" SelectedItem="{Binding SelectedExamType}" HorizontalAlignment="Stretch"/>
+                            <ComboBox ItemsSource="{Binding ExamTypeOptions}" SelectedItem="{Binding SelectedExamType}" HorizontalAlignment="Stretch" ItemTemplate="{StaticResource OptionTemplate}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Spacing="4">
                             <TextBlock Classes="muted" FontSize="12" Text="{loc:Loc Difficulty}"/>
-                            <ComboBox SelectedItem="{Binding SelectedDifficulty}" HorizontalAlignment="Stretch">
+                            <ComboBox SelectedItem="{Binding SelectedDifficulty}" HorizontalAlignment="Stretch" ItemTemplate="{StaticResource OptionTemplate}">
                                 <x:String>All</x:String>
                                 <x:String>簡單</x:String>
                                 <x:String>中等</x:String>
@@ -62,7 +66,7 @@
 
                         <StackPanel Grid.Column="2" Spacing="4">
                             <TextBlock Classes="muted" FontSize="12" Text="{loc:Loc Status}"/>
-                            <ComboBox SelectedItem="{Binding SelectedStatus}" HorizontalAlignment="Stretch">
+                            <ComboBox SelectedItem="{Binding SelectedStatus}" HorizontalAlignment="Stretch" ItemTemplate="{StaticResource OptionTemplate}">
                                 <x:String>All</x:String>
                                 <x:String>Active</x:String>
                                 <x:String>Draft</x:String>
@@ -88,7 +92,7 @@
                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <TextBlock Classes="muted" FontSize="12" Text="{Binding ExamType, Converter={StaticResource LocFmt}, ConverterParameter=TypeFmt}"/>
-                                    <TextBlock Classes="muted" FontSize="12" Text="{Binding Status}"/>
+                                    <TextBlock Classes="muted" FontSize="12" Text="{Binding Status, Converter={StaticResource OptionLabel}}"/>
                                 </StackPanel>
                             </StackPanel>
                         </DataTemplate>
@@ -100,8 +104,12 @@
         <!-- 右側: 未選題時的提示 -->
         <Border Grid.Column="2" Classes="panel"
                 IsVisible="{Binding SelectedProblem, Converter={x:Static ObjectConverters.IsNull}}">
-            <TextBlock Text="{loc:Loc SelectProblemHint}" Classes="muted" FontSize="16"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Loc SelectProblemHint}" Classes="muted" FontSize="16" TextWrapping="Wrap"
+                           IsVisible="{Binding !HasNoProblems}"/>
+                <TextBlock Text="{loc:Loc NoProblemsHint}" Classes="muted" FontSize="16" TextWrapping="Wrap"
+                           IsVisible="{Binding HasNoProblems}"/>
+            </Panel>
         </Border>
 
         <!-- 右側: 上方題目敘述、中間 Code Space、下方執行結果 (分隔線可拖曳) -->
@@ -156,7 +164,7 @@
             <GridSplitter Grid.Row="1" ResizeDirection="Rows" HorizontalAlignment="Stretch"/>
 
             <Border Classes="panel" Grid.Row="2">
-                <Grid RowDefinitions="Auto,*,10,150">
+                <Grid RowDefinitions="Auto,3*,10,2*">
                     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
                         <TextBlock Text="Code Space" Classes="section-title" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">

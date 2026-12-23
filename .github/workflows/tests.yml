@@ -56,7 +56,13 @@ jobs:
           failed=0
           for project in "${projects[@]}"; do
             echo "::group::$project"
-            dotnet test "$project" --configuration Release --verbosity normal || failed=1
+            status=0
+            dotnet test "$project" --configuration Release --verbosity normal 2>&1 | tee test-output.log || status=1
             echo "::endgroup::"
+            if [ $status -ne 0 ]; then
+              failed=1
+              # 把失敗的測試名稱列成註解，不必翻完整紀錄就看得到
+              grep -E '^[[:space:]]+Failed [^:]' test-output.log | head -20 | sed -E 's/^[[:space:]]+/::error::/' || true
+            fi
           done
           exit $failed

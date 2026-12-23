@@ -112,6 +112,17 @@ public class BankImportTests
         Assert.Equal(before, await SnapshotAsync(codes));
     }
 
+    /// <summary>TQC 題庫曾把原始檔結尾的三引號寫進每題最後一組期望輸出，正確答案也會被判錯</summary>
+    [Fact]
+    public void Test_data_contains_no_leftover_markup_from_the_source_files()
+    {
+        var leftovers = Banks.Select(row => (string)((object[])row)[0])
+            .SelectMany(bank => ReadCsv(Csv(bank)).Skip(1))
+            .Where(r => new[] { r[10], r[11] }.Any(cell => cell.Contains("'''") || cell.Contains("== 範例") || cell.Contains("範例輸出")))
+            .Select(r => $"{r[0]}#{r[8]}");
+        Assert.Empty(leftovers);
+    }
+
     [Fact]
     public void Problem_codes_do_not_collide_between_banks_and_every_bank_is_listed()
     {
