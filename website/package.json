@@ -1,0 +1,28 @@
+{
+  "name": "ezcs-website",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "release-info": "node scripts/fetch-release.mjs",
+    "check": "tsc --noEmit && node scripts/check-content.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir .ssr --emptyOutDir && node scripts/prerender.mjs",
+    "preview": "node scripts/serve-dist.mjs",
+    "font": "node scripts/subset-font.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource/cascadia-code": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "subset-font": "^2.10.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

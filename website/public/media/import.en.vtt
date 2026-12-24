@@ -1,0 +1,23 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.750
+A fresh install has no question banks yet, so start on the Import page.
+
+00:00:04.800 --> 00:00:09.483
+Switch to Spreadsheet Import and paste the CSV link of a bank.
+
+00:00:09.533 --> 00:00:15.450
+Click Load from URL. EZCS downloads the file and checks every row.
+
+00:00:15.500 --> 00:00:20.550
+Each row is one test case. The preview below shows how it was read.
+
+00:00:20.600 --> 00:00:22.316
+Everything looks right, so click Import / Update.
+
+00:00:22.366 --> 00:00:26.683
+The questions are saved on your computer. No network needed from here on.
+
+00:00:26.733 --> 00:00:30.233
+Back on Home, the 50-question bank is ready to practise.
+

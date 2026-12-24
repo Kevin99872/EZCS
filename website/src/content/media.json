@@ -1,0 +1,194 @@
+{
+  "hero": {
+    "zh": {
+      "duration": 14.4
+    },
+    "en": {
+      "duration": 15.6
+    }
+  },
+  "import": {
+    "zh": {
+      "duration": 29.6,
+      "chapters": [
+        {
+          "t": 0,
+          "title": "空的首頁"
+        },
+        {
+          "t": 4.8,
+          "title": "貼上題庫網址"
+        },
+        {
+          "t": 8.9,
+          "title": "載入並檢查"
+        },
+        {
+          "t": 19.6,
+          "title": "匯入"
+        },
+        {
+          "t": 24.8,
+          "title": "開始使用"
+        }
+      ]
+    },
+    "en": {
+      "duration": 30.2,
+      "chapters": [
+        {
+          "t": 0,
+          "title": "Empty home"
+        },
+        {
+          "t": 4.8,
+          "title": "Paste the bank URL"
+        },
+        {
+          "t": 9.5,
+          "title": "Load and check"
+        },
+        {
+          "t": 20.6,
+          "title": "Import"
+        },
+        {
+          "t": 25.4,
+          "title": "Ready to use"
+        }
+      ]
+    }
+  },
+  "exam": {
+    "zh": {
+      "duration": 42.6,
+      "chapters": [
+        {
+          "t": 0,
+          "title": "選題庫"
+        },
+        {
+          "t": 2.3,
+          "title": "考前設定"
+        },
+        {
+          "t": 9,
+          "title": "寫程式並試跑"
+        },
+        {
+          "t": 19,
+          "title": "提交判題"
+        },
+        {
+          "t": 23.8,
+          "title": "答錯會怎樣"
+        },
+        {
+          "t": 34.6,
+          "title": "結算"
+        }
+      ]
+    },
+    "en": {
+      "duration": 43.6,
+      "chapters": [
+        {
+          "t": 0,
+          "title": "Pick a bank"
+        },
+        {
+          "t": 2.3,
+          "title": "Exam setup"
+        },
+        {
+          "t": 8.8,
+          "title": "Write and run"
+        },
+        {
+          "t": 20,
+          "title": "Submit"
+        },
+        {
+          "t": 25.6,
+          "title": "When it is wrong"
+        },
+        {
+          "t": 36,
+          "title": "Results"
+        }
+      ]
+    }
+  },
+  "ai": {
+    "zh": {
+      "duration": 26.9,
+      "chapters": [
+        {
+          "t": 0,
+          "title": "答錯的提交"
+        },
+        {
+          "t": 4.2,
+          "title": "提問"
+        },
+        {
+          "t": 7.4,
+          "title": "閱讀回答"
+        }
+      ]
+    },
+    "en": {
+      "duration": 26.2,
+      "chapters": [
+        {
+          "t": 0,
+          "title": "A wrong submission"
+        },
+        {
+          "t": 4.4,
+          "title": "Ask"
+        },
+        {
+          "t": 8.4,
+          "title": "Read the answer"
+        }
+      ]
+    }
+  },
+  "themes": {
+    "zh": {
+      "duration": 39.3,
+      "chapters": [
+        {
+          "t": 0,
+          "title": "樣式頁"
+        },
+        {
+          "t": 6.1,
+          "title": "切換主題"
+        },
+        {
+          "t": 23.7,
+          "title": "字體大小"
+        }
+      ]
+    },
+    "en": {
+      "duration": 38.7,
+      "chapters": [
+        {
+          "t": 0,
+          "title": "Style page"
+        },
+        {
+          "t": 4.4,
+          "title": "Switch themes"
+        },
+        {
+          "t": 23,
+          "title": "Font size"
+        }
+      ]
+    }
+  }
+}

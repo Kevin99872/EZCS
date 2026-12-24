@@ -1,0 +1,51 @@
+{
+  "version": "2.1.0",
+  "date": "2026-12-24",
+  "assets": [
+    {
+      "name": "EZCS-2.1.0-linux-x64.tar.gz",
+      "size": 54180620,
+      "url": "https://github.com/Kevin99872/EZCS/releases/download/v2.1.0/EZCS-2.1.0-linux-x64.tar.gz"
+    },
+    {
+      "name": "EZCS-2.1.0-macos-arm64.app.tar.gz",
+      "size": 53978712,
+      "url": "https://github.com/Kevin99872/EZCS/releases/download/v2.1.0/EZCS-2.1.0-macos-arm64.app.tar.gz"
+    },
+    {
+      "name": "EZCS-2.1.0-macos-arm64.dmg",
+      "size": 61491107,
+      "url": "https://github.com/Kevin99872/EZCS/releases/download/v2.1.0/EZCS-2.1.0-macos-arm64.dmg"
+    },
+    {
+      "name": "EZCS-2.1.0-macos-x64.app.tar.gz",
+      "size": 56304778,
+      "url": "https://github.com/Kevin99872/EZCS/releases/download/v2.1.0/EZCS-2.1.0-macos-x64.app.tar.gz"
+    },
+    {
+      "name": "EZCS-2.1.0-macos-x64.dmg",
+      "size": 64229309,
+      "url": "https://github.com/Kevin99872/EZCS/releases/download/v2.1.0/EZCS-2.1.0-macos-x64.dmg"
+    },
+    {
+      "name": "EZCS-2.1.0-windows-x64-portable.zip",
+      "size": 56940561,
+      "url": "https://github.com/Kevin99872/EZCS/releases/download/v2.1.0/EZCS-2.1.0-windows-x64-portable.zip"
+    },
+    {
+      "name": "EZCS-2.1.0-windows-x64.msi",
+      "size": 46951378,
+      "url": "https://github.com/Kevin99872/EZCS/releases/download/v2.1.0/EZCS-2.1.0-windows-x64.msi"
+    },
+    {
+      "name": "ezcs_2.1.0_amd64.deb",
+      "size": 39776620,
+      "url": "https://github.com/Kevin99872/EZCS/releases/download/v2.1.0/ezcs_2.1.0_amd64.deb"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 758,
+      "url": "https://github.com/Kevin99872/EZCS/releases/download/v2.1.0/SHA256SUMS.txt"
+    }
+  ]
+}

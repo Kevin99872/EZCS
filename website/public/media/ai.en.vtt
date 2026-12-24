@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.350
+Select a wrong submission. The AI tutor already has the question, your code and the judge output.
+
+00:00:04.400 --> 00:00:06.816
+Click "Why did it fail?". No need to explain the problem yourself.
+
+00:00:06.866 --> 00:00:10.816
+The answer comes from an Ollama model on this computer. No API key needed.
+
+00:00:10.866 --> 00:00:26.233
+Scroll through the answer, or ask a follow-up.
+

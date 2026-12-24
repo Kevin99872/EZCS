@@ -1,0 +1,52 @@
+import { banks, banksText, REPO } from '../content/site'
+import { CopyButton } from '../CopyButton'
+import { useLang } from '../lang'
+
+export function Banks() {
+  const { t } = useLang()
+  return (
+    <section id="banks">
+      <div className="wrap">
+        <h2>{t(banksText.title)}</h2>
+        <p className="intro">{t(banksText.body)}</p>
+        <table className="banks">
+          <thead>
+            <tr>
+              <th scope="col">{t(banksText.bank)}</th>
+              <th scope="col" className="number">
+                {t(banksText.count)}
+              </th>
+              <th scope="col">{t(banksText.actions)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {banks.map((bank) => {
+              const url = `${REPO}/raw/main/${bank.dir}/${bank.file}`
+              const name = t(bank.name)
+              return (
+                <tr key={bank.file}>
+                  <th scope="row">{name}</th>
+                  <td className="number">{bank.count}</td>
+                  <td>
+                    <div className="bank-actions">
+                      <CopyButton text={url} label={t(banksText.copy)} name={name} />
+                      <a href={url} aria-label={`${t(banksText.file)} ${name}`}>
+                        {t(banksText.file)}
+                      </a>
+                      <a href={`${REPO}/tree/main/${bank.dir}`} aria-label={`${t(banksText.browse)} ${name}`}>
+                        {t(banksText.browse)}
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        <p className="fine">
+          {t(banksText.own)} {t(banksText.disclaimer)}
+        </p>
+      </div>
+    </section>
+  )
+}

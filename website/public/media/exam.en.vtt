@@ -1,0 +1,29 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.250
+Pick a bank on Home and click Start Practice.
+
+00:00:02.300 --> 00:00:05.816
+Set the question count, time limit and language, then click Start.
+
+00:00:05.866 --> 00:00:08.783
+A three-second countdown, then the clock starts.
+
+00:00:08.833 --> 00:00:16.849
+The question and sample cases are on the left. Write your code on the right.
+
+00:00:16.900 --> 00:00:19.916
+Click Run Code to try it against the sample case first.
+
+00:00:19.966 --> 00:00:25.550
+Submitting runs every test case. All of them pass, and the next question opens.
+
+00:00:25.600 --> 00:00:34.150
+For the second question, we leave out the century rule on purpose.
+
+00:00:34.200 --> 00:00:37.183
+The judge records which case failed, then the result page opens.
+
+00:00:37.233 --> 00:00:43.600
+Results show your score, your code, and expected output next to actual output.
+
