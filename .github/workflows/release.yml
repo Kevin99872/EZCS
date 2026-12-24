@@ -124,9 +124,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+        # upload-artifact 會保留萬用字元之後的資料夾，下載後的檔案在 artifacts/<版本>/ 內，因此先集中到同一層
         run: |
-          cat artifacts/SHA256SUMS-*.txt > SHA256SUMS.txt
-          rm artifacts/SHA256SUMS-*.txt
-          mv SHA256SUMS.txt artifacts/
-          (cd artifacts && sha256sum --check SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" artifacts/* --verify-tag --title "EZCS $GITHUB_REF_NAME" --generate-notes
+          mkdir release
+          find artifacts -type f -name 'SHA256SUMS-*.txt' -exec cat {} + > release/SHA256SUMS.txt
+          find artifacts -type f ! -name 'SHA256SUMS-*.txt' -exec mv -t release {} +
+          (cd release && sha256sum --check SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "EZCS $GITHUB_REF_NAME" --generate-notes
