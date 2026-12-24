@@ -61,6 +61,55 @@ public class ViewModelImportTests
     });
 
     [Fact]
+    public Task English_ui_reports_import_results_and_errors_in_english() => UiHost.Run(async () =>
+    {
+        UiHost.ApplySettings(s => s.UiLanguage = LocalizationService.EnUs);
+        using var vm = new ImportViewModel();
+        void AssertEnglish(string expected)
+        {
+            Assert.Contains(expected, vm.ImportStatusMessage);
+            // 含全形標點
+            Assert.DoesNotMatch(@"[\u3000-\u9fff\uff00-\uffef]", vm.ImportStatusMessage
+                + string.Concat(vm.ValidationIssues.Select(i => i.Message)) + string.Concat(vm.PreviewRows.Select(r => r.ValidationMessage)));
+        }
+
+        await vm.PreviewSpreadsheetAsync(Csv(Row("A1"), Row("A1", order: 2)));
+        await vm.ImportSpreadsheetAsync();
+        AssertEnglish("Imported 1 problems (1 new, 0 updated) with 2 test cases");
+
+        // 不覆蓋時另外附上略過的題數
+        vm.OverwriteExisting = false;
+        await vm.PreviewSpreadsheetAsync(Csv(Row("A1"), Row("A2")));
+        await vm.ImportSpreadsheetAsync();
+        AssertEnglish("skipped 1 existing problems");
+
+        // 列驗證訊息
+        await vm.PreviewSpreadsheetAsync(Csv(Row("A3", title: "").Replace("Python", "Cobol").Replace("Desc", "")));
+        await vm.ImportSpreadsheetAsync();
+        AssertEnglish("Import stopped");
+        Assert.Contains("Title is required; Description is required", Assert.Single(vm.ValidationIssues).Message);
+        Assert.Contains("'Cobol'", vm.PreviewRows[0].ValidationMessage);
+
+        // 單題表單
+        await vm.ImportSingleProblemAsync();
+        AssertEnglish("The form is not valid: Problem code is required; ");
+        vm.SingleProblemCode = "S1";
+        vm.SingleTitle = "T";
+        vm.SingleDescription = "D";
+        vm.SingleTestCases[0].Input = "1";
+        vm.SingleTestCases[0].ExpectedOutput = "1";
+        await vm.ImportSingleProblemAsync();
+        AssertEnglish("Saved problem S1");
+
+        // 檔案與網址錯誤
+        await vm.PreviewSpreadsheetAsync(Csv("\"never closed"));
+        AssertEnglish("a quote is never closed");
+        vm.ImportUrl = "http://127.0.0.1/bank.csv";
+        await vm.LoadFromUrlAsync();
+        AssertEnglish("internal network addresses");
+    });
+
+    [Fact]
     public Task Invalid_rows_block_the_import_until_fixed() => UiHost.Run(async () =>
     {
         using var vm = new ImportViewModel();

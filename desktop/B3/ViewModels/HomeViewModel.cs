@@ -90,12 +90,14 @@ public partial class HomeViewModel : ViewModelBase
 
         try
         {
-            // 先查各題庫的實際題數
+            // 先查各題庫的實際題數與完成進度
             Dictionary<string, int> questionCounts;
+            Dictionary<string, int> progress;
             using (var examContext = new ExamDbContext())
             {
                 var problemRepo = new ProblemRepository(examContext);
                 questionCounts = await problemRepo.GetActiveCountByExamTypeAsync();
+                progress = await problemRepo.GetProgressByExamTypeAsync();
             }
 
             List<ExamCategory> categories;
@@ -119,7 +121,8 @@ public partial class HomeViewModel : ViewModelBase
                 {
                     var questionCount = questionCounts.TryGetValue(category.ExamType, out var count) ? count : 0;
                     var card = new ExamCard(category.Title, category.ExamType, category.Tag,
-                        category.Description, questionCount, category.DurationMinutes, 0);
+                        category.Description, questionCount, category.DurationMinutes,
+                        progress.GetValueOrDefault(category.ExamType));
 
                     all.Add(card);
                 }

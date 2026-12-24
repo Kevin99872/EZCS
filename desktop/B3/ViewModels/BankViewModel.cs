@@ -183,11 +183,13 @@ public partial class BankViewModel : ViewModelBase, IDisposable
     {
         List<Problem> problems;
         List<UserSubmission> submissions;
+        Dictionary<string, int> progress;
         await _dbGate.WaitAsync();
         try
         {
             problems = await _problemRepo.GetAllAsync();
             submissions = await _submissionRepo.GetAllAsync();
+            progress = await _problemRepo.GetProgressByExamTypeAsync();
         }
         catch (Exception ex)
         {
@@ -219,19 +221,13 @@ public partial class BankViewModel : ViewModelBase, IDisposable
         _allBanks.Clear();
         foreach (var group in problems.GroupBy(p => p.ExamType))
         {
-            var problemIds = group.Select(p => p.ProblemId).ToHashSet();
-            var answered = submissions.Where(s => problemIds.Contains(s.ProblemId))
-                .Select(s => s.ProblemId)
-                .Distinct()
-                .Count();
-            var progress = group.Count() == 0 ? 0 : (int)Math.Round(answered * 100.0 / group.Count());
             var updated = group.Max(p => p.UpdatedAt).ToString("yyyy-MM-dd");
             var bank = new BankItem(
                 string.Format(LocalizationService.T("BankTitleFmt"), group.Key),
                 LocalizationService.T("BankInUse"),
                 group.Count(),
                 updated,
-                progress,
+                progress.GetValueOrDefault(group.Key),
                 ""
             )
             {

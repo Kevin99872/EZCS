@@ -5,6 +5,7 @@ using B3.Models;
 using B3.Services;
 using System.Collections.ObjectModel;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace B3.ViewModels;
@@ -95,7 +96,16 @@ public partial class ExamResultViewModel : ViewModelBase, IDisposable
         }
     }
 
-    partial void OnSelectedSubmissionChanged(UserSubmission? value) => UpdateChatContextText();
+    /// <summary>切換提交時一併切換到該題，讓程式碼與下方的題目敘述一致</summary>
+    partial void OnSelectedSubmissionChanged(UserSubmission? value)
+    {
+        if (value != null && ExamProblems.FirstOrDefault(p => p.ProblemId == value.ProblemId) is { } problem)
+        {
+            SelectedExamProblem = problem;
+        }
+
+        UpdateChatContextText();
+    }
 
     partial void OnSelectedExamProblemChanged(Problem? value) => UpdateChatContextText();
 
@@ -129,6 +139,7 @@ public partial class ExamResultViewModel : ViewModelBase, IDisposable
         OutputResult = source.OutputResult;
         ExamProblems = new ObservableCollection<Problem>(source.ExamProblems);
         ExamSubmissions = new ObservableCollection<UserSubmission>(source.ExamSubmissions);
+        // 先選第一題；有提交時再由 OnSelectedSubmissionChanged 換成最後一次提交的題目
         SelectedExamProblem = ExamProblems.Count > 0 ? ExamProblems[0] : null;
         SelectedSubmission = ExamSubmissions.Count > 0 ? ExamSubmissions[0] : null;
     }

@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using B3.Data;
 using B3.Localization;
+using B3.Models;
 using B3.ViewModels;
 using B3.Views;
 
@@ -68,6 +70,37 @@ public class UiBankPageTests
         var list = Assert.IsType<ProblemListViewModel>(vm.CurrentView);
         Assert.Contains(window.Descendants<TextBlock>(), t => t.IsEffectivelyVisible && t.Text?.Contains("匯入") == true && t.Text.Contains("題"));
         Assert.Contains(list.SelectedExamType, list.ExamTypeOptions);
+        UiHost.Close(window, vm);
+    });
+
+    [Fact]
+    public Task Home_card_shows_the_same_progress_as_the_bank_page() => UiHost.Run(async () =>
+    {
+        var answered = UiHost.AddProblem("P1");
+        UiHost.AddProblem("P2");
+        UiHost.AddProblem("P3", status: "Draft");
+        UiHost.AddProblem("Q1", "OTHER");
+        using (var db = new ExamDbContext())
+        {
+            // 同一題提交多次只算一題，答錯也算作答過
+            var repo = new UserSubmissionRepository(db);
+            await repo.SubmitAsync(new UserSubmission { ProblemId = answered.ProblemId, IsCorrect = false });
+            await repo.SubmitAsync(new UserSubmission { ProblemId = answered.ProblemId, IsCorrect = true });
+        }
+
+        var (window, vm) = UiHost.OpenMainWindow();
+        var home = Assert.IsType<HomeViewModel>(vm.CurrentView);
+        await UiHost.WaitFor(() => home.AllCards.Count == 2, "首頁卡片");
+        await UiHost.Settle();
+        Assert.Equal(33, home.AllCards.Single(c => c.ExamType == "TEST").ProgressPercent);
+        Assert.Equal(0, home.AllCards.Single(c => c.ExamType == "OTHER").ProgressPercent);
+        var text = string.Format(LocalizationService.T("CompletedFmt"), 33);
+        Assert.Contains(window.Descendants<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == text);
+
+        await UiPages.GoTo(window, vm, "bank");
+        var bank = Assert.IsType<BankViewModel>(vm.CurrentView);
+        Assert.Equal(33, bank.Banks.Single(b => b.Title.Contains("TEST")).ProgressPercent);
+        Assert.Equal(0, bank.Banks.Single(b => b.Title.Contains("OTHER")).ProgressPercent);
         UiHost.Close(window, vm);
     });
 

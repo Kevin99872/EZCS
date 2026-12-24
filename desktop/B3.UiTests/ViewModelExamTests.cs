@@ -230,6 +230,43 @@ public class ViewModelExamTests
     });
 
     [Fact]
+    public Task Result_page_keeps_the_problem_in_step_with_the_selected_submission() => UiHost.Run(async () =>
+    {
+        for (var i = 1; i <= 3; i++)
+        {
+            UiHost.AddProblem("P" + i);
+        }
+
+        var exam = await StartExam(3);
+        // 沒有任何提交時選第一題
+        using (var empty = new ExamResultViewModel())
+        {
+            empty.LoadFromExam(exam);
+            Assert.Null(empty.SelectedSubmission);
+            Assert.Same(exam.ExamProblems[0], empty.SelectedExamProblem);
+        }
+
+        // 與 SubmitAnswerAsync 相同，最新的提交放在最前面
+        foreach (var problem in exam.ExamProblems.Take(2))
+        {
+            exam.ExamSubmissions.Insert(0, new UserSubmission { ProblemId = problem.ProblemId, Problem = problem, UserCode = problem.ProblemCode });
+        }
+
+        using var result = new ExamResultViewModel();
+        result.LoadFromExam(exam);
+        Assert.Same(exam.ExamSubmissions[0], result.SelectedSubmission);
+        Assert.Same(exam.ExamProblems[1], result.SelectedExamProblem);
+
+        result.SelectedSubmission = result.ExamSubmissions[1];
+        Assert.Same(exam.ExamProblems[0], result.SelectedExamProblem);
+
+        // 仍可單獨查看沒有提交的題目
+        result.SelectedExamProblem = result.ExamProblems[2];
+        Assert.Same(exam.ExamSubmissions[1], result.SelectedSubmission);
+        exam.Dispose();
+    });
+
+    [Fact]
     public Task Exam_ends_once_when_time_runs_out() => UiHost.Run(async () =>
     {
         UiHost.AddProblem("P1");

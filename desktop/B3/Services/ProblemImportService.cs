@@ -1,4 +1,5 @@
 ﻿using B3.Data;
+using B3.Localization;
 using B3.Models;
 using B3.ViewModels;
 using Microsoft.EntityFrameworkCore;
@@ -151,7 +152,7 @@ public class ProblemImportService : IDisposable
             return new ProblemImportResult
             {
                 Issues = validationIssues,
-                Summary = "表單驗證失敗"
+                Summary = T("ImportFormInvalid")
             };
         }
 
@@ -161,7 +162,7 @@ public class ProblemImportService : IDisposable
             ImportedProblems = 1,
             ImportedTestCases = saved.Item2,
             Issues = validationIssues,
-            Summary = $"已儲存題目 {saved.Item1.ProblemCode}"
+            Summary = string.Format(T("ImportSavedFmt"), saved.Item1.ProblemCode)
         };
     }
 
@@ -201,6 +202,9 @@ public class ProblemImportService : IDisposable
         };
     }
 
+    /// <summary>取得目前介面語言的字串 (結果訊息、驗證訊息與錯誤原因都會直接顯示在匯入頁)</summary>
+    private static string T(string key) => LocalizationService.T(key);
+
     private static readonly HttpClient DownloadClient = CreateDownloadClient(null);
 
     private static HttpClient CreateDownloadClient(IWebProxy? proxy)
@@ -233,13 +237,13 @@ public class ProblemImportService : IDisposable
         url = ConvertGitHubUrl((url ?? string.Empty).Trim());
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || !IsHttpUri(uri))
         {
-            throw new InvalidOperationException("請輸入有效的 http / https 網址");
+            throw new InvalidOperationException(T("ImportUrlInvalid"));
         }
 
         var extension = Path.GetExtension(uri.AbsolutePath).ToLowerInvariant();
         if (extension is not (".csv" or ".xls" or ".xlsx"))
         {
-            throw new InvalidOperationException("網址必須指向 .csv / .xls / .xlsx 檔案");
+            throw new InvalidOperationException(T("ImportUrlExtension"));
         }
 
         CleanupOldTempDirectories();
@@ -261,7 +265,7 @@ public class ProblemImportService : IDisposable
                 {
                     if (hop >= MaxRedirects)
                     {
-                        throw new InvalidOperationException("網址重新導向次數過多");
+                        throw new InvalidOperationException(T("ImportUrlRedirects"));
                     }
 
                     var next = response.Headers.Location.IsAbsoluteUri
@@ -269,7 +273,7 @@ public class ProblemImportService : IDisposable
                         : new Uri(current, response.Headers.Location);
                     if (!IsHttpUri(next))
                     {
-                        throw new InvalidOperationException("網址重新導向到不支援的通訊協定");
+                        throw new InvalidOperationException(T("ImportUrlProtocol"));
                     }
 
                     current = next;
@@ -283,12 +287,12 @@ public class ProblemImportService : IDisposable
             if (response.Content.Headers.ContentType?.MediaType is "text/html" or "application/xhtml+xml")
             {
                 // 例如需要登入的頁面、或貼成檢視頁而非原始檔的網址
-                throw new InvalidOperationException("網址回傳的是網頁而不是題庫檔案，請改用原始檔 (raw) 網址");
+                throw new InvalidOperationException(T("ImportUrlIsPage"));
             }
 
             if (response.Content.Headers.ContentLength is > MaxDownloadBytes)
             {
-                throw new InvalidOperationException("檔案超過 30 MB，已取消下載");
+                throw new InvalidOperationException(string.Format(T("ImportDownloadTooBigFmt"), MaxDownloadBytes / 1024 / 1024));
             }
 
             var dir = Path.Combine(Path.GetTempPath(), "B3Import", Guid.NewGuid().ToString("N"));
@@ -314,7 +318,7 @@ public class ProblemImportService : IDisposable
                     total += read;
                     if (total > MaxDownloadBytes)
                     {
-                        throw new InvalidOperationException("檔案超過 30 MB，已取消下載");
+                        throw new InvalidOperationException(string.Format(T("ImportDownloadTooBigFmt"), MaxDownloadBytes / 1024 / 1024));
                     }
 
                     await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
@@ -330,7 +334,7 @@ public class ProblemImportService : IDisposable
         }
         catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new TimeoutException("下載逾時，伺服器沒有回應", ex);
+            throw new TimeoutException(T("ImportDownloadTimeout"), ex);
         }
         finally
         {
@@ -357,13 +361,13 @@ public class ProblemImportService : IDisposable
             }
             catch (System.Net.Sockets.SocketException)
             {
-                throw new InvalidOperationException("無法解析網址的主機名稱");
+                throw new InvalidOperationException(T("ImportUrlHost"));
             }
         }
 
         if (addresses.Length == 0 || addresses.Any(IsPrivateAddress))
         {
-            throw new InvalidOperationException("不允許下載本機或內部網路位址的檔案");
+            throw new InvalidOperationException(T("ImportUrlPrivate"));
         }
     }
 
@@ -464,7 +468,7 @@ public class ProblemImportService : IDisposable
             {
                 Issues = issues,
                 SkippedRows = rows.Count(row => !row.IsValid),
-                Summary = "匯入中止，因為表單驗證未通過"
+                Summary = T("ImportRowsInvalid")
             };
         }
 
@@ -630,17 +634,17 @@ public class ProblemImportService : IDisposable
                     progress?.Report(new ImportProgressInfo(stage, result.ImportedProblems + result.SkippedExistingProblems, forms.Count));
                 }
 
-                result.Summary = $"已匯入 {result.ImportedProblems} 題 (新增 {result.CreatedProblems}、更新 {result.UpdatedProblems})，{result.ImportedTestCases} 筆測試資料";
+                result.Summary = string.Format(T("ImportDoneFmt"), result.ImportedProblems, result.CreatedProblems, result.UpdatedProblems, result.ImportedTestCases);
                 if (result.SkippedExistingProblems > 0)
                 {
-                    result.Summary += $"；略過已存在的 {result.SkippedExistingProblems} 題";
+                    result.Summary += string.Format(T("ImportSkippedFmt"), result.SkippedExistingProblems);
                 }
             }
             catch (OperationCanceledException)
             {
                 // 進行中的批次交易未提交會自動回滾，已提交的批次保留
                 result.Cancelled = true;
-                result.Summary = $"已取消匯入，已完成 {result.ImportedProblems} / {forms.Count} 題";
+                result.Summary = string.Format(T("ImportStoppedFmt"), result.ImportedProblems, forms.Count);
             }
 
             return result;
@@ -702,11 +706,11 @@ public class ProblemImportService : IDisposable
         builder.AppendLine(string.Join(",", SpreadsheetHeaders));
         builder.AppendLine(string.Join(",", new[]
         {
-            "PYD101", "TQC", "範例題目", "請描述題目內容", "1", "Draft", "Python", "print(\"hello world\")", "1", "True", "1 2", "3"
+            "PYD101", "TQC", T("ImportSampleTitle"), T("ImportSampleDescription"), "1", "Draft", "Python", "print(\"hello world\")", "1", "True", "1 2", "3"
         }.Select(EscapeCsv)));
         builder.AppendLine(string.Join(",", new[]
         {
-            "PYD101", "TQC", "範例題目", "請描述題目內容", "1", "Draft", "Python", "print(\"hello world\")", "2", "False", "5 6", "11"
+            "PYD101", "TQC", T("ImportSampleTitle"), T("ImportSampleDescription"), "1", "Draft", "Python", "print(\"hello world\")", "2", "False", "5 6", "11"
         }.Select(EscapeCsv)));
         return builder.ToString();
     }
@@ -906,7 +910,7 @@ public class ProblemImportService : IDisposable
         {
             ".csv" => Task.Run(() => ParseCsvRows(filePath)),
             ".xls" or ".xlsx" => Task.Run(() => ParseWorkbookRows(filePath)),
-            _ => Task.FromException<List<ProblemImportSpreadsheetRow>>(new NotSupportedException("僅支援 CSV、XLS、XLSX 格式"))
+            _ => Task.FromException<List<ProblemImportSpreadsheetRow>>(new NotSupportedException(T("ImportBadFormat")))
         };
     }
 
@@ -914,7 +918,7 @@ public class ProblemImportService : IDisposable
     {
         if (new FileInfo(filePath).Length > MaxDownloadBytes)
         {
-            throw new InvalidOperationException("檔案超過 30 MB，無法匯入");
+            throw new InvalidOperationException(string.Format(T("ImportFileTooBigFmt"), MaxDownloadBytes / 1024 / 1024));
         }
     }
 
@@ -924,7 +928,7 @@ public class ProblemImportService : IDisposable
     /// </summary>
     private static string DecodeCsv(byte[] bytes)
     {
-        const string message = "無法辨識 CSV 的文字編碼，請另存為「CSV UTF-8」後再匯入";
+        var message = T("ImportBadEncoding");
         string text;
         try
         {
@@ -984,7 +988,7 @@ public class ProblemImportService : IDisposable
         {
             if (rows.Count >= MaxSpreadsheetRows)
             {
-                throw new InvalidOperationException($"資料列超過 {MaxSpreadsheetRows} 列，無法匯入");
+                throw new InvalidOperationException(string.Format(T("ImportTooManyRowsFmt"), MaxSpreadsheetRows));
             }
 
             rows.Add(BuildRow(records.Current, headerMap, rowNumber));
@@ -1082,7 +1086,7 @@ public class ProblemImportService : IDisposable
 
         if (inQuotes)
         {
-            throw new InvalidOperationException($"CSV 格式錯誤 (第 {quoteStartLine} 行)：引號沒有結尾");
+            throw new InvalidOperationException(string.Format(T("ImportCsvQuoteFmt"), quoteStartLine));
         }
 
         if (!RecordIsBlank())
@@ -1116,7 +1120,7 @@ public class ProblemImportService : IDisposable
         catch (Exception ex) when (ex is not SpreadsheetLimitException)
         {
             // NPOI 對損毀檔案會丟出各種內部例外 (索引超出範圍、ZipException...)，統一成看得懂的訊息
-            throw new InvalidOperationException("無法讀取活頁簿：檔案已損毀、有密碼保護，或副檔名與實際格式不符", ex);
+            throw new InvalidOperationException(T("ImportBadWorkbook"), ex);
         }
         finally
         {
@@ -1167,7 +1171,7 @@ public class ProblemImportService : IDisposable
                     total += read;
                     if (total > MaxUncompressedBytes)
                     {
-                        throw new SpreadsheetLimitException($"活頁簿解壓縮後超過 {MaxUncompressedBytes / 1024 / 1024} MB，無法匯入");
+                        throw new SpreadsheetLimitException(string.Format(T("ImportUnzippedTooBigFmt"), MaxUncompressedBytes / 1024 / 1024));
                     }
                 }
             }
@@ -1216,7 +1220,7 @@ public class ProblemImportService : IDisposable
 
             if (rows.Count >= MaxSpreadsheetRows)
             {
-                throw new SpreadsheetLimitException($"資料列超過 {MaxSpreadsheetRows} 列，無法匯入");
+                throw new SpreadsheetLimitException(string.Format(T("ImportTooManyRowsFmt"), MaxSpreadsheetRows));
             }
 
             // 從第 0 欄起讀取，欄位位置才會與標題列對齊 (FirstCellNum 會略過前面的空欄)
@@ -1313,7 +1317,7 @@ public class ProblemImportService : IDisposable
         row.IsValid = !issues.Any(issue => issue.Severity == ProblemImportSeverity.Error);
         row.ValidationMessage = issues.Count == 0
             ? string.Empty
-            : string.Join("；", issues.Select(issue => issue.Message));
+            : string.Join(T("ImportIssueSeparator"), issues.Select(issue => issue.Message));
     }
 
     private List<ProblemImportValidationIssue> ValidateSpreadsheetRow(ProblemImportSpreadsheetRow row)
@@ -1322,43 +1326,43 @@ public class ProblemImportService : IDisposable
 
         if (string.IsNullOrWhiteSpace(row.ProblemCode))
         {
-            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "ProblemCode", "題目代碼不可為空", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "ProblemCode", T("ImportNoCode"), ProblemImportSeverity.Error));
         }
 
         if (string.IsNullOrWhiteSpace(row.ExamType))
         {
-            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "ExamType", "考照種類不可為空", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "ExamType", T("ImportNoExamType"), ProblemImportSeverity.Error));
         }
 
         if (string.IsNullOrWhiteSpace(row.Title))
         {
-            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "Title", "題目標題不可為空", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "Title", T("ImportNoTitle"), ProblemImportSeverity.Error));
         }
 
         if (string.IsNullOrWhiteSpace(row.Description))
         {
-            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "Description", "題目敘述不可為空", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "Description", T("ImportNoDescription"), ProblemImportSeverity.Error));
         }
 
         if (string.IsNullOrWhiteSpace(row.TestInput))
         {
-            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "TestInput", "測試資料不可為空", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "TestInput", T("ImportNoTestInput"), ProblemImportSeverity.Error));
         }
 
         if (string.IsNullOrWhiteSpace(row.ExpectedOutput))
         {
-            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "ExpectedOutput", "驗證資料不可為空", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "ExpectedOutput", T("ImportNoExpected"), ProblemImportSeverity.Error));
         }
 
         if (row.Difficulty < 1 || row.Difficulty > 3)
         {
-            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "Difficulty", "難度僅能為 1、2、3，或對應的中文標籤", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(row.RowNumber, "Difficulty", T("ImportBadRowDifficulty"), ProblemImportSeverity.Error));
         }
 
         if (!EditorLanguages.All.Contains(row.SolutionLanguage))
         {
             issues.Add(new ProblemImportValidationIssue(row.RowNumber, "SolutionLanguage",
-                $"不支援的解法語言「{row.SolutionLanguage}」(支援：{string.Join("、", EditorLanguages.All)})", ProblemImportSeverity.Warning));
+                string.Format(T("ImportBadLanguageFmt"), row.SolutionLanguage, string.Join(T("ImportListSeparator"), EditorLanguages.All)), ProblemImportSeverity.Warning));
         }
 
         return issues;
@@ -1444,32 +1448,32 @@ public class ProblemImportService : IDisposable
 
         if (string.IsNullOrWhiteSpace(form.ProblemCode))
         {
-            issues.Add(new ProblemImportValidationIssue(1, "ProblemCode", "題目代碼不可為空", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(1, "ProblemCode", T("ImportNoCode"), ProblemImportSeverity.Error));
         }
 
         if (string.IsNullOrWhiteSpace(form.ExamType))
         {
-            issues.Add(new ProblemImportValidationIssue(1, "ExamType", "考照種類不可為空", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(1, "ExamType", T("ImportNoExamType"), ProblemImportSeverity.Error));
         }
 
         if (string.IsNullOrWhiteSpace(form.Title))
         {
-            issues.Add(new ProblemImportValidationIssue(1, "Title", "題目標題不可為空", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(1, "Title", T("ImportNoTitle"), ProblemImportSeverity.Error));
         }
 
         if (string.IsNullOrWhiteSpace(form.Description))
         {
-            issues.Add(new ProblemImportValidationIssue(1, "Description", "題目敘述不可為空", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(1, "Description", T("ImportNoDescription"), ProblemImportSeverity.Error));
         }
 
         if (form.Difficulty < 1 || form.Difficulty > 3)
         {
-            issues.Add(new ProblemImportValidationIssue(1, "Difficulty", "難度僅能為 1、2、3", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(1, "Difficulty", T("ImportBadDifficulty"), ProblemImportSeverity.Error));
         }
 
         if (form.TestCases == null || form.TestCases.Count == 0)
         {
-            issues.Add(new ProblemImportValidationIssue(1, "TestCases", "至少需要一組測試資料與驗證資料", ProblemImportSeverity.Error));
+            issues.Add(new ProblemImportValidationIssue(1, "TestCases", T("ImportNoTestCases"), ProblemImportSeverity.Error));
         }
         else
         {
@@ -1478,12 +1482,12 @@ public class ProblemImportService : IDisposable
                 var rowNumber = testCase.index + 1;
                 if (string.IsNullOrWhiteSpace(testCase.value.Input))
                 {
-                    issues.Add(new ProblemImportValidationIssue(rowNumber, "TestInput", "測試資料不可為空", ProblemImportSeverity.Error));
+                    issues.Add(new ProblemImportValidationIssue(rowNumber, "TestInput", T("ImportNoTestInput"), ProblemImportSeverity.Error));
                 }
 
                 if (string.IsNullOrWhiteSpace(testCase.value.ExpectedOutput))
                 {
-                    issues.Add(new ProblemImportValidationIssue(rowNumber, "ExpectedOutput", "驗證資料不可為空", ProblemImportSeverity.Error));
+                    issues.Add(new ProblemImportValidationIssue(rowNumber, "ExpectedOutput", T("ImportNoExpected"), ProblemImportSeverity.Error));
                 }
             }
         }

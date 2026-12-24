@@ -69,7 +69,6 @@ public class UiLocalizationTests
             found.AddRange(VisibleTexts(window).Where(t => Cjk.IsMatch(t)
                     && t != "繁體中文"                      // 語言選單以各語言自己的名稱顯示
                     && !t.StartsWith("由匯入的題庫「")       // 存在 catalog.db 的說明 (ExamCategoryRepository 寫入)，不是介面文字
-                    && !t.StartsWith("題目代碼不可為空")    // ProblemImportService 的驗證訊息，目前只有中文
                     && !t.StartsWith("Cannot reach Hugging Face: ")) // 後半段是作業系統語言的錯誤訊息
                 .Select(t => $"{page}: {t}"));
             UiHost.Close(window, vm);

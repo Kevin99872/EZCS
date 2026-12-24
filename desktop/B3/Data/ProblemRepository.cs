@@ -93,6 +93,20 @@ public class ProblemRepository
             .ToDictionaryAsync(x => x.ExamType, x => x.Count);
     }
 
+    /// <summary>
+    /// 計算各考照類型的完成進度 (0~100)：至少提交過一次的題數 / 題庫總題數，不論狀態與對錯。
+    /// 首頁卡片與題庫頁共用，兩處顯示的進度才會一致
+    /// </summary>
+    public async Task<Dictionary<string, int>> GetProgressByExamTypeAsync()
+    {
+        var problems = await _context.Problems
+            .Select(p => new { p.ExamType, Answered = p.Submissions.Any() })
+            .ToListAsync();
+        return problems
+            .GroupBy(p => p.ExamType)
+            .ToDictionary(g => g.Key, g => (int)System.Math.Round(g.Count(p => p.Answered) * 100.0 / g.Count()));
+    }
+
     /// <summary>按狀態過濾 Draft/Active/Archived</summary>
     public async Task<List<Problem>> GetByStatusAsync(string status)
     {

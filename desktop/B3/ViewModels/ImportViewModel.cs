@@ -535,7 +535,8 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
                 // 驗證失敗時把原因直接寫在狀態列，讓使用者知道要修哪裡
                 ImportStatusMessage = saved
                     ? result.Summary
-                    : $"{result.Summary}：{string.Join("；", result.Issues.Select(issue => issue.Message))}";
+                    : string.Format(LocalizationService.T("ImportSummaryIssuesFmt"), result.Summary,
+                        string.Join(LocalizationService.T("ImportIssueSeparator"), result.Issues.Select(issue => issue.Message)));
                 if (saved)
                 {
                     await LoadLoadedProblemsAsync();
