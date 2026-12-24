@@ -16,7 +16,7 @@ internal static class UiPages
     public static readonly string[] All = new[]
         {
             "home", "bank", "bank-expanded", "import", "import-sheet", "question", "exam-setup", "exam", "exam-result", "ai-chat",
-            "review", "localai", "style"
+            "localai", "style"
         }
         .Concat(SettingsSections.Select(s => "settings-" + s)).ToArray();
 
@@ -38,7 +38,7 @@ internal static class UiPages
                 await UiHost.WaitFor(() => bank.StatusMessage.Length > 0, "題庫載入");
                 if (page == "bank-expanded")
                 {
-                    bank.OfficialBanks[0].IsExpanded = true;
+                    bank.Banks[0].IsExpanded = true;
                     await UiHost.Settle(300);
                 }
                 break;
@@ -67,10 +67,6 @@ internal static class UiPages
             case "exam-result":
             case "ai-chat":
                 await GoToExam(vm, page);
-                break;
-            case "review":
-                vm.ShowReview();
-                await ((ReviewViewModel)vm.CurrentView).LoadPendingReviewsAsync();
                 break;
             case "localai":
                 vm.NavigateToPage("localai");

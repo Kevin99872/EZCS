@@ -86,8 +86,8 @@ public class AppSettings
     /// <summary>題目隨機排序</summary>
     public bool ShuffleQuestions { get; set; } = true;
 
-    /// <summary>難度篩選</summary>
-    public string Difficulty { get; set; } = "中等";
+    /// <summary>優先出現的難度 (全部 / 簡單 / 中等 / 困難)；全部表示不偏重</summary>
+    public string Difficulty { get; set; } = "全部";
 
     /// <summary>介面主題鍵值 (dark / light / system / glass-night ...，見 ThemeService.All；舊版中文名稱會自動轉換)</summary>
     public string ThemeName { get; set; } = "dark";

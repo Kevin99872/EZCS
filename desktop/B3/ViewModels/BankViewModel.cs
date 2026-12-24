@@ -59,27 +59,22 @@ public partial class BankViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string statusMessage = string.Empty;
 
-    /// <summary>題庫名稱搜尋關鍵字 (即時篩選官方題庫清單)</summary>
+    /// <summary>題庫名稱搜尋關鍵字 (即時篩選題庫清單)</summary>
     [ObservableProperty]
     private string searchKeyword = string.Empty;
 
-    /// <summary>未篩選的完整官方題庫清單</summary>
-    private readonly System.Collections.Generic.List<BankItem> _allOfficialBanks = new();
+    /// <summary>未篩選的完整題庫清單</summary>
+    private readonly System.Collections.Generic.List<BankItem> _allBanks = new();
 
-    /// <summary>官方題庫清單</summary>
+    /// <summary>題庫清單</summary>
     [ObservableProperty]
-    private ObservableCollection<BankItem> officialBanks = new();
-
-    /// <summary>自訂題庫清單</summary>
-    [ObservableProperty]
-    private ObservableCollection<BankItem> customBanks = new();
+    private ObservableCollection<BankItem> banks = new();
 
     public BankViewModel()
     {
         _problemRepo = new ProblemRepository(_dbContext);
         _submissionRepo = new UserSubmissionRepository(_dbContext);
-        OfficialBanks = new ObservableCollection<BankItem>();
-        CustomBanks = new ObservableCollection<BankItem>();
+        Banks = new ObservableCollection<BankItem>();
 
         _ = LoadAsync();
     }
@@ -221,7 +216,7 @@ public partial class BankViewModel : ViewModelBase, IDisposable
             ? LocalizationService.T("NoBanksTitle")
             : string.Format(LocalizationService.T("BankLoadedFmt"), TotalQuestionCount);
 
-        _allOfficialBanks.Clear();
+        _allBanks.Clear();
         foreach (var group in problems.GroupBy(p => p.ExamType))
         {
             var problemIds = group.Select(p => p.ProblemId).ToHashSet();
@@ -234,7 +229,6 @@ public partial class BankViewModel : ViewModelBase, IDisposable
             var bank = new BankItem(
                 string.Format(LocalizationService.T("BankTitleFmt"), group.Key),
                 LocalizationService.T("BankInUse"),
-                LocalizationService.T("BankOfficial"),
                 group.Count(),
                 updated,
                 progress,
@@ -244,7 +238,7 @@ public partial class BankViewModel : ViewModelBase, IDisposable
                 Problems = new ObservableCollection<Problem>(group.OrderBy(p => p.ProblemCode))
             };
 
-            _allOfficialBanks.Add(bank);
+            _allBanks.Add(bank);
         }
 
         ApplyBankFilter();
@@ -256,12 +250,12 @@ public partial class BankViewModel : ViewModelBase, IDisposable
     private void ApplyBankFilter()
     {
         var keyword = SearchKeyword?.Trim() ?? string.Empty;
-        OfficialBanks.Clear();
-        foreach (var bank in _allOfficialBanks)
+        Banks.Clear();
+        foreach (var bank in _allBanks)
         {
             if (keyword.Length == 0 || bank.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase))
             {
-                OfficialBanks.Add(bank);
+                Banks.Add(bank);
             }
         }
     }
@@ -272,11 +266,10 @@ public partial class BankViewModel : ViewModelBase, IDisposable
 /// </summary>
 public partial class BankItem : ObservableObject
 {
-    public BankItem(string title, string status, string source, int questionCount, string updatedDate, int progressPercent, string accentColor)
+    public BankItem(string title, string status, int questionCount, string updatedDate, int progressPercent, string accentColor)
     {
         Title = title;
         Status = status;
-        Source = source;
         QuestionCount = questionCount;
         UpdatedDate = updatedDate;
         ProgressPercent = progressPercent;
@@ -285,7 +278,6 @@ public partial class BankItem : ObservableObject
 
     public string Title { get; }
     public string Status { get; }
-    public string Source { get; }
     public int QuestionCount { get; }
     public string UpdatedDate { get; }
     public int ProgressPercent { get; }

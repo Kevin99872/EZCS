@@ -108,6 +108,7 @@ public partial class SettingsViewModel : ViewModelBase
     /// <summary>難度選項：Key 為儲存的值 (不隨語言改變)，Title 為顯示文字</summary>
     public ObservableCollection<SettingsSection> DifficultyOptions { get; } = new()
     {
+        new("全部", LocalizationService.T("DiffAny")),
         new("簡單", LocalizationService.T("DiffEasy")),
         new("中等", LocalizationService.T("DiffMedium")),
         new("困難", LocalizationService.T("DiffHard"))
@@ -115,7 +116,7 @@ public partial class SettingsViewModel : ViewModelBase
 
     /// <summary>難度篩選</summary>
     [ObservableProperty]
-    private string difficulty = "中等";
+    private string difficulty = "全部";
 
     /// <summary>快捷鍵清單</summary>
     [ObservableProperty]
@@ -131,7 +132,7 @@ public partial class SettingsViewModel : ViewModelBase
 
     /// <summary>資料庫最後更新</summary>
     [ObservableProperty]
-    private string lastSyncDate = "2026-05-10";
+    private string lastSyncDate = string.Empty;
 
     /// <summary>AI 服務供應商選項 (內建三家 + 使用者新增的自訂 API)</summary>
     public ObservableCollection<AiProviderOption> AiProviderOptions { get; } = new();
@@ -359,6 +360,7 @@ public partial class SettingsViewModel : ViewModelBase
         _suppressAutoSave = false;
 
         BuildLocalizedLists();
+        RefreshLastUpdated();
     }
 
     /// <summary>設定頁籤的字串表鍵值</summary>
@@ -382,9 +384,10 @@ public partial class SettingsViewModel : ViewModelBase
             section.Title = LocalizationService.T(SectionTitleKey(section.Key));
         }
 
-        DifficultyOptions[0].Title = LocalizationService.T("DiffEasy");
-        DifficultyOptions[1].Title = LocalizationService.T("DiffMedium");
-        DifficultyOptions[2].Title = LocalizationService.T("DiffHard");
+        DifficultyOptions[0].Title = LocalizationService.T("DiffAny");
+        DifficultyOptions[1].Title = LocalizationService.T("DiffEasy");
+        DifficultyOptions[2].Title = LocalizationService.T("DiffMedium");
+        DifficultyOptions[3].Title = LocalizationService.T("DiffHard");
 
         foreach (var item in SyntaxColorItems)
         {
@@ -398,20 +401,18 @@ public partial class SettingsViewModel : ViewModelBase
         KeyBindings = new ObservableCollection<KeyBindingItem>
         {
             new(LocalizationService.T("KbRunCode"), "Ctrl + Enter"),
-            new(LocalizationService.T("KbNext"), LocalizationService.T("KbNextKeys")),
-            new(LocalizationService.T("KbPrev"), LocalizationService.T("KbPrevKeys")),
-            new(LocalizationService.T("KbMark"), "M"),
-            new(LocalizationService.T("KbToggleAnswer"), "Space"),
+            new(LocalizationService.T("KbSubmit"), "Ctrl + Shift + Enter"),
             new(LocalizationService.T("KbHome"), "Ctrl + H"),
             new(LocalizationService.T("KbOpenSettings"), "Ctrl + ,")
         };
 
         DataActions = new ObservableCollection<DataActionItem>
         {
-            new(LocalizationService.T("DaExportTitle"), LocalizationService.T("DaExportDesc"), LocalizationService.T("DaExport"), false),
-            new(LocalizationService.T("DaBackupTitle"), LocalizationService.T("DaBackupDesc"), LocalizationService.T("DaBackup"), false),
-            new(LocalizationService.T("DaClearTitle"), LocalizationService.T("DaClearDesc"), LocalizationService.T("DaClear"), false),
-            new(LocalizationService.T("DaResetTitle"), LocalizationService.T("DaResetDesc"), LocalizationService.T("DaReset"), true)
+            new("export", LocalizationService.T("DaExportTitle"), LocalizationService.T("DaExportDesc"), LocalizationService.T("DaExport"), false),
+            new("backup", LocalizationService.T("DaBackupTitle"), LocalizationService.T("DaBackupDesc"), LocalizationService.T("DaBackup"), false),
+            new("restore", LocalizationService.T("DaRestoreTitle"), LocalizationService.T("DaRestoreDesc"), LocalizationService.T("DaRestore"), true),
+            new("clear", LocalizationService.T("DaClearTitle"), LocalizationService.T("DaClearDesc"), LocalizationService.T("DaClear"), false),
+            new("reset", LocalizationService.T("DaResetTitle"), LocalizationService.T("DaResetDesc"), LocalizationService.T("DaReset"), true)
         };
     }
 
@@ -439,6 +440,7 @@ public partial class SettingsViewModel : ViewModelBase
 
         RefreshSectionTitles();
         BuildLocalizedLists();
+        RefreshLastUpdated();
 
         PersistSettingsIfAllowed();
     }
@@ -664,7 +666,14 @@ public partial class SettingsViewModel : ViewModelBase
     public void ResetSettings()
     {
         _suppressAutoSave = true;
-        var settings = new AppSettings();
+        // 金鑰與自訂 API 需要重新申請或手動輸入，還原設定時保留
+        var current = _settingsService.Load();
+        var settings = new AppSettings
+        {
+            OpenAiApiKey = current.OpenAiApiKey,
+            ClaudeApiKey = current.ClaudeApiKey,
+            CustomAiProviders = current.CustomAiProviders
+        };
         ApplyToViewModel(settings);
         TrySave(settings);
         _suppressAutoSave = false;
@@ -1020,8 +1029,9 @@ public class KeyBindingItem
 /// </summary>
 public class DataActionItem
 {
-    public DataActionItem(string title, string description, string actionLabel, bool isDanger)
+    public DataActionItem(string key, string title, string description, string actionLabel, bool isDanger)
     {
+        Key = key;
         Title = title;
         Description = description;
         ActionLabel = actionLabel;
@@ -1031,5 +1041,8 @@ public class DataActionItem
     public string Title { get; }
     public string Description { get; }
     public string ActionLabel { get; }
+
+    /// <summary>操作鍵值 (export / backup / clear / reset)</summary>
+    public string Key { get; }
     public bool IsDanger { get; }
 }

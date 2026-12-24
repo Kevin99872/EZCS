@@ -1,5 +1,8 @@
 using System;
+using System.IO;
+using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using B3.Models;
 using B3.Services;
 using B3.ViewModels;
@@ -30,9 +33,49 @@ public partial class SettingsView : UserControl
         if (_viewModel != null)
         {
             _viewModel.SyntaxAppearanceChanged += RefreshSyntaxPreview;
+            _viewModel.PickSavePath = PickSavePathAsync;
+            _viewModel.OpenUrl = OpenUrlAsync;
+            _viewModel.PickBackupFile = PickBackupFileAsync;
+            _viewModel.OpenFolder = OpenFolderAsync;
             RefreshSyntaxPreview();
         }
     }
+
+    private async Task<string?> PickSavePathAsync(string suggestedName)
+    {
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel == null)
+        {
+            return null;
+        }
+
+        var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName = suggestedName,
+            DefaultExtension = Path.GetExtension(suggestedName)
+        });
+        return file?.Path.LocalPath;
+    }
+
+    private async Task<string?> PickBackupFileAsync()
+    {
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel == null)
+        {
+            return null;
+        }
+
+        var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            FileTypeFilter = [new FilePickerFileType("EZCS (*.db)") { Patterns = ["*.db"] }, FilePickerFileTypes.All]
+        });
+        return files.Count > 0 ? files[0].Path.LocalPath : null;
+    }
+
+    private Task OpenFolderAsync(string path) =>
+        TopLevel.GetTopLevel(this)?.Launcher.LaunchDirectoryInfoAsync(Directory.CreateDirectory(path)) ?? Task.CompletedTask;
+
+    private Task OpenUrlAsync(string url) => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(url)) ?? Task.CompletedTask;
 
     // 配色、開關或預覽語言變更時重繪預覽
     private void RefreshSyntaxPreview()

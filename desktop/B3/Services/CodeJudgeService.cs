@@ -59,18 +59,31 @@ public sealed class CodeJudgeService : IDisposable
         };
     }
 
+    /// <summary>暫存工作目錄的位置：一般使用系統暫存資料夾，第二個是路徑含非 ASCII 字元時的替代位置 (僅 Windows)</summary>
+    internal static IEnumerable<string> WorkRoots
+    {
+        get
+        {
+            yield return Path.Combine(Path.GetTempPath(), "B3Exec");
+            if (OperatingSystem.IsWindows())
+            {
+                yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "B3Exec");
+            }
+        }
+    }
+
     /// <summary>建立暫存工作目錄</summary>
-    private string CreateWorkDir()
+    private static string CreateWorkDir()
     {
         var name = Guid.NewGuid().ToString("N");
-        var dir = Path.Combine(Path.GetTempPath(), "B3Exec", name);
+        var dir = Path.Combine(WorkRoots.First(), name);
         // Windows 上的 MinGW gcc 以 ANSI 讀命令列，使用者名稱含中文時暫存路徑會變成 '?' 而找不到檔案；
         // 改用純 ASCII 的共用資料夾 (例如 C:\ProgramData)
         if (OperatingSystem.IsWindows() && dir.Any(c => c > 127))
         {
             try
             {
-                var alt = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "B3Exec", name);
+                var alt = Path.Combine(WorkRoots.Last(), name);
                 if (!alt.Any(c => c > 127))
                 {
                     Directory.CreateDirectory(alt);
@@ -110,274 +123,236 @@ public sealed class CodeJudgeService : IDisposable
         }
     }
 
-    /// <summary>
-    /// 執行Python程式碼並返回輸出結果
-    /// </summary>
-    public async Task<string> ExecutePythonCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
-    {
-        var settings = _loadSettings();
-        var workDir = CreateWorkDir();
-        try
-        {
-            var filePath = Path.Combine(workDir, "main.py");
-            await File.WriteAllTextAsync(filePath, code, Utf8NoBom);
-            await WriteExtraFilesAsync(workDir, extraFiles, "main.py");
-            return await RunProcessAsync(settings.PythonPath, $"\"{filePath}\"", input, workDir);
-        }
-        finally
-        {
-            CleanupWorkDir(workDir);
-        }
-    }
+    /// <summary>啟動程式的方式</summary>
+    internal readonly record struct Launch(string FileName, string Args, string? ExtraPath = null);
 
     /// <summary>
-    /// 執行C#程式碼並返回輸出結果 (工作目錄內其他 .cs 檔會一併編譯)
+    /// 已準備好、可用不同輸入重複執行的程式 (編譯式語言只編譯一次)
+    /// 每次執行都使用全新的工作目錄，前一次執行留下的檔案不會影響下一次
+    /// 連結: CodeJudgeService.PrepareAsync
     /// </summary>
-    public async Task<string> ExecuteCSharpCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
+    public sealed class PreparedProgram : IAsyncDisposable
     {
-        var settings = _loadSettings();
-        var workDir = CreateWorkDir();
-        try
+        private readonly string _language;
+        private readonly string _mainFile;
+        private readonly string _code;
+        private readonly IReadOnlyDictionary<string, string>? _extraFiles;
+        private readonly string[] _reserved;
+
+        /// <summary>參數為本次執行的工作目錄</summary>
+        private readonly Func<string, Launch>? _launch;
+
+        /// <summary>編譯成品所在目錄；直譯式語言為 null</summary>
+        private readonly string? _buildDir;
+
+        /// <summary>無法執行的原因 (編譯錯誤等)；此時每次執行都回傳這段訊息</summary>
+        private readonly string? _error;
+
+        internal PreparedProgram(string error)
         {
-            var programPath = Path.Combine(workDir, "Program.cs");
-            var projectPath = Path.Combine(workDir, "B3Run.csproj");
+            _error = error;
+            _language = _mainFile = _code = string.Empty;
+            _reserved = [];
+        }
 
-            await File.WriteAllTextAsync(programPath, code, Utf8NoBom);
-            await File.WriteAllTextAsync(projectPath, BuildCSharpProject(), Utf8NoBom);
-            await File.WriteAllTextAsync(Path.Combine(workDir, CSharpEncodingFile), CSharpEncodingSource, Utf8NoBom);
-            await WriteExtraFilesAsync(workDir, extraFiles, "Program.cs", "B3Run.csproj", CSharpEncodingFile);
+        internal PreparedProgram(string language, string mainFile, string code, IReadOnlyDictionary<string, string>? extraFiles,
+            string[] reserved, string? buildDir, Func<string, Launch> launch)
+        {
+            _language = language;
+            _mainFile = mainFile;
+            _code = code;
+            _extraFiles = extraFiles;
+            _reserved = reserved;
+            _buildDir = buildDir;
+            _launch = launch;
+        }
 
-            // 不使用 dotnet run：編譯與執行會共用逾時，編譯警告也會混進程式輸出而誤判
-            var outDir = Path.Combine(workDir, "bin");
-            var build = await CompileAsync(settings.DotNetPath, $"build \"{projectPath}\" -o \"{outDir}\" --nologo -v q -clp:ErrorsOnly", workDir);
-            if (!build.Success)
+        /// <summary>以指定輸入執行一次，返回輸出 (或錯誤訊息)</summary>
+        public Task<string> RunAsync(string input) =>
+            // 移到背景執行：否則讀取輸出的每一小段都會排回介面執行緒，程式大量輸出時畫面會凍結
+            Task.Run(() => RunCoreAsync(input));
+
+        private async Task<string> RunCoreAsync(string input)
+        {
+            if (_launch == null)
             {
-                return build.Output;
+                return _error ?? string.Empty;
             }
 
-            return await RunProcessAsync(settings.DotNetPath, $"\"{Path.Combine(outDir, "B3Run.dll")}\"", input, workDir);
+            var runDir = CreateWorkDir();
+            try
+            {
+                await File.WriteAllTextAsync(Path.Combine(runDir, _mainFile), _code, Utf8NoBom);
+                await WriteExtraFilesAsync(runDir, _extraFiles, _reserved);
+                var launch = _launch(runDir);
+                return await RunProcessAsync(launch.FileName, launch.Args, input, runDir, launch.ExtraPath);
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                return CannotStart(_language, ex);
+            }
+            finally
+            {
+                CleanupWorkDir(runDir);
+            }
         }
-        finally
-        {
-            CleanupWorkDir(workDir);
-        }
+
+        public ValueTask DisposeAsync() => new(Task.Run(() => CleanupWorkDir(_buildDir)));
     }
 
-    /// <summary>組出 g++ 編譯參數 (Windows 使用靜態連結)</summary>
-    private static string BuildCppArgs(string sources, string exePath, bool useStatic) =>
-        $"{sources} -std=c++17 -O2{(useStatic ? " -static" : string.Empty)} -o \"{exePath}\"";
+    /// <summary>找不到直譯器 / 編譯器 (未安裝或設定頁路徑錯誤)</summary>
+    private static string CannotStart(string language, Exception ex) =>
+        $"無法啟動 {language} 執行環境：{ex.Message}\n請至「設定」確認執行路徑。";
 
     /// <summary>
-    /// 執行C++程式碼並返回輸出結果 (其他 .cpp / .cc / .c 檔會一併編譯)
+    /// 準備程式：編譯式語言在此編譯一次，之後以 RunAsync 逐筆測資執行。編譯失敗不會丟出例外，RunAsync 會回傳錯誤訊息
+    /// extraFiles: 主要程式檔以外的檔案 (檔名 → 內容)，會寫入同一工作目錄
+    /// 連結: EditorWorkspace.ExtraFiles
     /// </summary>
-    public async Task<string> ExecuteCppCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
+    public Task<PreparedProgram> PrepareAsync(string language, string code, IReadOnlyDictionary<string, string>? extraFiles = null) =>
+        Task.Run(() => PrepareCoreAsync(language, code, extraFiles));
+
+    private async Task<PreparedProgram> PrepareCoreAsync(string language, string code, IReadOnlyDictionary<string, string>? extraFiles)
     {
-        var settings = _loadSettings();
-        var workDir = CreateWorkDir();
+        var s = _loadSettings();
+        PreparedProgram Interpreted(string interpreter, string fileName, string preArgs = "") =>
+            new(language, fileName, code, extraFiles, [fileName], null,
+                dir => new Launch(interpreter, $"{preArgs}\"{Path.Combine(dir, fileName)}\""));
+
         try
         {
-            var sourcePath = Path.Combine(workDir, "main.cpp");
-            var exePath = Path.Combine(workDir, "main.exe");
-
-            await File.WriteAllTextAsync(sourcePath, code, Utf8NoBom);
-            var written = await WriteExtraFilesAsync(workDir, extraFiles, "main.cpp", "main.exe");
-
-            var sources = new StringBuilder($"\"{sourcePath}\"");
-            foreach (var name in written)
+            return language switch
             {
-                var ext = Path.GetExtension(name).ToLowerInvariant();
-                if (ext is ".cpp" or ".cc" or ".cxx" or ".c")
-                {
-                    sources.Append($" \"{Path.Combine(workDir, name)}\"");
-                }
-            }
-
-            // Windows 的 MinGW 預設動態連結，編出的程式執行時需要 libstdc++-6.dll 等檔案，
-            // 這些 DLL 在編譯器目錄、不在 PATH 上，程式會直接啟動失敗且沒有任何輸出。
-            // 因此優先靜態連結 (-static，執行檔可獨立執行)
-            var useStatic = OperatingSystem.IsWindows();
-            var compile = await CompileAsync(settings.CppCompilerPath, BuildCppArgs(sources.ToString(), exePath, useStatic), workDir);
-            if (!compile.Success && useStatic && compile.Output.Contains("cannot find", StringComparison.OrdinalIgnoreCase))
-            {
-                // 編譯器沒有附靜態函式庫：改用動態連結
-                useStatic = false;
-                compile = await CompileAsync(settings.CppCompilerPath, BuildCppArgs(sources.ToString(), exePath, false), workDir);
-            }
-
-            if (!compile.Success)
-            {
-                return compile.Output;
-            }
-
-            // 動態連結時把編譯器目錄加入 PATH，讓執行檔找得到執行階段 DLL
-            var compilerDir = OperatingSystem.IsWindows() && !useStatic && Path.IsPathRooted(settings.CppCompilerPath)
-                ? Path.GetDirectoryName(settings.CppCompilerPath)
-                : null;
-            return await RunProcessAsync(exePath, string.Empty, input, workDir, compilerDir);
+                "Python" => Interpreted(s.PythonPath, "main.py"),
+                "JavaScript" => Interpreted(s.NodePath, "main.js"),
+                "Ruby" => Interpreted(s.RubyPath, "main.rb", "-E UTF-8:UTF-8 "),
+                "PHP" => Interpreted(s.PhpPath, "main.php", "-f "),
+                "C#" => await CompileProgramAsync(language, "Program.cs", code, extraFiles, ["Program.cs", "B3Run.csproj", CSharpEncodingFile],
+                    (dir, _) => BuildCSharpAsync(s, dir)),
+                "C++" => await CompileProgramAsync(language, "main.cpp", code, extraFiles, ["main.cpp", "main.exe"],
+                    (dir, extra) => BuildNativeAsync(s.CppCompilerPath, dir, "main.cpp", extra, [".cpp", ".cc", ".cxx", ".c"], "-std=c++17 -O2", "")),
+                "C" => await CompileProgramAsync(language, "main.c", code, extraFiles, ["main.c", "main.exe"],
+                    (dir, extra) => BuildNativeAsync(s.CCompilerPath, dir, "main.c", extra, [".c"], "-std=gnu11 -O2", " -lm")),
+                "Go" => await CompileProgramAsync(language, "main.go", code, extraFiles, ["main.go", "main.exe"],
+                    (dir, _) => BuildToExeAsync(s.GoPath, dir, exe => $"build -o \"{exe}\" \"{Path.Combine(dir, "main.go")}\"")),
+                "Rust" => await CompileProgramAsync(language, "main.rs", code, extraFiles, ["main.rs", "main.exe"],
+                    (dir, _) => BuildToExeAsync(s.RustcPath, dir, exe => $"\"{Path.Combine(dir, "main.rs")}\" -O --edition 2021 -o \"{exe}\"")),
+                "Java" => await PrepareJavaAsync(s, code, extraFiles),
+                _ => new PreparedProgram("不支援的語言")
+            };
         }
-        finally
+        catch (System.ComponentModel.Win32Exception ex)
         {
-            CleanupWorkDir(workDir);
+            return new PreparedProgram(CannotStart(language, ex));
         }
     }
+
+    /// <summary>編譯結果：成功時 Launch 產生執行方式 (參數為執行時的工作目錄)，失敗時 Error 為可顯示的訊息</summary>
+    private readonly record struct BuildResult(string? Error, Func<string, Launch>? Launch);
 
     /// <summary>
-    /// 執行C程式碼並返回輸出結果 (其他 .c 檔會一併編譯)
+    /// 編譯共用流程：寫出原始碼並編譯；失敗時立即清理，成功時成品留到 PreparedProgram 釋放
+    /// build 參數: 編譯目錄、實際寫入的附加檔名
     /// </summary>
-    public async Task<string> ExecuteCCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
+    private static async Task<PreparedProgram> CompileProgramAsync(string language, string mainFile, string code, IReadOnlyDictionary<string, string>? extraFiles,
+        string[] reserved, Func<string, List<string>, Task<BuildResult>> build)
     {
-        var settings = _loadSettings();
-        var workDir = CreateWorkDir();
+        var buildDir = CreateWorkDir();
+        var keep = false;
         try
         {
-            var sourcePath = Path.Combine(workDir, "main.c");
-            var exePath = Path.Combine(workDir, "main.exe");
-            await File.WriteAllTextAsync(sourcePath, code, Utf8NoBom);
-            var written = await WriteExtraFilesAsync(workDir, extraFiles, "main.c", "main.exe");
-
-            var sources = new StringBuilder($"\"{sourcePath}\"");
-            foreach (var name in written)
+            await File.WriteAllTextAsync(Path.Combine(buildDir, mainFile), code, Utf8NoBom);
+            var written = await WriteExtraFilesAsync(buildDir, extraFiles, reserved);
+            var result = await build(buildDir, written);
+            if (result.Launch == null)
             {
-                if (Path.GetExtension(name).Equals(".c", StringComparison.OrdinalIgnoreCase))
-                {
-                    sources.Append($" \"{Path.Combine(workDir, name)}\"");
-                }
+                return new PreparedProgram(result.Error ?? string.Empty);
             }
 
-            var useStatic = OperatingSystem.IsWindows();
-            string Args(bool st) => $"{sources} -std=gnu11 -O2{(st ? " -static" : string.Empty)} -o \"{exePath}\" -lm";
-            var compile = await CompileAsync(settings.CCompilerPath, Args(useStatic), workDir);
-            if (!compile.Success && useStatic && compile.Output.Contains("cannot find", StringComparison.OrdinalIgnoreCase))
-            {
-                useStatic = false;
-                compile = await CompileAsync(settings.CCompilerPath, Args(false), workDir);
-            }
-
-            if (!compile.Success)
-            {
-                return compile.Output;
-            }
-
-            var compilerDir = OperatingSystem.IsWindows() && !useStatic && Path.IsPathRooted(settings.CCompilerPath)
-                ? Path.GetDirectoryName(settings.CCompilerPath)
-                : null;
-            return await RunProcessAsync(exePath, string.Empty, input, workDir, compilerDir);
+            keep = true;
+            return new PreparedProgram(language, mainFile, code, extraFiles, reserved, buildDir, result.Launch);
         }
         finally
         {
-            CleanupWorkDir(workDir);
-        }
-    }
-
-    /// <summary>直譯式語言共用流程：寫出主檔與附加檔，再以直譯器執行</summary>
-    private async Task<string> RunInterpretedAsync(string interpreter, string fileName, string code, string input, IReadOnlyDictionary<string, string>? extraFiles, string preArgs = "")
-    {
-        var workDir = CreateWorkDir();
-        try
-        {
-            var filePath = Path.Combine(workDir, fileName);
-            await File.WriteAllTextAsync(filePath, code, Utf8NoBom);
-            await WriteExtraFilesAsync(workDir, extraFiles, fileName);
-            return await RunProcessAsync(interpreter, $"{preArgs}\"{filePath}\"", input, workDir);
-        }
-        finally
-        {
-            CleanupWorkDir(workDir);
-        }
-    }
-
-    /// <summary>執行 JavaScript (Node.js)</summary>
-    public Task<string> ExecuteJavaScriptCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
-        RunInterpretedAsync(_loadSettings().NodePath, "main.js", code, input, extraFiles);
-
-    /// <summary>執行 Ruby</summary>
-    public Task<string> ExecuteRubyCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
-        RunInterpretedAsync(_loadSettings().RubyPath, "main.rb", code, input, extraFiles, "-E UTF-8:UTF-8 ");
-
-    /// <summary>執行 PHP (CLI 模式)</summary>
-    public Task<string> ExecutePhpCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
-        RunInterpretedAsync(_loadSettings().PhpPath, "main.php", code, input, extraFiles, "-f ");
-
-    /// <summary>編譯並執行 Go (go build)</summary>
-    public async Task<string> ExecuteGoCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
-    {
-        var settings = _loadSettings();
-        var workDir = CreateWorkDir();
-        try
-        {
-            var sourcePath = Path.Combine(workDir, "main.go");
-            var exePath = Path.Combine(workDir, "main.exe");
-            await File.WriteAllTextAsync(sourcePath, code, Utf8NoBom);
-            await WriteExtraFilesAsync(workDir, extraFiles, "main.go", "main.exe");
-            var compile = await CompileAsync(settings.GoPath, $"build -o \"{exePath}\" \"{sourcePath}\"", workDir);
-            if (!compile.Success)
+            if (!keep)
             {
-                return compile.Output;
+                CleanupWorkDir(buildDir);
             }
-
-            return await RunProcessAsync(exePath, string.Empty, input, workDir);
-        }
-        finally
-        {
-            CleanupWorkDir(workDir);
         }
     }
 
-    /// <summary>編譯並執行 Rust (rustc)</summary>
-    public async Task<string> ExecuteRustCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
+    /// <summary>編譯 C# (工作目錄內其他 .cs 檔會一併編譯)</summary>
+    private static async Task<BuildResult> BuildCSharpAsync(AppSettings settings, string dir)
     {
-        var settings = _loadSettings();
-        var workDir = CreateWorkDir();
-        try
-        {
-            var sourcePath = Path.Combine(workDir, "main.rs");
-            var exePath = Path.Combine(workDir, "main.exe");
-            await File.WriteAllTextAsync(sourcePath, code, Utf8NoBom);
-            await WriteExtraFilesAsync(workDir, extraFiles, "main.rs", "main.exe");
-            var compile = await CompileAsync(settings.RustcPath, $"\"{sourcePath}\" -O --edition 2021 -o \"{exePath}\"", workDir);
-            if (!compile.Success)
-            {
-                return compile.Output;
-            }
+        var projectPath = Path.Combine(dir, "B3Run.csproj");
+        await File.WriteAllTextAsync(projectPath, CSharpProject, Utf8NoBom);
+        await File.WriteAllTextAsync(Path.Combine(dir, CSharpEncodingFile), CSharpEncodingSource, Utf8NoBom);
 
-            return await RunProcessAsync(exePath, string.Empty, input, workDir);
-        }
-        finally
-        {
-            CleanupWorkDir(workDir);
-        }
+        // 不使用 dotnet run：編譯與執行會共用逾時，編譯警告也會混進程式輸出而誤判
+        var outDir = Path.Combine(dir, "bin");
+        var build = await CompileAsync(settings.DotNetPath, $"build \"{projectPath}\" -o \"{outDir}\" --nologo -v q -clp:ErrorsOnly", dir);
+        return build.Success
+            ? new BuildResult(null, _ => new Launch(settings.DotNetPath, $"\"{Path.Combine(outDir, "B3Run.dll")}\""))
+            : new BuildResult(build.Output, null);
     }
 
-    /// <summary>
-    /// 執行Java程式碼並返回輸出結果 (先編譯再執行，需 JDK 11 以上)
-    /// </summary>
-    public async Task<string> ExecuteJavaCodeAsync(string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null)
+    /// <summary>以 gcc / g++ 編譯；附加檔中副檔名符合 sourceExtensions 的會一併編譯</summary>
+    private static async Task<BuildResult> BuildNativeAsync(string compiler, string dir, string mainFile, List<string> extra, string[] sourceExtensions, string options, string libraries)
     {
-        var settings = _loadSettings();
-        var workDir = CreateWorkDir();
-        try
-        {
-            var (fileName, mainClass) = FindJavaMainClass(code);
-            var filePath = Path.Combine(workDir, fileName);
-            await File.WriteAllTextAsync(filePath, code, Utf8NoBom);
-            await WriteExtraFilesAsync(workDir, extraFiles, fileName);
+        var exePath = Path.Combine(dir, "main.exe");
+        var sources = string.Join(' ', extra
+            .Where(name => sourceExtensions.Contains(Path.GetExtension(name).ToLowerInvariant()))
+            .Prepend(mainFile)
+            .Select(name => $"\"{Path.Combine(dir, name)}\""));
+        string Args(bool isStatic) => $"{sources} {options}{(isStatic ? " -static" : string.Empty)} -o \"{exePath}\"{libraries}";
 
+        // Windows 的 MinGW 預設動態連結，編出的程式執行時需要 libstdc++-6.dll 等檔案，
+        // 這些 DLL 在編譯器目錄、不在 PATH 上，程式會直接啟動失敗且沒有任何輸出。
+        // 因此優先靜態連結 (-static，執行檔可獨立執行)
+        var useStatic = OperatingSystem.IsWindows();
+        var compile = await CompileAsync(compiler, Args(useStatic), dir);
+        if (!compile.Success && useStatic && compile.Output.Contains("cannot find", StringComparison.OrdinalIgnoreCase))
+        {
+            // 編譯器沒有附靜態函式庫：改用動態連結
+            useStatic = false;
+            compile = await CompileAsync(compiler, Args(false), dir);
+        }
+
+        if (!compile.Success)
+        {
+            return new BuildResult(compile.Output, null);
+        }
+
+        // 動態連結時把編譯器目錄加入 PATH，讓執行檔找得到執行階段 DLL
+        var compilerDir = OperatingSystem.IsWindows() && !useStatic && Path.IsPathRooted(compiler) ? Path.GetDirectoryName(compiler) : null;
+        return new BuildResult(null, _ => new Launch(exePath, string.Empty, compilerDir));
+    }
+
+    /// <summary>編譯成單一執行檔 (go build / rustc)</summary>
+    private static async Task<BuildResult> BuildToExeAsync(string compiler, string dir, Func<string, string> args)
+    {
+        var exePath = Path.Combine(dir, "main.exe");
+        var compile = await CompileAsync(compiler, args(exePath), dir);
+        return compile.Success
+            ? new BuildResult(null, _ => new Launch(exePath, string.Empty))
+            : new BuildResult(compile.Output, null);
+    }
+
+    /// <summary>編譯 Java (需 JDK 11 以上)</summary>
+    private static Task<PreparedProgram> PrepareJavaAsync(AppSettings settings, string code, IReadOnlyDictionary<string, string>? extraFiles)
+    {
+        var (fileName, mainClass) = FindJavaMainClass(code);
+        return CompileProgramAsync("Java", fileName, code, extraFiles, [fileName], async (dir, _) =>
+        {
             // 不使用單檔原始碼模式 (java Main.java)：編譯與執行會共用逾時。
             // 編譯器以 java -m 啟動，不必另外尋找 javac 的路徑
-            var outDir = Path.Combine(workDir, "out");
+            var outDir = Path.Combine(dir, "out");
             var compile = await CompileAsync(settings.JavaPath,
-                $"{JavaOptions} -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -proc:none -cp \"{workDir}\" -d \"{outDir}\" \"{filePath}\"", workDir);
-            if (!compile.Success)
-            {
-                return compile.Output;
-            }
-
-            return await RunProcessAsync(settings.JavaPath, $"{JavaOptions} -cp \"{outDir}{Path.PathSeparator}{workDir}\" {mainClass}", input, workDir);
-        }
-        finally
-        {
-            CleanupWorkDir(workDir);
-        }
+                $"{JavaOptions} -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -proc:none -cp \"{dir}\" -d \"{outDir}\" \"{Path.Combine(dir, fileName)}\"", dir);
+            return compile.Success
+                ? new BuildResult(null, runDir => new Launch(settings.JavaPath, $"{JavaOptions} -cp \"{outDir}{Path.PathSeparator}{runDir}\" {mainClass}"))
+                : new BuildResult(compile.Output, null);
+        });
     }
 
     /// <summary>
@@ -437,40 +412,14 @@ public sealed class CodeJudgeService : IDisposable
         return ((publicType ?? "Main") + ".java", package + (mainType ?? firstType ?? "Main"));
     }
 
-    /// <summary>
-    /// 執行指定語言程式碼
-    /// extraFiles: 主要程式檔以外的檔案 (檔名 → 內容)，會寫入同一工作目錄
-    /// 連結: EditorWorkspace.ExtraFiles
-    /// </summary>
+    /// <summary>執行指定語言程式碼一次；同一份程式要跑多筆輸入時改用 PrepareAsync，才不會重複編譯</summary>
     public Task<string> ExecuteAsync(string language, string code, string input, IReadOnlyDictionary<string, string>? extraFiles = null) =>
-        // 移到背景執行：否則讀取輸出的每一小段都會排回介面執行緒，程式大量輸出時畫面會凍結
-        Task.Run(() => ExecuteCoreAsync(language, code, input, extraFiles));
-
-    private async Task<string> ExecuteCoreAsync(string language, string code, string input, IReadOnlyDictionary<string, string>? extraFiles)
-    {
-        try
+        // 整段在背景執行，不逐步排回介面執行緒
+        Task.Run(async () =>
         {
-            return language switch
-            {
-                "Python" => await ExecutePythonCodeAsync(code, input, extraFiles),
-                "C#" => await ExecuteCSharpCodeAsync(code, input, extraFiles),
-                "C++" => await ExecuteCppCodeAsync(code, input, extraFiles),
-                "Java" => await ExecuteJavaCodeAsync(code, input, extraFiles),
-                "C" => await ExecuteCCodeAsync(code, input, extraFiles),
-                "JavaScript" => await ExecuteJavaScriptCodeAsync(code, input, extraFiles),
-                "Go" => await ExecuteGoCodeAsync(code, input, extraFiles),
-                "Rust" => await ExecuteRustCodeAsync(code, input, extraFiles),
-                "Ruby" => await ExecuteRubyCodeAsync(code, input, extraFiles),
-                "PHP" => await ExecutePhpCodeAsync(code, input, extraFiles),
-                _ => "不支援的語言"
-            };
-        }
-        catch (System.ComponentModel.Win32Exception ex)
-        {
-            // 找不到直譯器 / 編譯器 (未安裝或設定頁路徑錯誤)
-            return $"無法啟動 {language} 執行環境：{ex.Message}\n請至「設定」確認執行路徑。";
-        }
-    }
+            await using var program = await PrepareCoreAsync(language, code, extraFiles);
+            return await program.RunAsync(input);
+        });
 
     /// <summary>
     /// 將額外檔案寫入工作目錄，回傳實際寫入的檔名
@@ -791,12 +740,8 @@ internal static class B3ConsoleEncoding
 }
 """;
 
-    /// <summary>
-    /// 產生 C# 專案檔
-    /// </summary>
-    private string BuildCSharpProject()
-    {
-        return """
+    /// <summary>C# 專案檔</summary>
+    private const string CSharpProject = """
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -807,7 +752,6 @@ internal static class B3ConsoleEncoding
   </PropertyGroup>
 </Project>
 """;
-    }
 
     /// <summary>釋放資源</summary>
     public void Dispose()

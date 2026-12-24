@@ -67,7 +67,7 @@
 | 考試行為 | AI 模型 | 資料與執行環境 |
 | :---: | :---: | :---: |
 | ![考試設定](Assart/settings-exam.png) | ![AI 設定](Assart/settings-ai.png) | ![資料設定](Assart/settings-data.png) |
-| 切換即時顯示答案、倒數計時、隨機排序、題數與難度。 | 選擇 Ollama、OpenAI、Claude 或自訂 API。 | 設定執行環境路徑，或自動安裝 Python、C++、.NET、Java。 |
+| 切換即時顯示答案、倒數計時、隨機排序、題數與難度。 | 選擇 Ollama、OpenAI、Claude 或自訂 API。 | 匯出作答紀錄、備份與還原題庫，並設定或自動安裝執行環境（Python、C++、.NET、Java）。 |
 
 </details>
 

@@ -33,6 +33,7 @@ __pycache__/
 *.db-wal
 *.db-shm
 *.db-journal
+*.log
 
 # --- 測試輸出 ---
 TestResults/

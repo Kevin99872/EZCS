@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using B3.Services;
 using B3.ViewModels;
 
@@ -29,6 +30,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         SizeChanged += OnSizeChanged;
         ThemeService.Changed += ApplyThemeEffects;
+        AddHandler(KeyDownEvent, OnShortcutKeyDown, RoutingStrategies.Tunnel);
         ApplyThemeEffects();
     }
 
@@ -81,6 +83,26 @@ public partial class MainWindow : Window
         {
             // 清除本地值，回到 App.axaml 樣式的不透明底色
             ClearValue(BackgroundProperty);
+        }
+    }
+
+    /// <summary>Ctrl+H 回首頁、Ctrl+, 開啟設定；考試中兩者都會忽略 (清單見 SettingsViewModel.KeyBindings)</summary>
+    private void OnShortcutKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers != KeyModifiers.Control || DataContext is not MainWindowViewModel vm)
+        {
+            return;
+        }
+
+        if (e.Key == Key.H)
+        {
+            e.Handled = true;
+            vm.NavigateToPage("home");
+        }
+        else if (e.Key == Key.OemComma)
+        {
+            e.Handled = true;
+            vm.OpenSettings();
         }
     }
 

@@ -67,7 +67,7 @@ Dark, light, follow-system, and frosted-glass themes, with font settings and a l
 | Exam Behavior | AI Model | Data & Runtimes |
 | :---: | :---: | :---: |
 | ![Exam settings](Assart/settings-exam.png) | ![AI settings](Assart/settings-ai.png) | ![Data settings](Assart/settings-data.png) |
-| Toggle instant answers, countdown, shuffle, question count, and difficulty. | Choose Ollama, OpenAI, Claude, or a custom API. | Set runtime paths, or auto-install Python, C++, .NET and Java. |
+| Toggle instant answers, countdown, shuffle, question count, and difficulty. | Choose Ollama, OpenAI, Claude, or a custom API. | Export records, back up and restore banks, and set or auto-install runtimes (Python, C++, .NET, Java). |
 
 </details>
 

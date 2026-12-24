@@ -49,14 +49,14 @@ public class UiBankPageTests
         await UiPages.GoTo(window, vm, "bank");
         Assert.Contains(window.Descendants<TextBlock>(), t => t.IsEffectivelyVisible && t.Text?.Contains("新增題庫") == true && t.Text.Contains("CSV"));
         // 沒有卡片時不該叫使用者點卡片
-        Assert.DoesNotContain(window.Descendants<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == LocalizationService.T("OfficialBanksDesc"));
+        Assert.DoesNotContain(window.Descendants<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == LocalizationService.T("BanksDesc"));
         UiHost.Close(window, vm);
 
         UiHost.AddProblem("P1");
         (window, vm) = UiHost.OpenMainWindow();
         await UiPages.GoTo(window, vm, "bank");
         Assert.DoesNotContain(window.Descendants<TextBlock>(), t => t.IsEffectivelyVisible && t.Text?.Contains("CSV") == true);
-        Assert.Contains(window.Descendants<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == LocalizationService.T("OfficialBanksDesc"));
+        Assert.Contains(window.Descendants<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == LocalizationService.T("BanksDesc"));
         UiHost.Close(window, vm);
     });
 
@@ -86,10 +86,10 @@ public class UiBankPageTests
         await bank.ConfirmDeleteAsync();
         Assert.Equal(2, bank.TotalQuestionCount);
 
-        bank.DeleteProblem(bank.OfficialBanks[0].Problems[0]);
+        bank.DeleteProblem(bank.Banks[0].Problems[0]);
         await Task.WhenAll(bank.ConfirmDeleteAsync(), bank.ConfirmDeleteAsync());
         await UiHost.WaitFor(() => bank.TotalQuestionCount == 1, "重新載入");
-        Assert.Equal("P2", bank.OfficialBanks[0].Problems.Single().ProblemCode);
+        Assert.Equal("P2", bank.Banks[0].Problems.Single().ProblemCode);
         UiHost.Close(window, vm);
     });
 

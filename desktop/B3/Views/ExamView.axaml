@@ -134,7 +134,7 @@
                     </Grid>
                 </StackPanel>
 
-                <Border Grid.Column="1" Classes="timer" Classes.low="{Binding IsTimeLow}">
+                <Border Grid.Column="1" Classes="timer" Classes.low="{Binding IsTimeLow}" IsVisible="{Binding IsTimerVisible}">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <TextBlock Text="{loc:Loc TimeLeft}" Classes="muted" FontSize="12" VerticalAlignment="Center"/>
                         <TextBlock Classes="time" Text="{Binding RemainingTimeText}" VerticalAlignment="Center"/>

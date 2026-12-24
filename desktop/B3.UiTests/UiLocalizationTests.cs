@@ -113,18 +113,18 @@ public class UiLocalizationTests
         var (window, vm) = UiHost.OpenMainWindow();
         await UiPages.GoTo(window, vm, "settings-exam");
         var settings = Assert.IsType<SettingsViewModel>(vm.CurrentView);
-        Assert.Contains("中等", VisibleTexts(window));
+        Assert.Contains("不限", VisibleTexts(window));
 
         settings.SelectedUiLanguage = settings.LanguageOptions.Single(o => o.Code == LocalizationService.EnUs);
         await UiHost.Settle();
 
         var texts = VisibleTexts(window).ToList();
-        Assert.Contains("Medium", texts);
+        Assert.Contains("Any", texts);
         Assert.Contains("Home", texts);
         Assert.DoesNotContain(texts, t => Cjk.IsMatch(t));
         Assert.Equal("exam", settings.SelectedSection?.Key);
         // 顯示文字換了，儲存的值不變
-        Assert.Equal("中等", settings.Difficulty);
+        Assert.Equal("全部", settings.Difficulty);
         Assert.Equal(LocalizationService.EnUs, new Services.LocalSettingsService().Load().UiLanguage);
         UiHost.Close(window, vm);
     });

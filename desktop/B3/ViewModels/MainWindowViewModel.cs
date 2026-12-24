@@ -429,14 +429,6 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         LoggerService.LogDebug("切換至考試視圖");
     }
 
-    /// <summary>顯示題目審核介面</summary>
-    [RelayCommand]
-    public void ShowReview()
-    {
-        CurrentView = new ReviewViewModel();
-        LoggerService.LogDebug("切換至審核視圖");
-    }
-
     private void TrackExamResultViewModel(ExamResultViewModel? viewModel)
     {
         if (_trackedExamResultViewModel != null)

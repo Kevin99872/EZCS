@@ -57,10 +57,10 @@
         <ScrollViewer Grid.Row="2">
             <StackPanel Spacing="24" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="10" HorizontalAlignment="Stretch">
-                    <TextBlock Classes="section-title" Text="{loc:Loc OfficialBanks}"/>
-                    <TextBlock Classes="muted" Text="{loc:Loc OfficialBanksDesc}" IsVisible="{Binding OfficialBanks.Count}"/>
+                    <TextBlock Classes="section-title" Text="{loc:Loc LoadedBanks}"/>
+                    <TextBlock Classes="muted" Text="{loc:Loc BanksDesc}" IsVisible="{Binding Banks.Count}"/>
                     <TextBlock Classes="muted" Text="{loc:Loc BankEmptyHint}" TextWrapping="Wrap" IsVisible="{Binding HasNoBanks}"/>
-                    <ItemsControl ItemsSource="{Binding OfficialBanks}" HorizontalAlignment="Stretch">
+                    <ItemsControl ItemsSource="{Binding Banks}" HorizontalAlignment="Stretch">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}" Margin="0,0,0,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
@@ -82,8 +82,6 @@
                                                         <TextBlock Classes="muted" Text="{Binding QuestionCount, Converter={StaticResource LocFmt}, ConverterParameter=QuestionsFmt}"/>
                                                         <TextBlock Classes="muted" Text="|"/>
                                                         <TextBlock Classes="muted" Text="{Binding UpdatedDate, Converter={StaticResource LocFmt}, ConverterParameter=UpdatedFmt}"/>
-                                                        <TextBlock Classes="muted" Text="|"/>
-                                                        <TextBlock Classes="muted" Text="{Binding Source}"/>
                                                     </StackPanel>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="6">
@@ -114,55 +112,6 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
-                                        </StackPanel>
-                                    </Border>
-                                </Expander>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-
-                <StackPanel Spacing="10" HorizontalAlignment="Stretch">
-                    <TextBlock Classes="section-title" Text="{loc:Loc CustomBanks}"/>
-                    <TextBlock Classes="muted" Text="{loc:Loc CustomBanksEmpty}" IsVisible="{Binding !CustomBanks.Count}"/>
-                    <ItemsControl ItemsSource="{Binding CustomBanks}" HorizontalAlignment="Stretch">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}" Margin="0,0,0,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                                    <Expander.Header>
-                                        <Border Padding="6,10" HorizontalAlignment="Stretch">
-                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-                                                <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource IconBgBrush}">
-                                                    <Path Data="M8 1 1 4.5 8 8l7-3.5zM1 8l7 3.5L15 8v2.2l-7 3.5-7-3.5z" Width="16" Height="16" Stretch="Uniform"
-                                                          Fill="{DynamicResource PrimaryBrush}"/>
-                                                </Border>
-                                                <StackPanel Grid.Column="1" Spacing="4">
-                                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                                        <TextBlock FontWeight="Bold" Text="{Binding Title}"/>
-                                                        <Border Padding="6,2" Background="{DynamicResource TagAltBgBrush}" CornerRadius="10">
-                                                            <TextBlock FontSize="10" Text="{Binding Status}"/>
-                                                        </Border>
-                                                    </StackPanel>
-                                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <TextBlock Classes="muted" Text="{Binding QuestionCount, Converter={StaticResource LocFmt}, ConverterParameter=QuestionsFmt}"/>
-                                                        <TextBlock Classes="muted" Text="|"/>
-                                                        <TextBlock Classes="muted" Text="{Binding UpdatedDate, Converter={StaticResource LocFmt}, ConverterParameter=UpdatedFmt}"/>
-                                                        <TextBlock Classes="muted" Text="|"/>
-                                                        <TextBlock Classes="muted" Text="{Binding Source}"/>
-                                                    </StackPanel>
-                                                </StackPanel>
-                                                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="6">
-                                                    <ProgressBar Classes="stat-progress" Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" Width="140" Height="6"/>
-                                                    <TextBlock Classes="muted" HorizontalAlignment="Right" Text="{Binding ProgressPercent, Converter={StaticResource LocFmt}, ConverterParameter=PercentDoneFmt}"/>
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                    </Expander.Header>
-
-                                    <Border Padding="4" HorizontalAlignment="Stretch">
-                                        <StackPanel Spacing="12" HorizontalAlignment="Stretch">
-                                            <TextBlock FontWeight="Bold" Text="{loc:Loc InnerProblemList}"/>
-                                            <TextBlock Classes="muted" Text="{loc:Loc CustomBanksEmpty}"/>
                                         </StackPanel>
                                     </Border>
                                 </Expander>

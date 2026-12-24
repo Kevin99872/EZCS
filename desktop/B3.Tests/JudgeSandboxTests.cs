@@ -104,6 +104,36 @@ public sealed class JudgeSandboxTests
         Assert.Contains("壞掉了", await j.ExecuteAsync("C#", "throw new Exception(\"壞掉了\");", ""));
     }
 
+    // ---- 同一份程式跑多筆測資：只編譯一次，前一筆寫出的檔案不會留給下一筆 ----
+    private static async Task AssertRunsInCleanFoldersAsync(string language, string code)
+    {
+        await using var program = await Judge().PrepareAsync(language, code, new Dictionary<string, string> { ["data.txt"] = "D" });
+        foreach (var input in new[] { "a", "b", "c" })
+        {
+            Assert.Equal($"{input} False D", await program.RunAsync(input + "\n"));
+        }
+    }
+
+    [RuntimeFact("python")]
+    public Task Python_PreparedProgram_RunsEachInputInACleanFolder() => AssertRunsInCleanFoldersAsync("Python",
+        "import os\nprint(input(), os.path.exists('t.txt'), open('data.txt').read())\nopen('t.txt','w').close()");
+
+    [RuntimeFact("dotnet")]
+    public Task CSharp_PreparedProgram_RunsEachInputInACleanFolder() => AssertRunsInCleanFoldersAsync("C#",
+        "Console.WriteLine($\"{Console.ReadLine()} {File.Exists(\"t.txt\")} {File.ReadAllText(\"data.txt\")}\");File.WriteAllText(\"t.txt\", \"\");");
+
+    [RuntimeFact("java")]
+    public Task Java_PreparedProgram_RunsEachInputInACleanFolder() => AssertRunsInCleanFoldersAsync("Java",
+        "import java.nio.file.*;public class Main{public static void main(String[] a)throws Exception{var in=new java.util.Scanner(System.in).nextLine();var t=Path.of(\"t.txt\");System.out.println(in+\" \"+(Files.exists(t)?\"True\":\"False\")+\" \"+Files.readString(Path.of(\"data.txt\")));Files.writeString(t,\"\");}}");
+
+    [RuntimeFact("dotnet")]
+    public async Task PreparedProgram_ReportsTheCompileErrorForEveryInput()
+    {
+        await using var program = await Judge().PrepareAsync("C#", "Console.WriteLine(notDefined);");
+        Assert.Contains("CS0103", await program.RunAsync("1"));
+        Assert.Contains("CS0103", await program.RunAsync("2"));
+    }
+
     // ---- Java：主類別不一定叫 Main，也不一定在檔案最前面 ----
     [RuntimeTheory("java")]
     [InlineData("public class Solution { public static void main(String[] a) { System.out.println(\"ok\"); } }")]

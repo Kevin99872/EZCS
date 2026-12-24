@@ -362,18 +362,4 @@ public partial class ProblemListViewModel : ViewModelBase, IDisposable
         }
     }
 
-    /// <summary>取得待審核題目</summary>
-    public async Task GetPendingReviewsAsync()
-    {
-        IsLoading = true;
-        try
-        {
-            var pending = await _problemRepo.GetPendingReviewAsync();
-            Problems = new ObservableCollection<Problem>(pending);
-        }
-        finally
-        {
-            IsLoading = false;
-        }
-    }
 }

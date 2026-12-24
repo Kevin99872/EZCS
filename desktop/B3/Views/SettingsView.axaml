@@ -9,13 +9,14 @@
              x:Class="B3.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
+    <Panel>
     <Grid RowDefinitions="Auto,*" RowSpacing="16">
         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
             <TextBlock Classes="page-title" Text="{loc:Loc Settings}"/>
             <TextBlock Grid.Row="1" Classes="muted" Text="{loc:Loc SettingsSubtitle}"/>
 
             <StackPanel Grid.Column="1" Grid.RowSpan="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button Content="{loc:Loc RestoreDefaults}" Classes="ghost" Command="{Binding ResetSettingsCommand}"/>
+                <Button Content="{loc:Loc RestoreDefaults}" Classes="ghost" Command="{Binding RequestResetSettingsCommand}"/>
                 <Button Content="{loc:Loc SaveChanges}" Classes="primary" Command="{Binding SaveSettingsCommand}"/>
             </StackPanel>
 
@@ -217,12 +218,16 @@
                                                 <TextBlock FontWeight="Bold" Text="{Binding Title}"/>
                                                 <TextBlock Classes="muted" Text="{Binding Description}"/>
                                             </StackPanel>
-                                            <Button Grid.Column="1" Content="{Binding ActionLabel}" Classes="ghost"/>
+                                            <Button Grid.Column="1" Content="{Binding ActionLabel}" Classes="ghost" VerticalAlignment="Center"
+                                                    Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RunDataActionCommand}"
+                                                    CommandParameter="{Binding Key}"/>
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </Border>
+                        <SelectableTextBlock Text="{Binding DataStatus}" TextWrapping="Wrap"
+                                             IsVisible="{Binding DataStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
                         <Border Classes="card">
                             <StackPanel Spacing="12">
@@ -461,7 +466,7 @@
                 <StackPanel IsVisible="{Binding IsAboutSection}" Spacing="16">
                     <TextBlock FontWeight="Bold" Text="{loc:Loc AboutTitle}"/>
                     <Border Classes="card">
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="12">
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock Text="{loc:Loc Version}"/>
                                 <TextBlock Grid.Column="1" Text="{Binding AppVersion}"/>
@@ -471,12 +476,23 @@
                                 <TextBlock Grid.Column="1" Text="{Binding LastSyncDate}"/>
                             </Grid>
                             <Grid Row="2" ColumnDefinitions="*,Auto">
-                                <TextBlock Text="{loc:Loc CheckUpdates}"/>
-                                <Button Grid.Column="1" Content="{loc:Loc Check}" Classes="ghost"/>
+                                <StackPanel Spacing="4" VerticalAlignment="Center">
+                                    <TextBlock Text="{loc:Loc CheckUpdates}"/>
+                                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding UpdateStatus}"
+                                               IsVisible="{Binding UpdateStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="{loc:Loc Check}" Classes="ghost" Command="{Binding CheckUpdatesCommand}"/>
                             </Grid>
                             <Grid Row="3" ColumnDefinitions="*,Auto">
                                 <TextBlock Text="{loc:Loc Feedback}"/>
-                                <Button Grid.Column="1" Content="{loc:Loc FeedbackAction}" Classes="ghost"/>
+                                <Button Grid.Column="1" Content="{loc:Loc FeedbackAction}" Classes="ghost" Command="{Binding SendFeedbackCommand}"/>
+                            </Grid>
+                            <Grid Row="4" ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="4" VerticalAlignment="Center">
+                                    <TextBlock Text="{loc:Loc LogFiles}"/>
+                                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{loc:Loc LogFilesDesc}"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="{loc:Loc LogFilesOpen}" Classes="ghost" Command="{Binding OpenLogsCommand}"/>
                             </Grid>
                         </Grid>
                     </Border>
@@ -484,4 +500,19 @@
             </Grid>
         </Grid>
     </Grid>
+
+    <!-- 無法復原的操作先確認 -->
+    <Border Background="#99000000" CornerRadius="14" IsVisible="{Binding IsConfirmVisible}">
+        <Border Classes="panel" Width="380" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="{DynamicResource SurfaceOpaqueBrush}">
+            <StackPanel Spacing="12">
+                <TextBlock TextWrapping="Wrap" Text="{Binding ConfirmText}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Content="{loc:Loc Cancel}" Classes="ghost" Command="{Binding CancelConfirmCommand}"/>
+                    <Button Content="{loc:Loc Confirm}" Classes="danger" Command="{Binding ConfirmCommand}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Border>
+    </Panel>
 </UserControl>

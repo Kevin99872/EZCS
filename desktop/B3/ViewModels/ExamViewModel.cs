@@ -167,6 +167,13 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool isTimeLow;
 
+    /// <summary>顯示剩餘時間；關閉倒數計時器時，最後 5 分鐘仍會出現，避免考試無預警結束</summary>
+    [ObservableProperty]
+    private bool isTimerVisible = true;
+
+    /// <summary>本場考試的設定 (開始時讀取，考試途中不變)</summary>
+    private AppSettings _examSettings = new();
+
     /// <summary>最近一次判題為正確 (狀態文字顯示綠色)</summary>
     [ObservableProperty]
     private bool isJudgeOk;
@@ -533,6 +540,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        _examSettings = _settingsService.Load();
         _examSession++;
         IsJudging = false;
         IsExamActive = true;
@@ -540,6 +548,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         RemainingSeconds = examDurationMinutes * 60;
         _examStartSeconds = RemainingSeconds; // 記錄開始時的剩餘秒數
         _examStartTime = DateTime.Now; // 記錄開始時間
+        IsTimerVisible = _examSettings.EnableCountdown || IsTimeLow;
         AnsweredCount = 0;
         CorrectCount = 0;
         CurrentProblemNumber = 0;
@@ -557,8 +566,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         // 根據設定限制題數
         TotalProblems = Math.Max(1, Math.Min(questionCount, problems.Count));
 
-        // 隨機選取指定數量的題目 — 使用建構子已建立的 _random，避免多次 new Random() 產生相同種子
-        _remainingProblems = problems.OrderBy(_ => _random.Next()).Take(TotalProblems).ToList();
+        _remainingProblems = PickProblems(problems, TotalProblems, _examSettings.Difficulty, _examSettings.ShuffleQuestions, _random);
 
         // 設定本次考試題目集合供結算畫面顯示
         ExamProblems = new ObservableCollection<Problem>(_remainingProblems);
@@ -585,7 +593,21 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         _examTimer.Start();
     }
 
-    /// <summary>隨機選取下一題</summary>
+    /// <summary>
+    /// 隨機抽出本場題目：指定難度的題目優先，不足時以其他難度補滿。
+    /// 關閉隨機排序時仍是隨機抽題 (否則每次都只會考到前幾題)，但依題目代碼順序出題
+    /// </summary>
+    public static List<Problem> PickProblems(IEnumerable<Problem> problems, int count, string difficulty, bool shuffle, Random random)
+    {
+        var level = difficulty switch { "簡單" => 1, "中等" => 2, "困難" => 3, _ => 0 };
+        var picked = problems
+            .OrderBy(p => level == 0 || p.Difficulty == level ? 0 : 1)
+            .ThenBy(_ => random.Next())
+            .Take(count);
+        return (shuffle ? picked : picked.OrderBy(p => p.ProblemCode, StringComparer.OrdinalIgnoreCase)).ToList();
+    }
+
+    /// <summary>取出下一題 (順序已在開始考試時決定)</summary>
     private async Task SelectNextProblemAsync()
     {
         if (_remainingProblems.Count == 0)
@@ -594,9 +616,8 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var index = _random.Next(_remainingProblems.Count);
-        CurrentProblem = _remainingProblems[index];
-        _remainingProblems.RemoveAt(index);
+        CurrentProblem = _remainingProblems[0];
+        _remainingProblems.RemoveAt(0);
 
         // 更新當前題數與格式化文字 (以已出題數計算，跳過的題目也會前進)
         CurrentProblemNumber = TotalProblems - _remainingProblems.Count;
@@ -651,10 +672,12 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
                 var caseIndex = 0;
                 isCorrect = true;
 
+                // 只編譯一次，再逐筆測資執行
+                await using var program = await _judgeService.PrepareAsync(language, submittedCode, extraFiles);
                 foreach (var testCase in testCases)
                 {
                     caseIndex++;
-                    var actual = await _judgeService.ExecuteAsync(language, submittedCode, testCase.Input, extraFiles);
+                    var actual = await program.RunAsync(testCase.Input);
 
                     // 判題途中考試已結束 (時間到 / 手動結束) 或換了一場：結果作廢，剩下的測資也不必再跑
                     if (session != _examSession)
@@ -695,11 +718,12 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
                 }
             }
 
-            LastSubmissionStatusText = statusText;
-            LastSubmissionDetailText = detailText;
-            OutputResult = output.ToString().Trim();
-            IsJudgeOk = isCorrect;
-            IsJudgeFail = !isCorrect;
+            // 關閉「作答後立即顯示答案」時，對錯與細節留到結算畫面才看得到
+            var showResult = _examSettings.ShowAnswerOnSubmit;
+            LastSubmissionStatusText = showResult ? statusText : LocalizationService.T("JudgeSubmittedHidden");
+            LastSubmissionDetailText = showResult ? detailText : string.Empty;
+            IsJudgeOk = showResult && isCorrect;
+            IsJudgeFail = showResult && !isCorrect;
             if (isCorrect)
             {
                 CorrectCount++;
@@ -711,7 +735,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
                 ProblemId = problem.ProblemId,
                 UserCode = submittedCode,
                 IsCorrect = isCorrect,
-                OutputResult = OutputResult,
+                OutputResult = output.ToString().Trim(),
                 SubmittedAt = DateTime.Now
             };
 
@@ -880,6 +904,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         var seconds = value % 60;
         RemainingTimeText = $"{minutes:D2}:{seconds:D2}";
         IsTimeLow = IsExamActive && value <= 300;
+        IsTimerVisible = _examSettings.EnableCountdown || IsTimeLow;
     }
 
     /// <summary>更新考試狀態旗標</summary>

@@ -35,7 +35,6 @@ public class ViewLocator : IDataTemplate
                 LocalLlmViewModel => new LocalLlmView(),
                 SettingsViewModel => new SettingsView(),
                 QuestionHubViewModel => new QuestionHubView(),
-                ReviewViewModel => new ReviewView(),
                 ExamViewModel => new ExamView(),
                 ExamResultViewModel => new ExamResultView(),
                 _ => new TextBlock { Text = "Not Found: " + param.GetType().FullName }
