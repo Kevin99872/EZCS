@@ -495,6 +495,12 @@ public sealed class CodeJudgeService : IDisposable
             return result;
         }
 
+        // 編譯是否成功只看結束代碼，成功時的訊息收不完整沒有影響
+        if (result.Output == IncompleteOutputMessage && result.ExitCode == 0)
+        {
+            return result with { Success = true };
+        }
+
         return result with
         {
             Output = result.Output switch
@@ -520,6 +526,14 @@ public sealed class CodeJudgeService : IDisposable
     }
 
     private const string TimeoutMessage = "執行逾時";
+
+    private const string IncompleteOutputMessage = "程式已結束，但無法確認輸出是否完整，因此不採用這次的輸出。請再執行一次；若持續發生，請確認程式沒有留下仍在執行的背景程序。";
+
+    /// <summary>主程式結束後，等待子孫程序關閉輸出的寬限時間 (毫秒)</summary>
+    private const int OutputGraceMs = 2000;
+
+    /// <summary>終止殘留的子孫程序後，等待剩餘輸出讀完的時間 (毫秒)</summary>
+    private const int OutputDrainMs = 5000;
 
     /// <summary>
     /// 執行程序並返回輸出
@@ -576,7 +590,7 @@ public sealed class CodeJudgeService : IDisposable
         var outputTask = ReadCappedAsync(process.StandardOutput, outputBuilder);
         var errorTask = ReadCappedAsync(process.StandardError, errorBuilder);
         // 輸入在獨立工作中寫出：程式不讀 stdin 時不會卡住主流程，也受逾時控制
-        var inputTask = WriteInputAsync(process, input);
+        _ = WriteInputAsync(process.StandardInput, input);
 
         using var timeout = new System.Threading.CancellationTokenSource(timeoutMs);
         var completed = true;
@@ -619,14 +633,18 @@ public sealed class CodeJudgeService : IDisposable
             return new ProcessResult(false, TimeoutMessage);
         }
 
-        // 子孫程序若仍握著管線，ReadToEnd 可能不會結束；給短暫寬限後直接使用已收集的內容
-        try
+        // 讀到管線結尾才算收完整。子孫程序若仍握著管線就不會有結尾：寬限後終止它們，管線隨之關閉，主程式寫出的內容仍讀得到
+        var readTask = Task.WhenAll(outputTask, errorTask);
+        await Task.WhenAny(readTask, Task.Delay(OutputGraceMs));
+        if (!readTask.IsCompleted)
         {
-            await Task.WhenAny(Task.WhenAll(outputTask, errorTask, inputTask), Task.Delay(2000));
+            job?.KillAll();
+            await Task.WhenAny(readTask, Task.Delay(OutputDrainMs));
         }
-        catch
+
+        if (!outputTask.IsCompletedSuccessfully || !outputTask.Result)
         {
-            // ignore
+            return new ProcessResult(false, IncompleteOutputMessage, process.ExitCode);
         }
 
         string output;
@@ -652,15 +670,26 @@ public sealed class CodeJudgeService : IDisposable
     /// <summary>單一輸出串流最多保留的字元數，避免無限輸出吃光記憶體</summary>
     private const int MaxOutputChars = 1_000_000;
 
-    /// <summary>讀取串流並限制保留長度；超過上限仍持續排空管線，避免子程序被阻塞</summary>
-    private static async Task ReadCappedAsync(StreamReader reader, StringBuilder sink)
+    /// <summary>
+    /// 在專用執行緒上執行會阻塞的管線讀寫。Windows 的匿名管線不支援非同步，ReadAsync 實際上是占用一條集區執行緒等待；
+    /// 集區忙碌時讀取會排在其他工作之後，程式結束很久仍未開始，輸出因此遺失
+    /// </summary>
+    private static Task<T> RunBlockingAsync<T>(Func<T> action) =>
+        Task.Factory.StartNew(action, System.Threading.CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+
+    /// <summary>讀取串流並限制保留長度；超過上限仍持續排空管線，避免子程序被阻塞。返回是否讀到管線結尾</summary>
+    private static Task<bool> ReadCappedAsync(StreamReader reader, StringBuilder sink) =>
+        RunBlockingAsync(() => ReadCapped(reader, sink));
+
+    private static bool ReadCapped(StreamReader reader, StringBuilder sink)
     {
         var buffer = new char[4096];
         var truncated = false;
+        var reachedEnd = false;
         try
         {
             int n;
-            while ((n = await reader.ReadAsync(buffer, 0, buffer.Length)) > 0)
+            while ((n = reader.Read(buffer, 0, buffer.Length)) > 0)
             {
                 lock (sink)
                 {
@@ -675,6 +704,7 @@ public sealed class CodeJudgeService : IDisposable
                     }
                 }
             }
+            reachedEnd = true;
         }
         catch (IOException)
         {
@@ -691,17 +721,26 @@ public sealed class CodeJudgeService : IDisposable
                 sink.Append("\n...(輸出過長，已截斷)");
             }
         }
+
+        return reachedEnd;
     }
 
     /// <summary>寫入標準輸入後關閉；程式提早結束造成的管線錯誤直接忽略</summary>
-    private static async Task WriteInputAsync(Process process, string input)
+    private static Task WriteInputAsync(StreamWriter writer, string input) =>
+        RunBlockingAsync(() =>
+        {
+            WriteInput(writer, input);
+            return true;
+        });
+
+    private static void WriteInput(StreamWriter writer, string input)
     {
         try
         {
             if (!string.IsNullOrEmpty(input))
             {
-                await process.StandardInput.WriteAsync(input);
-                await process.StandardInput.FlushAsync();
+                writer.Write(input);
+                writer.Flush();
             }
         }
         catch (IOException)
@@ -714,7 +753,7 @@ public sealed class CodeJudgeService : IDisposable
         {
             try
             {
-                process.StandardInput.Close();
+                writer.Close();
             }
             catch
             {
@@ -826,6 +865,9 @@ internal sealed class JudgeJob : IDisposable
         }
     }
 
+    /// <summary>立即終止其中所有程序</summary>
+    public void KillAll() => TerminateJobObject(_job, 1);
+
     /// <summary>是否曾有程序因超過上限而配置記憶體失敗</summary>
     public bool MemoryLimitExceeded()
     {
@@ -902,6 +944,10 @@ internal sealed class JudgeJob : IDisposable
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool AssignProcessToJobObject(SafeFileHandle job, SafeProcessHandle process);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool TerminateJobObject(SafeFileHandle job, uint exitCode);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern SafeFileHandle CreateIoCompletionPort(IntPtr file, IntPtr existingPort, UIntPtr key, uint threads);
