@@ -321,10 +321,10 @@ export const source = {
     { href: links.issues, label: { zh: '回報問題', en: 'Report a problem' }, note: { zh: '程式錯誤、題目錯字、功能建議', en: 'Bugs, typos in questions, feature ideas' } },
     { href: links.pulls, label: { zh: '送出修改', en: 'Send a change' }, note: { zh: 'Pull Request 會自動執行測試', en: 'Tests run on every pull request' } },
   ] as { href: string; label: Text; note: Text }[],
-  // 專案加入 LICENSE 後，把這段改成授權名稱
+  // 與根目錄的 LICENSE、LICENSE-QUESTION-BANKS.md 一致
   license: {
-    zh: '專案尚未附上授權條款。要重製、修改或散布程式碼，請先在 GitHub 詢問作者。',
-    en: 'The project does not have a licence yet. Please ask the author on GitHub before reusing or redistributing the code.',
+    zh: '程式碼採用 MIT 授權，是開源軟體。EZCS 原創題庫採用 MIT-NC，不得作商業用途。其他題庫不在這兩種授權範圍內。',
+    en: 'The code is open source under the MIT licence. The EZCS Original banks use MIT-NC, which does not allow commercial use. The other banks are not covered by either licence.',
   },
 }
 

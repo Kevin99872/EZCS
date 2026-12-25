@@ -222,6 +222,13 @@ SolutionLanguage, SolutionCode, OrderIndex, IsExample, TestInput, ExpectedOutput
 - **TronClass** — university learning platform
 - The certification-prep computer schools that inspired this project
 
+## License
+
+- **App, website and scripts**: [MIT](LICENSE).
+- **The four EZCS Original question banks**: [MIT-NC](LICENSE-QUESTION-BANKS.md). Free to use, change and share, but not commercially.
+- **Other question banks**: covered by neither licence. See the README in each folder.
+- **Third-party components**: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ---
 
 <div align="center">

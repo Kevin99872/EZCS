@@ -723,7 +723,7 @@ def readme(nrows):
              "PYTHONUTF8=1 python scripts/generate_original_python_csv.py",
              "```", "",
              "## 著作權與授權", "",
-             "本題庫所有題目、範例與參考解法皆為 EZCS 專案原創作品，未抄錄或改寫任何既有考試或題庫。授權條款待作者決定（TBD）。", ""]
+             "本題庫所有題目、範例與參考解法皆為 EZCS 專案原創作品，未抄錄或改寫任何既有考試或題庫。授權條款：MIT-NC，可自由使用、修改與分享，但不得作商業用途，詳見 [LICENSE-QUESTION-BANKS.md](../LICENSE-QUESTION-BANKS.md)。", ""]
     with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
 

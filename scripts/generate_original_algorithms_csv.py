@@ -1462,7 +1462,7 @@ def main():
               "產生器會實際執行每題的參考解法以產生 ExpectedOutput，並以獨立的暴力解交叉驗證部分題目，最後重新讀取 CSV 逐列驗證。", "",
               "## 著作權與授權", "",
               "本題庫所有題目 (題敘、範例、測資與參考解法) 皆為 EZCS 專案的原創作品，並非改寫自任何檢定或競賽的試題。",
-              "授權條款：待作者另行決定 (TBD)。在授權條款公布之前，請勿將本題庫用於本專案以外的再散布。", ""]
+              "授權條款：MIT-NC，可自由使用、修改與分享，但不得作商業用途，詳見 [LICENSE-QUESTION-BANKS.md](../LICENSE-QUESTION-BANKS.md)。", ""]
     (OUT / "README.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
     # 重新讀取 CSV 驗證

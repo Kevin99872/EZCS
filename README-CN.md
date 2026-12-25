@@ -222,6 +222,13 @@ SolutionLanguage, SolutionCode, OrderIndex, IsExample, TestInput, ExpectedOutput
 - **TronClass** —— 大學學習網站
 - 啟發本專案的考照電腦補習班
 
+## 授權
+
+- **程式、網站與腳本**：[MIT](LICENSE)。
+- **四份 EZCS 原創題庫**：[MIT-NC](LICENSE-QUESTION-BANKS.md)，可自由使用、修改與分享，但不得作商業用途。
+- **其他題庫**：不在上述授權範圍內，請見各資料夾的 README。
+- **第三方元件**：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
 ---
 
 <div align="center">

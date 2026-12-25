@@ -17,7 +17,6 @@ GitHub Pages can only serve the repository root (`/`) or `/docs` — not `/docs/
 
 ## Before publishing
 
-- The footer states that no licence has been specified yet. Update both languages once a LICENSE file is added.
 - The EZCS Original bank links and the v2.1.0 download only work after those files are on `main` and the release is published.
 
 ## Preview locally

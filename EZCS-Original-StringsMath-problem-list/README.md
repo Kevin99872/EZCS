@@ -84,4 +84,4 @@ python scripts/generate_original_stringsmath_csv.py
 ## 著作權與授權
 
 本題庫所有題目敘述、範例、測試資料與參考解法皆為 EZCS 專案的原創作品，並非改寫或摘錄自任何考試試題或其他題庫。
-授權條款：待作者另行決定（TBD）。在授權條款確定前，請勿將本題庫用於 EZCS 專案以外的再散布。
+授權條款：MIT-NC，可自由使用、修改與分享，但不得作商業用途，詳見 [LICENSE-QUESTION-BANKS.md](../LICENSE-QUESTION-BANKS.md)。

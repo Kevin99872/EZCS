@@ -2869,7 +2869,7 @@ def write_readme(rows, dc):
           "輸出以「忽略空白差異」比對：每行去除頭尾空白、行內連續空白視為單一空白、忽略結尾空行。", "",
           "## 版權與授權", "",
           "本題庫所有題目（題敘、範例、測資與參考解法）皆為 **EZCS 專案原創作品**，非改編或轉載自任何既有考試或題庫。"
-          "授權條款由作者另行決定（待定）。", ""]
+          "授權條款：MIT-NC，可自由使用、修改與分享，但不得作商業用途，詳見 [LICENSE-QUESTION-BANKS.md](../LICENSE-QUESTION-BANKS.md)。", ""]
     with open(os.path.join(OUT_DIR, "README.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(o))
 

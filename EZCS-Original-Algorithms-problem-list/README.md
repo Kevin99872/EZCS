@@ -96,4 +96,4 @@ python scripts/generate_original_algorithms_csv.py
 ## 著作權與授權
 
 本題庫所有題目 (題敘、範例、測資與參考解法) 皆為 EZCS 專案的原創作品，並非改寫自任何檢定或競賽的試題。
-授權條款：待作者另行決定 (TBD)。在授權條款公布之前，請勿將本題庫用於本專案以外的再散布。
+授權條款：MIT-NC，可自由使用、修改與分享，但不得作商業用途，詳見 [LICENSE-QUESTION-BANKS.md](../LICENSE-QUESTION-BANKS.md)。
