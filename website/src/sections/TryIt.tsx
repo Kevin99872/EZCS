@@ -1,23 +1,39 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent } from 'react'
 import { tryIt } from '../content/site'
+import { Editor } from '../Editor'
+import { Icon } from '../Icon'
 import { judge, type Outcome } from '../judge'
 import { useLang } from '../lang'
+import { reducedMotion } from '../motion'
+import { Pane } from '../Pane'
+
+/** 瀏覽器判題幾乎瞬間完成，稍微間隔才看得出是逐筆比對 */
+const CASE_INTERVAL = 150
 
 export function TryIt() {
   const { t } = useLang()
   const [code, setCode] = useState(t(tryIt.starter))
   const [outcomes, setOutcomes] = useState<Outcome[]>([])
   const [status, setStatus] = useState<'idle' | 'running' | 'done'>('idle')
+  const attempt = useRef(0)
 
   const submit = async () => {
     if (status === 'running') return
+    // 判題途中若按了還原或看解答，舊的結果就不再寫入
+    const id = ++attempt.current
+    const interval = reducedMotion() ? 0 : CASE_INTERVAL
     setStatus('running')
     setOutcomes([])
-    await judge(code, tryIt.cases, (_, outcome) => setOutcomes((all) => [...all, outcome]))
-    setStatus('done')
+    await judge(code, tryIt.cases, async (_, outcome) => {
+      if (id !== attempt.current) return
+      setOutcomes((all) => [...all, outcome])
+      if (interval) await new Promise((resolve) => setTimeout(resolve, interval))
+    })
+    if (id === attempt.current) setStatus('done')
   }
 
   const replace = (next: string) => {
+    attempt.current++
     setCode(next)
     setOutcomes([])
     setStatus('idle')
@@ -30,18 +46,16 @@ export function TryIt() {
     }
   }
 
-  const failedAt = outcomes.findIndex((o) => !o.ok)
-  const failed = failedAt >= 0 ? outcomes[failedAt] : undefined
+  const failed = outcomes.some((o) => !o.ok)
   const verdict = status === 'idle' ? 'idle' : status === 'running' ? 'running' : failed ? 'wrong' : 'correct'
 
   return (
     <section id="try">
       <div className="wrap">
-        <h2>{t(tryIt.title)}</h2>
+        <h2 data-reveal="title">{t(tryIt.title)}</h2>
         <p className="intro">{t(tryIt.body)}</p>
-        <div className="sheet">
-          <div className="sheet-question">
-            <p className="question-code">{tryIt.code}</p>
+        <div className="workbench" data-reveal="block">
+          <Pane title={t(tryIt.question)} note={<span className="mono">{tryIt.code}</span>} className="question">
             <h3>{t(tryIt.name)}</h3>
             <p>{t(tryIt.statement)}</p>
             <dl className="sample">
@@ -55,22 +69,13 @@ export function TryIt() {
               </div>
             </dl>
             <p className="fine">{t(tryIt.note)}</p>
-          </div>
+          </Pane>
 
-          <div className="sheet-answer">
-            <label htmlFor="answer">{t(tryIt.editor)}</label>
-            <textarea
-              id="answer"
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              onKeyDown={onKeyDown}
-              spellCheck={false}
-              autoCapitalize="off"
-              autoCorrect="off"
-              rows={6}
-            />
-            <div className="actions">
-              <button type="button" className="button" onClick={submit} aria-disabled={status === 'running'}>
+          <Pane title={<label htmlFor="answer">{t(tryIt.editor)}</label>} className="answer">
+            <Editor id="answer" value={code} onChange={setCode} onKeyDown={onKeyDown} />
+            <div className="run">
+              <button type="button" className="button" onClick={submit} aria-disabled={status === 'running'} aria-keyshortcuts="Control+Enter Meta+Enter">
+                {status === 'running' ? <span className="spinner" aria-hidden="true" /> : <Icon name="play" />}
                 {t(tryIt.submit)}
               </button>
               <button type="button" className="text-button" onClick={() => replace(t(tryIt.starter))}>
@@ -81,41 +86,51 @@ export function TryIt() {
               </button>
             </div>
 
-            <div className="verdict" data-verdict={verdict}>
-              <ol className="marks" aria-label={t(tryIt.caseLabel)}>
-                {tryIt.cases.map((test, index) => {
-                  const outcome = outcomes[index]
-                  return (
-                    <li key={test.input} className="bubble" data-mark={outcome ? (outcome.ok ? 'pass' : 'fail') : 'none'}>
-                      {index + 1}
-                      {outcome && <span className="sr"> {t(outcome.ok ? tryIt.passed : tryIt.failed)}</span>}
-                    </li>
-                  )
-                })}
-              </ol>
-              <div role="status">
-                <p className="verdict-text">{t(tryIt[verdict])}</p>
-                {status === 'done' && failed && (
-                  <dl className="diff">
-                    <div>
-                      <dt>
-                        {t(tryIt.caseLabel)} {failedAt + 1} {t(tryIt.input)}
-                      </dt>
-                      <dd>{tryIt.cases[failedAt].input}</dd>
-                    </div>
-                    <div>
-                      <dt>{t(tryIt.expected)}</dt>
-                      <dd>{tryIt.cases[failedAt].expected}</dd>
-                    </div>
-                    <div>
-                      <dt>{t(tryIt.actual)}</dt>
-                      <dd>{failed.error ? t(tryIt.timeout) : failed.actual || t(tryIt.empty)}</dd>
-                    </div>
-                  </dl>
+            <div className="results" data-verdict={verdict}>
+              <div className="results-head">
+                <p role="status">{t(tryIt[verdict])}</p>
+                {verdict === 'correct' && (
+                  <a className="button download" href="#install">
+                    <Icon name="download" />
+                    {t(tryIt.next)}
+                  </a>
                 )}
               </div>
+              <table aria-label={t(tryIt.results)}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t(tryIt.caseLabel)}</th>
+                    <th scope="col">{t(tryIt.input)}</th>
+                    <th scope="col">{t(tryIt.expected)}</th>
+                    <th scope="col">{t(tryIt.actual)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tryIt.cases.map((test, index) => {
+                    const outcome = outcomes[index]
+                    const state = outcome ? (outcome.ok ? 'pass' : 'fail') : status === 'running' && index === outcomes.length ? 'running' : 'none'
+                    return (
+                      <tr key={test.input} data-state={state}>
+                        <th scope="row">
+                          <span className="case-mark">
+                            {outcome && <Icon name={outcome.ok ? 'check' : 'cross'} />}
+                            {state === 'running' && <span className="spinner" aria-hidden="true" />}
+                          </span>
+                          {index + 1}
+                          {outcome && <span className="sr"> {t(outcome.ok ? tryIt.passed : tryIt.failed)}</span>}
+                        </th>
+                        <td>{test.input}</td>
+                        <td>{test.expected}</td>
+                        <td>
+                          <div>{outcome && (outcome.error ? t(tryIt.timeout) : outcome.actual || t(tryIt.empty))}</div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
             </div>
-          </div>
+          </Pane>
         </div>
       </div>
     </section>

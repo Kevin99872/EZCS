@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { hero } from '../content/site'
 import release from '../content/release.json'
+import { Icon } from '../Icon'
 import { useLang } from '../lang'
+import { reducedMotion } from '../motion'
+import { Pane } from '../Pane'
 
 export function Hero() {
   const { t, file, lang } = useLang()
@@ -10,7 +13,7 @@ export function Hero() {
 
   // 系統設定「減少動態效果」時停在封面，由使用者決定要不要播放
   useEffect(() => {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.current?.play().catch(() => {})
+    if (!reducedMotion()) video.current?.play().catch(() => {})
   }, [])
 
   const toggle = () => {
@@ -21,26 +24,29 @@ export function Hero() {
   }
 
   return (
-    <div className="hero">
+    <section id="home">
       <div className="wrap">
         <h1>
-          {hero.title[lang].map((part) => (
-            <span key={part}>{part}</span>
+          {hero.title[lang].map((part, index, parts) => (
+            <span key={part}>
+              {part}
+              {/* 游標放在最後一段裡，才不會單獨折到下一行 */}
+              {index === parts.length - 1 && <i className="caret" aria-hidden="true" />}
+            </span>
           ))}
         </h1>
-        <div className="hero-side">
-          <p>{t(hero.body)}</p>
-          <div className="actions">
-            <a className="button" href="#install">
-              {t(hero.download)} EZCS {release.version}
-            </a>
-            <a className="button quiet" href="#guide">
-              {t(hero.watch)}
-            </a>
-          </div>
+        <p className="intro">{t(hero.body)}</p>
+        <div className="actions">
+          <a className="button" href="#try">
+            <Icon name="play" />
+            {t(hero.try)}
+          </a>
+          <a className="button quiet" href="#guide">
+            {t(hero.watch)}
+          </a>
           <p className="fine">{t(hero.platforms)}</p>
         </div>
-        <div className="screen hero-screen">
+        <Pane title={t(hero.pane)} note={<span>EZCS {release.version}</span>} className="hero-pane">
           <video
             ref={video}
             src={file(`media/hero.${lang}.mp4`)}
@@ -56,12 +62,10 @@ export function Hero() {
             onPause={() => setPlaying(false)}
           />
           <button type="button" className="hero-toggle" onClick={toggle} aria-label={t(playing ? hero.pause : hero.play)}>
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-              <path d={playing ? 'M4 3h3v10H4zM9 3h3v10H9z' : 'M5 3l8 5-8 5z'} fill="currentColor" />
-            </svg>
+            <Icon name={playing ? 'pause' : 'play'} />
           </button>
-        </div>
+        </Pane>
       </div>
-    </div>
+    </section>
   )
 }

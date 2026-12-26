@@ -46,13 +46,13 @@ function run(url: string, code: string, input: string) {
 export async function judge(
   code: string,
   cases: { input: string; expected: string }[],
-  onCase: (index: number, outcome: Outcome) => void,
+  onCase: (index: number, outcome: Outcome) => void | Promise<void>,
 ) {
   const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }))
   try {
     for (const [index, test] of cases.entries()) {
       const result = await run(url, code, test.input)
-      onCase(index, { ...result, ok: !result.error && normalize(result.actual) === normalize(test.expected) })
+      await onCase(index, { ...result, ok: !result.error && normalize(result.actual) === normalize(test.expected) })
       // 無窮迴圈會讓每一筆都逾時，不必讓使用者等完
       if (result.error) break
     }

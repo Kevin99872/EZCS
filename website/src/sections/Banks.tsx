@@ -1,15 +1,17 @@
+import type { CSSProperties } from 'react'
 import { banks, banksText, REPO } from '../content/site'
 import { CopyButton } from '../CopyButton'
 import { useLang } from '../lang'
+import { order } from '../motion'
 
 export function Banks() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   return (
     <section id="banks">
       <div className="wrap">
-        <h2>{t(banksText.title)}</h2>
+        <h2 data-reveal="title">{t(banksText.title)}</h2>
         <p className="intro">{t(banksText.body)}</p>
-        <table className="banks">
+        <table className="banks" data-reveal="rows">
           <thead>
             <tr>
               <th scope="col">{t(banksText.bank)}</th>
@@ -20,12 +22,15 @@ export function Banks() {
             </tr>
           </thead>
           <tbody>
-            {banks.map((bank) => {
+            {banks.map((bank, index) => {
               const url = `${REPO}/raw/main/${bank.dir}/${bank.file}`
               const name = t(bank.name)
               return (
-                <tr key={bank.file}>
-                  <th scope="row">{name}</th>
+                <tr key={bank.file} style={order(index)}>
+                  <th scope="row">
+                    {name}
+                    <span className="ticks" style={{ '--n': Math.round(bank.count / 10) } as CSSProperties} aria-hidden="true" />
+                  </th>
                   <td className="number">{bank.count}</td>
                   <td>
                     <div className="bank-actions">
@@ -44,7 +49,7 @@ export function Banks() {
           </tbody>
         </table>
         <p className="fine">
-          {t(banksText.own)} {t(banksText.disclaimer)}
+          {[banksText.scale, banksText.own, banksText.disclaimer].map(t).join(lang === 'zh' ? '' : ' ')}
         </p>
       </div>
     </section>

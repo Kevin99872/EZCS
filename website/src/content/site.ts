@@ -23,12 +23,16 @@ export const meta = {
   },
 }
 
-export const nav: { href: string; label: Text }[] = [
-  { href: '#try', label: { zh: '試寫一題', en: 'Try a question' } },
-  { href: '#guide', label: { zh: '操作影片', en: 'Video guides' } },
-  { href: '#banks', label: { zh: '題庫', en: 'Question banks' } },
-  { href: '#install', label: { zh: '安裝', en: 'Install' } },
-  { href: '#source', label: { zh: '原始碼', en: 'Source' } },
+/** 側欄的檔案樹；ext 是模仿副檔名的標籤，顏色在 styles.css 的 [data-ext] */
+export const nav: { href: string; label: Text; ext: string }[] = [
+  { href: '#home', ext: 'MD', label: { zh: '首頁', en: 'Home' } },
+  { href: '#try', ext: 'JS', label: { zh: '試寫一題', en: 'Try a question' } },
+  { href: '#guide', ext: 'MP4', label: { zh: '操作影片', en: 'Video guides' } },
+  { href: '#features', ext: 'EXE', label: { zh: '功能', en: 'Features' } },
+  { href: '#banks', ext: 'CSV', label: { zh: '題庫', en: 'Question banks' } },
+  { href: '#install', ext: 'MSI', label: { zh: '安裝', en: 'Install' } },
+  { href: '#source', ext: 'C#', label: { zh: '原始碼', en: 'Source' } },
+  { href: '#faq', ext: 'MD', label: { zh: '常見問題', en: 'FAQ' } },
 ]
 
 export const hero = {
@@ -42,6 +46,8 @@ export const hero = {
     en: 'EZCS is a free desktop app for practising TQC+, CPE, APCS and Taiwan’s software design skill tests. Write your answer, press submit, and it runs your code on your machine against every test case.',
   },
   download: { zh: '下載', en: 'Download' },
+  try: { zh: '試寫一題', en: 'Try a question' },
+  pane: { zh: '作答畫面', en: 'Exam screen' },
   watch: { zh: '看操作影片', en: 'Watch the guides' },
   platforms: {
     zh: 'Windows、macOS、Linux 都有安裝檔，不用註冊帳號',
@@ -67,6 +73,9 @@ export const tryIt = {
     zh: '給你一個整數攝氏溫度 C，請用 F = C × 9 / 5 + 32 換算成華氏溫度，並顯示到小數點後 1 位。',
     en: 'Given an integer temperature C in Celsius, convert it with F = C × 9 / 5 + 32 and print it to 1 decimal place.',
   },
+  question: { zh: '題目', en: 'Question' },
+  results: { zh: '測試結果', en: 'Test results' },
+  next: { zh: '下載 EZCS，繼續練習', en: 'Download EZCS and keep going' },
   sampleIn: { zh: '範例輸入', en: 'Sample input' },
   sampleOut: { zh: '範例輸出', en: 'Sample output' },
   editor: { zh: '你的 JavaScript 程式', en: 'Your JavaScript' },
@@ -171,6 +180,7 @@ export const features = {
       zh: '題庫和作答紀錄都存在你的電腦，沒有帳號，也不會上傳。只有從網址載入題庫、下載模型、檢查新版本或使用雲端 AI 時才會連線。',
       en: 'Question banks and your answers stay on your computer. There is no account and nothing is uploaded. It goes online only to load a bank from a URL, download a model, check for updates or use a cloud AI service.',
     },
+    pane: { zh: '已載入題庫', en: 'Loaded Banks' },
     alt: { zh: '已載入題庫頁面，顯示題數、作答數與正確率', en: 'Loaded Banks page showing question count, attempts and accuracy' },
   },
   ai: {
@@ -179,6 +189,7 @@ export const features = {
       zh: 'AI 助教知道題目、你的程式和判題輸出。可以用 Ollama 在本機免費執行，也可以填入 OpenAI、Claude 或其他相容服務的 API Key。',
       en: 'The AI tutor can see the question, your code and the judge output. Run it free on your own machine with Ollama, or add an API key for OpenAI, Claude or a compatible service.',
     },
+    pane: { zh: '本機 AI', en: 'Local AI' },
     alt: { zh: '本機 AI 頁面，可以下載與管理模型', en: 'Local AI page for downloading and managing models' },
   },
 }
@@ -210,6 +221,7 @@ export const banksText = {
   copyFailed: { zh: '無法複製，請改用下載', en: 'Could not copy. Use Download instead' },
   file: { zh: '下載 CSV', en: 'Download CSV' },
   browse: { zh: '瀏覽題目', en: 'Browse' },
+  scale: { zh: '題庫名稱下面的短線，每 10 題一段。', en: 'Each mark under a bank’s name is about 10 questions.' },
   own: {
     zh: '你也可以用 CSV、XLS 或 XLSX 匯入自己的題目，匯入頁提供範本。',
     en: 'You can also import your own questions from CSV, XLS or XLSX. The Import page has a template.',
@@ -315,6 +327,7 @@ export const source = {
   },
   build: { zh: '從原始碼執行（需要 .NET 10 SDK）', en: 'Run from source (needs the .NET 10 SDK)' },
   commands: 'git clone https://github.com/Kevin99872/EZCS.git\ncd EZCS/desktop/B3\ndotnet run',
+  terminal: { zh: '終端機', en: 'Terminal' },
   copy: { zh: '複製指令', en: 'Copy commands' },
   actions: [
     { href: links.repo, label: { zh: '看原始碼', en: 'View the source' }, note: { zh: '程式、題庫與打包腳本', en: 'App, question banks and packaging scripts' } },
@@ -375,5 +388,9 @@ export const ui = {
   navLabel: { zh: '主選單', en: 'Main' },
   switchTo: { zh: 'English', en: '繁體中文' },
   copied: { zh: '已複製', en: 'Copied' },
+  free: { zh: '免費，不用註冊帳號', en: 'Free, no account needed' },
+  downloadFor: { zh: '下載 {os} 版', en: 'Download for {os}' },
+  // 手機與平板不能安裝，改說明這是電腦程式
+  downloadDesktop: { zh: '下載電腦版', en: 'Get the desktop app' },
   footer: { zh: '獻給寧願動手練習的人。', en: 'Made for people who would rather practise.' },
 }

@@ -1,4 +1,4 @@
-Copyright 2025 The Chiron GoRound TC Project Authors (https://github.com/chiron-fonts/chiron-go-round-tc)
+© 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Noto Sans TC: https://github.com/google/fonts/tree/main/ofl/notosanstc
 
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.

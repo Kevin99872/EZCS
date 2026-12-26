@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { guide, type GuideId, type Lang } from '../content/site'
 import mediaJson from '../content/media.json'
 import { useLang } from '../lang'
@@ -18,6 +18,11 @@ export function Guide() {
   const item = guide.items[selected]
   const clip = media[item.id][lang]
   const current = clip.chapters.findLastIndex((chapter) => time >= chapter.t - 0.05)
+
+  // 目前章節播放到的比例
+  const start = clip.chapters[current]?.t ?? 0
+  const end = clip.chapters[current + 1]?.t ?? clip.duration
+  const played = Math.min(1, Math.max(0, (time - start) / (end - start)))
 
   const select = (index: number) => {
     setSelected(index)
@@ -44,9 +49,9 @@ export function Guide() {
   return (
     <section id="guide">
       <div className="wrap">
-        <h2>{t(guide.title)}</h2>
+        <h2 data-reveal="title">{t(guide.title)}</h2>
         <p className="intro">{t(guide.body)}</p>
-        <div className="guide">
+        <div className="pane guide" data-reveal="block">
           <div className="guide-tabs" role="tablist" aria-label={t(guide.title)} onKeyDown={onKeyDown}>
             {guide.items.map((entry, index) => (
               <button
@@ -69,7 +74,7 @@ export function Guide() {
           </div>
 
           <div className="guide-panel" role="tabpanel" id="guide-panel" aria-labelledby={`guide-tab-${item.id}`}>
-            <div className="screen">
+            <div className="guide-screen">
               {/* key 讓切換影片時整個元素重建，字幕軌才會跟著換 */}
               <video
                 key={item.id}
@@ -93,7 +98,7 @@ export function Guide() {
                 />
               </video>
             </div>
-            <div className="guide-notes">
+            <div className="guide-notes" key={item.id}>
               <div>
                 <p>{t(item.body)}</p>
                 {item.note && <p className="fine">{t(item.note)}</p>}
@@ -101,7 +106,12 @@ export function Guide() {
               <ol className="chapters" aria-label={t(guide.chapters)}>
                 {clip.chapters.map((chapter, index) => (
                   <li key={chapter.t}>
-                    <button type="button" onClick={() => jump(chapter.t)} aria-current={index === current ? 'step' : undefined}>
+                    <button
+                      type="button"
+                      onClick={() => jump(chapter.t)}
+                      aria-current={index === current ? 'step' : undefined}
+                      style={index === current ? ({ '--played': played } as CSSProperties) : undefined}
+                    >
                       <time>{clock(chapter.t)}</time>
                       {chapter.title}
                     </button>

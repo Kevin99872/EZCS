@@ -24,9 +24,12 @@ npm run check     # 型別檢查，並核對題數、下載檔、影片與字型
 | 影片、字幕、截圖 | `public/media/`，重錄方式見 `recorder/README.md` |
 | 影片章節 | `src/content/media.json` |
 | 社群預覽圖 | `public/og.*.png`，由 `scripts/make-og.py` 產生 |
-| 顏色與版面 | `src/styles.css` |
+| 顏色與版面 | `src/styles.css`；外框 (檔案樹、分頁、狀態列) 在 `src/App.tsx` |
+| 動態效果 | `src/motion.css`；捲動進場與目前段落的偵測在 `src/motion.ts` |
 
-改了文案後若 `npm run check` 顯示標題字型缺字，下載 [ChironGoRoundTC[wght].ttf](https://github.com/google/fonts/tree/main/ofl/chirongoroundtc) 再執行：
+要讓新的區塊捲動進場，在元素加上 `data-reveal`：`title` 標題、`block` 整塊、`scan` 截圖、`marks` 語言清單、`rows` 表格列。使用者的系統設定為「減少動態效果」時，全部直接顯示。
+
+改了文案後若 `npm run check` 顯示標題字型缺字，下載 [NotoSansTC[wght].ttf](https://github.com/google/fonts/tree/main/ofl/notosanstc) 再執行：
 
 ```bash
 npm run font -- <字型檔路徑>
@@ -53,5 +56,5 @@ npm run font -- <字型檔路徑>
 
 ## 字型授權
 
-- 標題：Chiron GoRound TC (子集)，SIL OFL 1.1，見 `src/fonts/OFL-ChironGoRoundTC.txt`
+- 標題：Noto Sans TC (子集)，SIL OFL 1.1，見 `src/fonts/OFL-NotoSansTC.txt`
 - 程式碼：Cascadia Code，SIL OFL 1.1，由 `@fontsource/cascadia-code` 提供

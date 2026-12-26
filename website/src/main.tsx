@@ -1,6 +1,7 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { App } from './App'
 import './styles.css'
+import './motion.css'
 
 const container = document.getElementById('root')!
 const lang = /\/en\/(index\.html)?$/.test(location.pathname) ? 'en' : 'zh'

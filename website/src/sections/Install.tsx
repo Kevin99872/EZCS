@@ -1,22 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { install, links, source, type Os } from '../content/site'
 import release from '../content/release.json'
+import { Commands } from '../Commands'
 import { CopyButton } from '../CopyButton'
+import { useDevice } from '../device'
+import { Icon } from '../Icon'
+import { Pane } from '../Pane'
 import { useLang } from '../lang'
 
 const asset = (match: string) => release.assets.find((a) => a.name.endsWith(match))
 
-function detectOs(): Os {
-  const agent = navigator.userAgent
-  if (/Mac/i.test(agent)) return 'macos'
-  if (/Linux|X11/i.test(agent) && !/Android/i.test(agent)) return 'linux'
-  return 'windows'
-}
-
 export function Install() {
   const { t, lang } = useLang()
-  const [selected, setSelected] = useState<Os>('windows')
-  useEffect(() => setSelected(detectOs()), [])
+  const device = useDevice()
+  const [picked, setPicked] = useState<Os>()
+  const selected = picked ?? device?.os ?? 'windows'
 
   const os = install.os.find((entry) => entry.id === selected)!
   const command = os.command?.replace('{deb}', asset('amd64.deb')?.name ?? 'ezcs_amd64.deb')
@@ -25,7 +23,7 @@ export function Install() {
   return (
     <section id="install">
       <div className="wrap">
-        <h2>
+        <h2 data-reveal="title">
           {t(install.title)} EZCS {release.version}
         </h2>
         <p className="intro">{t(install.body)}</p>
@@ -34,14 +32,14 @@ export function Install() {
           <legend className="sr">{t(install.osLabel)}</legend>
           {install.os.map((entry) => (
             <label key={entry.id}>
-              <input type="radio" name="os" value={entry.id} checked={entry.id === selected} onChange={() => setSelected(entry.id)} />
-              <span className="bubble dot" data-mark={entry.id === selected ? 'ink' : 'none'} />
-              {entry.name}
+              <input type="radio" name="os" value={entry.id} checked={entry.id === selected} onChange={() => setPicked(entry.id)} />
+              <span>{entry.name}</span>
             </label>
           ))}
         </fieldset>
 
-        <div className="install">
+        {/* key 讓切換作業系統時重播進場效果 */}
+        <div className="install split" key={os.id}>
           <div>
             <p>{t(os.requires)}</p>
             <ul className="files">
@@ -49,7 +47,8 @@ export function Install() {
                 const found = asset(entry.match)
                 return (
                   <li key={entry.match}>
-                    <a className={index === 0 || os.id !== 'windows' ? 'button' : 'button quiet'} href={found?.url ?? links.releases}>
+                    <a className={index === 0 || os.id !== 'windows' ? 'button download' : 'button download quiet'} href={found?.url ?? links.releases}>
+                      <Icon name="download" />
                       {t(entry.label)}
                     </a>
                     {found && <span>{Math.round(found.size / 1e6)} MB</span>}
@@ -65,12 +64,9 @@ export function Install() {
               ))}
             </ol>
             {command && (
-              <div className="command">
-                <pre className="code">
-                  <code>{command}</code>
-                </pre>
-                <CopyButton text={command} label={t(source.copy)} />
-              </div>
+              <Pane title={t(source.terminal)} className="terminal" note={<CopyButton text={command} label={t(source.copy)} />}>
+                <Commands text={command} />
+              </Pane>
             )}
           </div>
         </div>

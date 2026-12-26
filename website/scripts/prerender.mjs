@@ -77,10 +77,11 @@ await writeFile(
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
     <title>找不到頁面｜EZCS</title>
     <style>
-      body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 1.5rem; font: 1.0625rem/1.75 system-ui, "Microsoft JhengHei UI", sans-serif; color: #14183a; background: #fff }
-      h1 { margin: 0; font-size: 2rem } a { color: #2b3ac4 }
+      body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 1.5rem; font: 1rem/1.75 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei UI", system-ui, sans-serif; color: light-dark(#1b2230, #e2e6ee); background: light-dark(#fff, #20252e) }
+      h1 { margin: 0; font-size: 2rem } a { color: light-dark(#2b3ac4, #a5b0ff) }
     </style>
   </head>
   <body>

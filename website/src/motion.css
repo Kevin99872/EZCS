@@ -1,0 +1,251 @@
+/* 所有動態效果都在這裡，並限定在「螢幕」且「未要求減少動態」時才生效。
+   拿掉這個檔案，網站的內容與功能都不受影響 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  }
+
+  /* 狀態列的閱讀進度 */
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      display: block;
+      flex: 0 1 9rem;
+      min-width: 0;
+      height: 6px;
+      overflow: hidden;
+      border-radius: 3px;
+      background: rgb(255 255 255 / 0.3);
+    }
+    .progress::before {
+      content: '';
+      display: block;
+      height: 100%;
+      background: #fff;
+      transform-origin: left;
+      animation: grow linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* 手機的底部列有進度條時，下載按鈕讓出左側 */
+  @supports (animation-timeline: scroll()) {
+    .status {
+      padding-left: 1.1rem;
+    }
+    .status-download {
+      flex: none;
+    }
+  }
+
+  /* 首屏：標題像逐段打字出現，游標閃五次後停住 */
+  h1 span {
+    animation: type 0.3s steps(5) backwards;
+  }
+  h1 span:nth-child(2) {
+    animation-delay: 0.3s;
+  }
+  h1 span:nth-child(3) {
+    animation-delay: 0.6s;
+  }
+  .caret {
+    animation: blink 0.9s steps(1) 5;
+  }
+  .hero-pane {
+    animation: settle 0.8s var(--ease) backwards;
+  }
+
+  /* 捲動進場，狀態由 motion.ts 的 useReveal 設定 */
+  [data-reveal='title'][data-motion='wait'] {
+    clip-path: inset(0 100% 0 0);
+  }
+  [data-reveal='title'][data-motion='in'] {
+    animation: type 0.5s steps(12) backwards;
+  }
+  [data-reveal='block'][data-motion='wait'] {
+    opacity: 0;
+    transform: translateY(1.75rem);
+  }
+  [data-reveal='block'][data-motion='in'] {
+    transition:
+      opacity 0.45s ease-out,
+      transform 0.6s var(--ease);
+  }
+  /* 截圖由上往下載入 */
+  [data-reveal='scan'] .pane {
+    clip-path: inset(0);
+  }
+  [data-reveal='scan'][data-motion='wait'] .pane {
+    clip-path: inset(0 0 100%);
+  }
+  [data-reveal='scan'][data-motion='in'] .pane {
+    transition: clip-path 0.9s var(--ease);
+  }
+  /* 語言清單：可自動安裝的逐一打勾 */
+  [data-reveal='marks'][data-motion='wait'] li {
+    background: transparent;
+  }
+  [data-reveal='marks'][data-motion='wait'] .icon {
+    transform: scale(0);
+  }
+  [data-reveal='marks'][data-motion='in'] li,
+  [data-reveal='marks'][data-motion='in'] .icon {
+    transition:
+      background 0.25s,
+      transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  [data-reveal='marks'][data-motion='in'] li,
+  [data-reveal='marks'][data-motion='in'] li .icon {
+    transition-delay: calc(0.25s + var(--i) * 0.15s);
+  }
+  /* 題庫：逐列載入，刻度由左往右長出 */
+  [data-reveal='rows'][data-motion='wait'] tbody tr {
+    opacity: 0;
+  }
+  [data-reveal='rows'][data-motion='in'] tbody tr {
+    transition: opacity 0.3s ease-out calc(var(--i) * 0.045s);
+  }
+  [data-reveal='rows'][data-motion='wait'] .ticks {
+    clip-path: inset(0 100% 0 0);
+  }
+  [data-reveal='rows'][data-motion='in'] .ticks {
+    transition: clip-path 0.9s var(--ease) calc(0.15s + var(--i) * 0.045s);
+  }
+
+  /* 導覽 */
+  .tree a,
+  .lang,
+  .status-download {
+    transition: background-color 0.15s;
+  }
+  .tree a::before,
+  .guide-tabs button::before {
+    transition: transform 0.3s var(--ease);
+  }
+  .tab {
+    animation: fade 0.25s ease-out;
+  }
+
+  /* 按鈕 */
+  .button,
+  .copy,
+  .text-button,
+  .guide-tabs button,
+  .chapters button,
+  .hero-toggle {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s,
+      transform 0.15s;
+  }
+  .button:not([aria-disabled='true']):active,
+  .copy:active,
+  .hero-toggle:active {
+    transform: scale(0.97);
+  }
+  .status-download .icon,
+  .button.download .icon {
+    transition: transform 0.2s var(--ease);
+  }
+  .status-download:hover .icon,
+  .button.download:hover .icon {
+    transform: translateY(2px);
+  }
+  .spinner {
+    animation: spin 0.7s linear infinite;
+  }
+
+  /* 試寫一題：逐筆亮出結果 */
+  .case-mark .icon {
+    animation: pop 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  [data-state='pass'],
+  [data-state='fail'] {
+    animation: flash 0.6s ease-out;
+  }
+  .results-head {
+    transition: background-color 0.25s;
+  }
+  .results-head .button {
+    animation: appear 0.35s var(--ease);
+  }
+
+  .guide-screen video {
+    animation: fade 0.35s ease-out;
+  }
+  .guide-notes,
+  .install {
+    animation: appear 0.35s var(--ease);
+  }
+  .chapters button[aria-current]::after {
+    transition: transform 0.25s linear;
+  }
+
+  /* 常見問題：像展開程式碼區塊 */
+  summary::before {
+    transition: transform 0.25s var(--ease);
+  }
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.3s var(--ease),
+      content-visibility 0.3s allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes settle {
+  from {
+    transform: translateY(2rem);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes flash {
+  from {
+    background: var(--blue-tint);
+  }
+}
