@@ -20,7 +20,6 @@ public partial class BankViewModel : ViewModelBase, IDisposable
 {
     private readonly ExamDbContext _dbContext = new();
     private readonly ProblemRepository _problemRepo;
-    private readonly UserSubmissionRepository _submissionRepo;
     private readonly ProblemImportService _importService = new();
     private MainWindowViewModel? _mainViewModel;
     private bool _isDisposed;
@@ -73,7 +72,6 @@ public partial class BankViewModel : ViewModelBase, IDisposable
     public BankViewModel()
     {
         _problemRepo = new ProblemRepository(_dbContext);
-        _submissionRepo = new UserSubmissionRepository(_dbContext);
         Banks = new ObservableCollection<BankItem>();
 
         _ = LoadAsync();
@@ -182,14 +180,19 @@ public partial class BankViewModel : ViewModelBase, IDisposable
     private async Task LoadAsync()
     {
         List<Problem> problems;
-        List<UserSubmission> submissions;
+        (int Total, int Correct) answers;
         Dictionary<string, int> progress;
         await _dbGate.WaitAsync();
         try
         {
-            problems = await _problemRepo.GetAllAsync();
-            submissions = await _submissionRepo.GetAllAsync();
-            progress = await _problemRepo.GetProgressByExamTypeAsync();
+            (problems, answers, progress) = await ExamDbContext.QueryAsync(async db =>
+            {
+                var problemRepo = new ProblemRepository(db);
+                // 依建立順序排列，題庫清單的順序即匯入順序
+                return ((await problemRepo.GetAllSummaryAsync()).OrderBy(p => p.ProblemId).ToList(),
+                    await new UserSubmissionRepository(db).GetAnswerCountsAsync(),
+                    await problemRepo.GetProgressByExamTypeAsync());
+            });
         }
         catch (Exception ex)
         {
@@ -210,10 +213,8 @@ public partial class BankViewModel : ViewModelBase, IDisposable
         TotalQuestionCount = problems.Count;
         HasNoBanks = problems.Count == 0;
         LoadedBankCount = problems.Select(p => p.ExamType).Distinct().Count();
-        AnsweredQuestionCount = submissions.Count;
-        AccuracyPercent = submissions.Count == 0
-            ? 0
-            : (int)Math.Round(submissions.Count(s => s.IsCorrect) * 100.0 / submissions.Count);
+        AnsweredQuestionCount = answers.Total;
+        AccuracyPercent = answers.Total == 0 ? 0 : (int)Math.Round(answers.Correct * 100.0 / answers.Total);
         StatusMessage = HasNoBanks
             ? LocalizationService.T("NoBanksTitle")
             : string.Format(LocalizationService.T("BankLoadedFmt"), TotalQuestionCount);

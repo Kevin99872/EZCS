@@ -21,6 +21,7 @@ MIT / Apache-2.0 / BSD 要求在散布（含二進位）時保留版權與授權
 | CommunityToolkit.Mvvm | 8.4.1 | MIT | |
 | NPOI | 2.8.2 | 套件宣告 `OSMFEULA.txt`（Open Source Maintenance Fee Agreement）；原始碼為 Apache-2.0 | 重要，見第 2 節 |
 | System.Security.Cryptography.Xml | 11.0.1 | MIT | 覆寫 NPOI 的舊版相依 |
+| System.Security.Cryptography.ProtectedData | 10.0.16 | MIT | 在 Windows 上加密 API Key |
 | Microsoft.Extensions.Caching.Memory | 10.0.11 | MIT | |
 | Microsoft.EntityFrameworkCore | 10.0.11 | MIT | |
 | Microsoft.EntityFrameworkCore.Sqlite | 10.0.11 | MIT | |

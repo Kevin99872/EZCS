@@ -37,6 +37,13 @@ public class UserSubmissionRepository
             .ToListAsync();
     }
 
+    /// <summary>作答次數與其中正確的次數 (只計數，不載入程式碼與輸出)</summary>
+    public async Task<(int Total, int Correct)> GetAnswerCountsAsync()
+    {
+        var total = await _context.UserSubmissions.CountAsync();
+        return (total, await _context.UserSubmissions.CountAsync(s => s.IsCorrect));
+    }
+
     /// <summary>取得指定題目的所有提交記錄 用於統計</summary>
     public async Task<List<UserSubmission>> GetByProblemIdAsync(int problemId)
     {

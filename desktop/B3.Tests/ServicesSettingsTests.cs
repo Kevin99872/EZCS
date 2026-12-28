@@ -75,6 +75,50 @@ public sealed class ServicesSettingsTests : IDisposable
     }
 
     [Fact]
+    public void ApiKeys_AreNotStoredAsPlainText_OnWindows()
+    {
+        _service.Save(new AppSettings
+        {
+            OpenAiApiKey = FakeKey, ClaudeApiKey = FakeKey + "-c", CustomAiProviders = { new CustomAiProvider { ApiKey = FakeKey + "-x" } }
+        });
+
+        Assert.Equal(!OperatingSystem.IsWindows(), File.ReadAllText(_service.SettingsPath).Contains(FakeKey));
+        var loaded = _service.Load();
+        Assert.Equal((FakeKey, FakeKey + "-c", FakeKey + "-x"), (loaded.OpenAiApiKey, loaded.ClaudeApiKey, loaded.CustomAiProviders[0].ApiKey));
+    }
+
+    [Fact]
+    public void PlainTextKeysFromOlderVersions_StillWork_AndAreEncryptedOnLoad()
+    {
+        File.WriteAllText(_service.SettingsPath, JsonSerializer.Serialize(new AppSettings
+        {
+            FontSize = 17, OpenAiApiKey = FakeKey, CustomAiProviders = { new CustomAiProvider { Id = "a", ApiKey = FakeKey } }
+        }));
+
+        for (var i = 0; i < 2; i++)
+        {
+            var settings = _service.Load();
+            Assert.Equal((17, FakeKey, FakeKey), (settings.FontSize, settings.OpenAiApiKey, settings.CustomAiProviders[0].ApiKey));
+            Assert.Equal(!OperatingSystem.IsWindows(), File.ReadAllText(_service.SettingsPath).Contains(FakeKey));
+        }
+
+        Assert.False(File.Exists(BackupPath));
+    }
+
+    [Theory]
+    [InlineData("dpapi:AAAA")]
+    [InlineData("dpapi:不是 base64")]
+    public void UnreadableKey_IsTreatedAsEmpty_AndKeepsOtherSettings(string stored)
+    {
+        // 從其他電腦或帳號複製過來的設定檔
+        var text = $"{{\"OpenAiApiKey\": \"{stored}\", \"FontSize\": 21}}";
+        File.WriteAllText(_service.SettingsPath, text);
+        var settings = _service.Load();
+        Assert.Equal((string.Empty, 21), (settings.OpenAiApiKey, settings.FontSize));
+        Assert.Equal(text, File.ReadAllText(_service.SettingsPath)); // 只是讀取，不可改掉原檔
+    }
+
+    [Fact]
     public void PartialFile_KeepsKnownValues_AndDefaultsTheRest()
     {
         File.WriteAllText(_service.SettingsPath, "{\"FontSize\": 22, \"未知欄位\": [1,2], \"QuestionsPerExam\": 5}");

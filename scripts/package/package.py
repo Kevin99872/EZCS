@@ -81,6 +81,8 @@ def publish(rid: str, version: str, no_publish: bool) -> Path:
 
     args = ["dotnet", "publish", PROJECT, "-c", "Release", "-r", rid, "--self-contained", "true", "-o", stage,
             "-p:PublishSingleFile=false", "-p:PublishTrimmed=false", "-p:DebugType=none", "-p:DebugSymbols=false",
+            # 預先編譯成機器碼：安裝檔較大，但不必在每次啟動時即時編譯，開啟時間約少一半
+            "-p:PublishReadyToRun=true",
             f"-p:Version={version}"]
     if rid.startswith("linux"):
         # 不依賴系統的 ICU 函式庫，Linux 發行版沒裝 libicu 也能啟動 (介面語言由程式自己處理，不受影響)

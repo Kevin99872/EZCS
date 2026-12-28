@@ -133,4 +133,25 @@ public class UiLocalizationTests
         window.Descendants<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text ?? string.Empty)
             .Concat(window.Descendants<TextBox>().Where(t => t.IsEffectivelyVisible).SelectMany(t => new[] { t.PlaceholderText ?? string.Empty, t.Text ?? string.Empty }))
             .Where(t => t.Length > 0);
+
+    [Fact]
+    public Task Judge_messages_and_auto_created_cards_follow_the_language() => UiHost.Run(async () =>
+    {
+        using var judge = new B3.Services.CodeJudgeService(() => new B3.Models.AppSettings { PythonPath = "no-such-python-b3" });
+        UiHost.AddProblem("P1", "MyBank");
+        foreach (var (language, cannotStart, unsupported, card) in new[]
+        {
+            ("en-US", "Could not start the Python runtime", "Unsupported language", "Created automatically from the imported bank \"MyBank\"."),
+            ("zh-TW", "無法啟動 Python 執行環境", "不支援的語言", "由匯入的題庫「MyBank」自動建立。")
+        })
+        {
+            UiHost.ApplySettings(s => s.UiLanguage = language);
+            Assert.StartsWith(cannotStart, await judge.ExecuteAsync("Python", "print(1)", ""));
+            Assert.Equal(unsupported, await judge.ExecuteAsync("Brainfuck", "", ""));
+
+            var home = new HomeViewModel();
+            await home.LoadCardsCommand.ExecuteAsync(null);
+            Assert.Equal(card, Assert.Single(home.AllCards).Description);
+        }
+    });
 }

@@ -21,22 +21,9 @@ sealed class Program
             e.SetObserved();
         };
 
-        // 同步初始化資料庫；失敗時不進入主畫面，改開啟錯誤視窗說明位置與原因
-        try
-        {
-            LoggerService.Log("應用啟動...");
-            ExamDbContext.Initialize();
-            ExamCatalogDbContext.Initialize();
-            // 資料庫預設留空：不再自動匯入題庫，使用者到「題庫」或「匯入」頁自行匯入
-            LoggerService.Log("資料庫初始化完成");
-        }
-        catch (Exception ex)
-        {
-            LoggerService.LogError("數據庫初始化失敗", ex);
-            // 圖形介面的使用者看不到 stderr，只輸出文字會像是程式打不開
-            Console.Error.WriteLine($"[FATAL] 資料庫初始化失敗，應用終止。\n{ex.Message}");
-            App.StartupError = ex;
-        }
+        LoggerService.Log("應用啟動...");
+        // 資料庫與介面框架的初始化互不相依，同時進行以縮短啟動時間；App 在建立主視窗前會等它完成
+        App.DatabaseReady = System.Threading.Tasks.Task.Run(InitializeDatabase);
 
         try
         {
@@ -53,6 +40,25 @@ sealed class Program
         {
             LoggerService.LogError("應用啟動失敗", ex);
             throw;
+        }
+    }
+
+    /// <summary>初始化資料庫；失敗時不進入主畫面，改開啟錯誤視窗說明位置與原因</summary>
+    private static void InitializeDatabase()
+    {
+        try
+        {
+            ExamDbContext.Initialize();
+            ExamCatalogDbContext.Initialize();
+            // 資料庫預設留空：不再自動匯入題庫，使用者到「題庫」或「匯入」頁自行匯入
+            LoggerService.Log("資料庫初始化完成");
+        }
+        catch (Exception ex)
+        {
+            LoggerService.LogError("數據庫初始化失敗", ex);
+            // 圖形介面的使用者看不到 stderr，只輸出文字會像是程式打不開
+            Console.Error.WriteLine($"[FATAL] 資料庫初始化失敗，應用終止。\n{ex.Message}");
+            App.StartupError = ex;
         }
     }
 

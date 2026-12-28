@@ -316,6 +316,30 @@ public class ViewModelExamTests
     });
 
     [Fact]
+    public Task Leaving_or_starting_twice_while_the_bank_loads_is_safe() => UiHost.Run(async () =>
+    {
+        UiHost.AddProblem("P1");
+        var left = new ExamViewModel();
+        var start = left.StartExamAsync(10, "TEST", 1);
+        left.Dispose();
+        await start;
+        Assert.False(left.IsExamActive);
+
+        var exam = new ExamViewModel();
+        await Task.WhenAll(exam.StartExamAsync(10, "TEST", 1), exam.StartExamAsync(10, "TEST", 1));
+        Assert.True(exam.IsExamActive);
+        Assert.Equal((1, 1), (exam.CurrentProblemNumber, exam.TotalProblems));
+        exam.Dispose();
+
+        // 沒有題庫時要回到可以重新設定的狀態，不可停在準備中
+        var empty = new ExamViewModel { EditableExamType = "NONE", EditableQuestionCount = 1 };
+        await empty.StartExam();
+        Assert.False(empty.IsPreparingExam);
+        Assert.False(empty.IsExamActive);
+        empty.Dispose();
+    });
+
+    [Fact]
     public Task Cancelling_the_countdown_returns_home_and_never_starts_the_exam() => UiHost.Run(async () =>
     {
         UiHost.AddProblem("P1");

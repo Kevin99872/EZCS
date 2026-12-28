@@ -1,6 +1,7 @@
 using B3.Models;
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 
@@ -41,7 +42,10 @@ public class LocalSettingsService
                 }
 
                 RestrictToOwner(SettingsPath);
-                return FillMissing(JsonSerializer.Deserialize<AppSettings>(ReadText()));
+                var text = ReadText();
+                var settings = FillMissing(JsonSerializer.Deserialize<AppSettings>(text, SecretProtector.JsonOptions));
+                EncryptStoredKeys(settings, text);
+                return settings;
             }
         }
         catch (Exception ex)
@@ -49,6 +53,33 @@ public class LocalSettingsService
             // 設定檔損壞時先用預設值，讓程式能啟動；原檔會在下次存檔時保留為 settings.json.bak
             LoggerService.LogError("載入設定檔案失敗，已恢復預設值", ex);
             return new AppSettings();
+        }
+    }
+
+    /// <summary>舊版以明文存放的 API Key 立即改寫成加密內容，不必等使用者下次存檔</summary>
+    private void EncryptStoredKeys(AppSettings settings, string text)
+    {
+        if (!SecretProtector.IsSupported)
+        {
+            return;
+        }
+
+        var keys = settings.CustomAiProviders.Select(provider => provider.ApiKey)
+            .Append(settings.OpenAiApiKey).Append(settings.ClaudeApiKey)
+            .Count(key => !string.IsNullOrEmpty(key));
+        if (keys <= text.Split('"' + SecretProtector.Prefix).Length - 1)
+        {
+            return;
+        }
+
+        try
+        {
+            Save(settings);
+        }
+        catch (Exception ex)
+        {
+            // 設定檔唯讀等情況：不影響使用，下次存檔時再加密
+            LoggerService.LogWarning($"無法加密設定檔中的 API Key: {ex.Message}");
         }
     }
 
@@ -66,10 +97,7 @@ public class LocalSettingsService
             Directory.CreateDirectory(directory);
         }
 
-        var json = JsonSerializer.Serialize(settings, new JsonSerializerOptions
-        {
-            WriteIndented = true
-        });
+        var json = JsonSerializer.Serialize(settings, SecretProtector.JsonOptions);
 
         // 先寫暫存檔再取代，避免寫到一半當機或同時寫入造成設定檔損壞
         lock (FileLock)
@@ -90,7 +118,7 @@ public class LocalSettingsService
             }
             catch
             {
-                // 暫存檔含有 API Key，存檔失敗時不可留下
+                // 暫存檔含有 API Key (Linux / macOS 為明文)，存檔失敗時不可留下
                 try { File.Delete(tempPath); } catch { /* ignore */ }
                 throw;
             }

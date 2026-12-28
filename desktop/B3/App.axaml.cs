@@ -19,6 +19,9 @@ public partial class App : Application
     /// <summary>啟動前就發生的致命錯誤 (資料庫無法開啟)；不為 null 時只顯示錯誤視窗，不進入主畫面</summary>
     public static Exception? StartupError { get; set; }
 
+    /// <summary>背景進行的資料庫初始化；建立主視窗前必須等它完成，StartupError 才有正確的值。連結: Program.Main</summary>
+    public static System.Threading.Tasks.Task? DatabaseReady { get; set; }
+
     private readonly Services.LocalSettingsService _settingsService = new Services.LocalSettingsService();
     private MainWindowViewModel? _mainWindowViewModel;
 
@@ -53,6 +56,7 @@ public partial class App : Application
         LoggerService.LogDebug("App.OnFrameworkInitializationCompleted() 開始...");
         try
         {
+            DatabaseReady?.Wait();
             if (StartupError != null && ApplicationLifetime is IClassicDesktopStyleApplicationLifetime failed)
             {
                 failed.MainWindow = new StartupErrorWindow(AppPaths.DataDirectory, StartupError);

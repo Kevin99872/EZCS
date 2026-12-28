@@ -137,8 +137,8 @@
                             <SelectableTextBlock Text="{Binding SelectedProblem.Description}" TextWrapping="Wrap" LineHeight="23"/>
 
                             <TextBlock Classes="section-title" Text="{loc:Loc TestCases}" Margin="0,4,0,0"
-                                       IsVisible="{Binding SelectedProblem.TestCases.Count}"/>
-                            <ItemsControl ItemsSource="{Binding SelectedProblem.TestCases}">
+                                       IsVisible="{Binding SelectedTestCases.Count}"/>
+                            <ItemsControl ItemsSource="{Binding SelectedTestCases}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Border Classes="subpanel" Margin="0,0,0,8">

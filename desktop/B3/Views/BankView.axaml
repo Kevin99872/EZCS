@@ -95,7 +95,14 @@
                                     <Border Padding="4" HorizontalAlignment="Stretch">
                                         <StackPanel Spacing="12" HorizontalAlignment="Stretch">
                                             <TextBlock FontWeight="Bold" Text="{loc:Loc InnerProblemList}"/>
-                                            <ItemsControl ItemsSource="{Binding Problems}" HorizontalAlignment="Stretch">
+                                            <!-- 只建立看得到的列：大題庫有數百題，展開時全部建立會讓畫面停頓 -->
+                                            <ScrollViewer MaxHeight="440">
+                                            <ItemsControl ItemsSource="{Binding Problems}" HorizontalAlignment="Stretch" Margin="0,0,14,0">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <VirtualizingStackPanel/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
                                                         <Border Classes="subpanel" Padding="14,10" Margin="0,0,0,8" HorizontalAlignment="Stretch">
@@ -112,6 +119,7 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
+                                            </ScrollViewer>
                                         </StackPanel>
                                     </Border>
                                 </Expander>

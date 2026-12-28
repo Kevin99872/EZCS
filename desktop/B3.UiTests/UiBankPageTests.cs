@@ -105,6 +105,53 @@ public class UiBankPageTests
     });
 
     [Fact]
+    public Task Expanding_a_large_bank_only_creates_the_visible_rows() => UiHost.Run(async () =>
+    {
+        using (var db = new ExamDbContext())
+        {
+            db.Problems.AddRange(Enumerable.Range(1, 400).Select(i => new Problem { ProblemCode = $"P{i:D3}", ExamType = "BIG", Title = "T", Description = "D", Status = "Active" }));
+            db.SaveChanges();
+        }
+
+        var (window, vm) = UiHost.OpenMainWindow();
+        await UiPages.GoTo(window, vm, "bank-expanded");
+        List<string?> Rows() => window.Descendants<TextBlock>().Where(t => t.IsEffectivelyVisible && t.DataContext is Problem p && t.Text == p.ProblemCode).Select(t => t.Text).ToList();
+        Assert.Contains("P001", Rows());
+        Assert.InRange(Rows().Count, 3, 40);
+
+        // 捲到底仍看得到最後一題
+        var scroller = window.Descendants<ScrollViewer>().Single(s => s.MaxHeight == 440);
+        for (var i = 0; i < 10; i++)
+        {
+            scroller.ScrollToEnd();
+            await UiHost.Settle(30);
+        }
+
+        Assert.Contains("P400", Rows());
+        UiHost.Shot(window, "bank-large");
+        UiHost.Close(window, vm);
+    });
+
+    [Fact]
+    public Task Practice_page_loads_in_the_background_and_reads_test_cases_on_selection() => UiHost.Run(async () =>
+    {
+        UiHost.AddProblem("P1", input: "11", cases: 2);
+        UiHost.AddProblem("P2", input: "22", cases: 3);
+        using var list = new ProblemListViewModel();
+        // 載入結果要等介面執行緒空出來才會套用；若已載入完成，代表查詢是在介面執行緒上執行 (畫面會凍結)
+        Assert.True(list.IsLoading);
+        Assert.Empty(list.Problems);
+
+        await UiHost.WaitFor(() => list.Problems.Count == 2, "題目清單");
+        Assert.Empty(list.SelectedTestCases);
+        list.SelectedProblem = list.Problems[0];
+        list.SelectedProblem = list.Problems[1];
+        await UiHost.WaitFor(() => list.SelectedTestCases.Count > 0, "測試資料");
+        await UiHost.Settle();
+        Assert.Equal(["22", "22", "22"], list.SelectedTestCases.Select(t => t.Input));
+    });
+
+    [Fact]
     public Task Deleting_a_problem_needs_confirmation() => UiHost.Run(async () =>
     {
         UiHost.AddProblem("P1");

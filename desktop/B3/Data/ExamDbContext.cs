@@ -3,6 +3,7 @@ using B3.Models;
 using B3.Services;
 using System;
 using System.IO;
+using System.Threading.Tasks;
 
 namespace B3.Data;
 
@@ -18,6 +19,16 @@ public class ExamDbContext : DbContext
     public DbSet<TestCase> TestCases { get; set; }
     public DbSet<ProblemReview> ProblemReviews { get; set; }
     public DbSet<UserSubmission> UserSubmissions { get; set; }
+
+    /// <summary>
+    /// 在背景執行緒上以獨立的 DbContext 查詢。SQLite 沒有真正的非同步 I/O，ToListAsync 等方法會直接占用呼叫的執行緒；
+    /// 頁面載入若不移到背景，查詢期間介面會完全凍結 (第一次還要加上 EF Core 建立模型的時間)
+    /// </summary>
+    public static Task<T> QueryAsync<T>(Func<ExamDbContext, Task<T>> query) => Task.Run(async () =>
+    {
+        await using var db = new ExamDbContext();
+        return await query(db);
+    });
 
     /// <summary>
     /// 配置數據庫連接 使用本地SQLite

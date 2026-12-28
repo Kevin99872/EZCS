@@ -36,6 +36,10 @@ public partial class ProblemListViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private Problem? selectedProblem;
 
+    /// <summary>選取題目的測試資料 (選題時才讀取，不隨清單一次載入)</summary>
+    [ObservableProperty]
+    private List<TestCase> selectedTestCases = [];
+
     /// <summary>Code Space 工作區 (檔案清單 / 檔案管理 / 編輯內容) - 連結: CodeWorkspaceView</summary>
     public EditorWorkspace Workspace { get; } = new();
 
@@ -176,7 +180,9 @@ public partial class ProblemListViewModel : ViewModelBase, IDisposable
         IsLoading = true;
         try
         {
-            _allProblems = await _problemRepo.GetAllAsync();
+            // 依建立順序排列 (同一份題庫的題目會排在一起)
+            _allProblems = await ExamDbContext.QueryAsync(async db =>
+                (await new ProblemRepository(db).GetAllSummaryAsync()).OrderBy(p => p.ProblemId).ToList());
             HasNoProblems = _allProblems.Count == 0;
 
             // 依題庫內容補齊考照類型選項 (只新增不移除，避免打斷目前的選取)
@@ -284,6 +290,25 @@ public partial class ProblemListViewModel : ViewModelBase, IDisposable
         Workspace.Reset(SelectedLanguage, value.SolutionCode);
         CompilerOutput = string.Empty;
         EditorStatusText = string.Empty;
+        SelectedTestCases = [];
+        _ = LoadTestCasesAsync(value.ProblemId);
+    }
+
+    /// <summary>讀取選取題目的測試資料；讀取期間已改選其他題目時捨棄結果</summary>
+    private async Task LoadTestCasesAsync(int problemId)
+    {
+        try
+        {
+            var testCases = await ExamDbContext.QueryAsync(db => new ProblemRepository(db).GetTestCasesAsync(problemId));
+            if (_workspaceProblemId == problemId)
+            {
+                SelectedTestCases = testCases;
+            }
+        }
+        catch (Exception ex)
+        {
+            LoggerService.LogError("載入測試資料失敗", ex);
+        }
     }
 
     /// <summary>語言改變時更新主要程式檔 (檔名 / 範例程式 / 語法著色)</summary>

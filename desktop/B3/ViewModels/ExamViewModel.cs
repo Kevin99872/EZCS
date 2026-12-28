@@ -348,11 +348,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
 
         // 考試種類選單由題庫動態組成 (不限於內建的 TQC / CPE / Leetcode)，
         // 否則卡片的種類不在選單內時，下拉選單會把 EditableExamType 清成 null
-        Dictionary<string, int> counts;
-        await using (var db = new ExamDbContext())
-        {
-            counts = await new ProblemRepository(db).GetActiveCountByExamTypeAsync();
-        }
+        var counts = await ExamDbContext.QueryAsync(db => new ProblemRepository(db).GetActiveCountByExamTypeAsync());
         foreach (var type in counts.Keys.Append(card.ExamType))
         {
             if (!string.IsNullOrWhiteSpace(type) && !ExamTypes.Contains(type))
@@ -479,21 +475,28 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        // 先標記準備中再查詢題庫：查詢期間使用者可能再按一次開始，或取消、離開頁面
+        var version = ++_prepareVersion;
+        PreparationSeconds = 3;
+        IsPreparingExam = true;
+
         if (AvailableQuestionCount == 0)
         {
             await LoadQuestionBankInfoAsync(examType);
+            if (version != _prepareVersion)
+            {
+                return;
+            }
         }
 
         if (AvailableQuestionCount == 0)
         {
+            IsPreparingExam = false;
             OutputResult = LocalizationService.T("ExamNoBank");
             return;
         }
 
         EditableQuestionCount = Math.Max(1, Math.Min(requestedQuestionCount, AvailableQuestionCount));
-
-        var version = ++_prepareVersion;
-        IsPreparingExam = true;
         for (var i = 3; i >= 1; i--)
         {
             PreparationSeconds = i;
@@ -532,7 +535,14 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
         }
 
         // 載入該考照類型可出題的題目
+        var version = _prepareVersion;
         var problems = await GetExamProblemsAsync(examType);
+        if (version != _prepareVersion || IsExamActive)
+        {
+            // 查詢期間已取消、離開頁面，或另一次呼叫已開始考試
+            return;
+        }
+
         if (problems.Count == 0)
         {
             OutputResult = LocalizationService.T("ExamNoBank");
@@ -990,7 +1000,7 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
 
             if (category != null && !string.IsNullOrWhiteSpace(category.Description))
             {
-                ExamDescription = category.Description;
+                ExamDescription = ExamCategoryRepository.DisplayDescription(category);
             }
             else if (!string.IsNullOrWhiteSpace(SelectedExamCard?.Description))
             {
@@ -1045,16 +1055,16 @@ public partial class ExamViewModel : ViewModelBase, IDisposable
     /// 取得指定考試類型可出題的題目：沒有任何測試資料的題目無法自動判題，優先排除；
     /// 若整個題庫都沒有測資則保留原清單 (交卷時會顯示「無法判題」)
     /// </summary>
-    private static async Task<List<Problem>> GetExamProblemsAsync(string examType)
-    {
+    private static Task<List<Problem>> GetExamProblemsAsync(string examType) =>
         // 每次查詢使用獨立的 DbContext：切換考試種類會在背景觸發查詢，
         // 與開考流程共用同一個 DbContext 會因「同時進行兩個操作」而丟出例外，導致無法開始考試
-        await using var db = new ExamDbContext();
-        var problems = await new ProblemRepository(db).GetByExamTypeAsync(examType);
-        var judgeableIds = await new TestCaseRepository(db).GetProblemIdsWithTestCasesAsync();
-        var judgeable = problems.Where(p => judgeableIds.Contains(p.ProblemId)).ToList();
-        return judgeable.Count > 0 ? judgeable : problems;
-    }
+        ExamDbContext.QueryAsync(async db =>
+        {
+            var problems = await new ProblemRepository(db).GetByExamTypeAsync(examType);
+            var judgeableIds = await new TestCaseRepository(db).GetProblemIdsWithTestCasesAsync();
+            var judgeable = problems.Where(p => judgeableIds.Contains(p.ProblemId)).ToList();
+            return judgeable.Count > 0 ? judgeable : problems;
+        });
 
     /// <summary>題庫數量變動時限制可選題數</summary>
     partial void OnAvailableQuestionCountChanged(int value)

@@ -1,4 +1,5 @@
-﻿using B3.Models;
+﻿using B3.Localization;
+using B3.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -202,7 +203,7 @@ public sealed class CodeJudgeService : IDisposable
 
     /// <summary>找不到直譯器 / 編譯器 (未安裝或設定頁路徑錯誤)</summary>
     private static string CannotStart(string language, Exception ex) =>
-        $"無法啟動 {language} 執行環境：{ex.Message}\n請至「設定」確認執行路徑。";
+        string.Format(LocalizationService.T("JudgeCannotStartFmt"), language, ex.Message);
 
     /// <summary>
     /// 準備程式：編譯式語言在此編譯一次，之後以 RunAsync 逐筆測資執行。編譯失敗不會丟出例外，RunAsync 會回傳錯誤訊息
@@ -238,7 +239,7 @@ public sealed class CodeJudgeService : IDisposable
                 "Rust" => await CompileProgramAsync(language, "main.rs", code, extraFiles, ["main.rs", "main.exe"],
                     (dir, _) => BuildToExeAsync(s.RustcPath, dir, exe => $"\"{Path.Combine(dir, "main.rs")}\" -O --edition 2021 -o \"{exe}\"")),
                 "Java" => await PrepareJavaAsync(s, code, extraFiles),
-                _ => new PreparedProgram("不支援的語言")
+                _ => new PreparedProgram(LocalizationService.T("JudgeBadLanguage"))
             };
         }
         catch (System.ComponentModel.Win32Exception ex)
@@ -483,8 +484,11 @@ public sealed class CodeJudgeService : IDisposable
         return string.Join("\n", lines, 0, last + 1);
     }
 
+    /// <summary>程式結束的方式：自行結束、逾時被終止，或已結束但無法確認輸出是否完整</summary>
+    private enum RunOutcome { Exited, TimedOut, Incomplete }
+
     /// <summary>執行結果；Success 表示在期限內結束且結束代碼為 0</summary>
-    private readonly record struct ProcessResult(bool Success, string Output, int ExitCode = 0);
+    private readonly record struct ProcessResult(bool Success, string Output, int ExitCode = 0, RunOutcome Outcome = RunOutcome.Exited);
 
     /// <summary>執行編譯步驟；失敗時 Output 一定有可顯示的訊息</summary>
     private static async Task<ProcessResult> CompileAsync(string fileName, string args, string workingDir)
@@ -496,19 +500,16 @@ public sealed class CodeJudgeService : IDisposable
         }
 
         // 編譯是否成功只看結束代碼，成功時的訊息收不完整沒有影響
-        if (result.Output == IncompleteOutputMessage && result.ExitCode == 0)
+        if (result.Outcome == RunOutcome.Incomplete && result.ExitCode == 0)
         {
             return result with { Success = true };
         }
 
         return result with
         {
-            Output = result.Output switch
-            {
-                TimeoutMessage => "編譯逾時",
-                "" => "編譯失敗",
-                _ => result.Output
-            }
+            Output = result.Outcome == RunOutcome.TimedOut ? LocalizationService.T("JudgeCompileTimeout")
+                : result.Output.Length == 0 ? LocalizationService.T("JudgeCompileFailed")
+                : result.Output
         };
     }
 
@@ -522,12 +523,8 @@ public sealed class CodeJudgeService : IDisposable
         }
 
         // 崩潰但沒有任何訊息 (例如記憶體存取違規)：Windows 的例外代碼以十六進位顯示較易查詢
-        return $"程式異常結束 (結束代碼 {(result.ExitCode < 0 ? $"0x{result.ExitCode:X8}" : result.ExitCode)})";
+        return string.Format(LocalizationService.T("JudgeCrashFmt"), result.ExitCode < 0 ? $"0x{result.ExitCode:X8}" : result.ExitCode);
     }
-
-    private const string TimeoutMessage = "執行逾時";
-
-    private const string IncompleteOutputMessage = "程式已結束，但無法確認輸出是否完整，因此不採用這次的輸出。請再執行一次；若持續發生，請確認程式沒有留下仍在執行的背景程序。";
 
     /// <summary>主程式結束後，等待子孫程序關閉輸出的寬限時間 (毫秒)</summary>
     private const int OutputGraceMs = 2000;
@@ -630,7 +627,7 @@ public sealed class CodeJudgeService : IDisposable
 
         if (!completed)
         {
-            return new ProcessResult(false, TimeoutMessage);
+            return new ProcessResult(false, LocalizationService.T("JudgeTimeout"), Outcome: RunOutcome.TimedOut);
         }
 
         // 讀到管線結尾才算收完整。子孫程序若仍握著管線就不會有結尾：寬限後終止它們，管線隨之關閉，主程式寫出的內容仍讀得到
@@ -644,7 +641,7 @@ public sealed class CodeJudgeService : IDisposable
 
         if (!outputTask.IsCompletedSuccessfully || !outputTask.Result)
         {
-            return new ProcessResult(false, IncompleteOutputMessage, process.ExitCode);
+            return new ProcessResult(false, LocalizationService.T("JudgeIncomplete"), process.ExitCode, RunOutcome.Incomplete);
         }
 
         string output;
@@ -661,7 +658,7 @@ public sealed class CodeJudgeService : IDisposable
         if (job?.MemoryLimitExceeded() == true || detail.Contains("OutOfMemoryE", StringComparison.Ordinal) ||
             detail.StartsWith("Out of memory.", StringComparison.Ordinal))
         {
-            detail = $"記憶體超過上限\n{detail}".Trim();
+            detail = $"{LocalizationService.T("JudgeMemoryLimit")}\n{detail}".Trim();
         }
 
         return new ProcessResult(false, detail, process.ExitCode);
@@ -718,7 +715,7 @@ public sealed class CodeJudgeService : IDisposable
         {
             lock (sink)
             {
-                sink.Append("\n...(輸出過長，已截斷)");
+                sink.Append($"\n...({LocalizationService.T("JudgeTruncated")})");
             }
         }
 

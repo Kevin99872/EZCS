@@ -90,48 +90,12 @@ public partial class HomeViewModel : ViewModelBase
 
         try
         {
-            // 先查各題庫的實際題數與完成進度
-            Dictionary<string, int> questionCounts;
-            Dictionary<string, int> progress;
-            using (var examContext = new ExamDbContext())
-            {
-                var problemRepo = new ProblemRepository(examContext);
-                questionCounts = await problemRepo.GetActiveCountByExamTypeAsync();
-                progress = await problemRepo.GetProgressByExamTypeAsync();
-            }
-
-            List<ExamCategory> categories;
-            using (var catalogContext = new ExamCatalogDbContext())
-            {
-                var categoryRepo = new ExamCategoryRepository(catalogContext);
-
-                // 題庫已有題目但目錄缺少對應種類時 (例如啟動時自動匯入的內建題庫)，自動補上卡片，
-                // 避免「已載入題庫」頁有題目、首頁卻顯示尚無題庫
-                foreach (var examType in questionCounts.Keys)
-                {
-                    await categoryRepo.EnsureExistsAsync(examType);
-                }
-
-                categories = await categoryRepo.GetAllOrderedAsync();
-            }
-
-            if (categories.Count > 0)
-            {
-                foreach (var category in categories)
-                {
-                    var questionCount = questionCounts.TryGetValue(category.ExamType, out var count) ? count : 0;
-                    var card = new ExamCard(category.Title, category.ExamType, category.Tag,
-                        category.Description, questionCount, category.DurationMinutes,
-                        progress.GetValueOrDefault(category.ExamType));
-
-                    all.Add(card);
-                }
-            }
+            // 在背景查詢，見 ExamDbContext.QueryAsync
+            all = await Task.Run(QueryCardsAsync);
         }
         catch (Exception ex)
         {
             LoggerService.LogError("從資料庫載入題庫卡片失敗", ex);
-            all.Clear();
             error = ex.GetBaseException().Message;
         }
 
@@ -145,6 +109,52 @@ public partial class HomeViewModel : ViewModelBase
             TotalQuestionCount = all.Sum(card => card.QuestionCount);
             SelectedCard = all.FirstOrDefault();
         });
+    }
+
+    /// <summary>查詢考試種類、題數與進度並組成卡片</summary>
+    private static async Task<ObservableCollection<ExamCard>> QueryCardsAsync()
+    {
+        var all = new ObservableCollection<ExamCard>();
+
+        // 先查各題庫的實際題數與完成進度
+        Dictionary<string, int> questionCounts;
+        Dictionary<string, int> progress;
+        using (var examContext = new ExamDbContext())
+        {
+            var problemRepo = new ProblemRepository(examContext);
+            questionCounts = await problemRepo.GetActiveCountByExamTypeAsync();
+            progress = await problemRepo.GetProgressByExamTypeAsync();
+        }
+
+        List<ExamCategory> categories;
+        using (var catalogContext = new ExamCatalogDbContext())
+        {
+            var categoryRepo = new ExamCategoryRepository(catalogContext);
+
+            // 題庫已有題目但目錄缺少對應種類時 (例如啟動時自動匯入的內建題庫)，自動補上卡片，
+            // 避免「已載入題庫」頁有題目、首頁卻顯示尚無題庫
+            foreach (var examType in questionCounts.Keys)
+            {
+                await categoryRepo.EnsureExistsAsync(examType);
+            }
+
+            categories = await categoryRepo.GetAllOrderedAsync();
+        }
+
+        if (categories.Count > 0)
+        {
+            foreach (var category in categories)
+            {
+                var questionCount = questionCounts.TryGetValue(category.ExamType, out var count) ? count : 0;
+                var card = new ExamCard(category.Title, category.ExamType, category.Tag,
+                    ExamCategoryRepository.DisplayDescription(category), questionCount, category.DurationMinutes,
+                    progress.GetValueOrDefault(category.ExamType));
+
+                all.Add(card);
+            }
+        }
+
+        return all;
     }
 
     /// <summary>設定父視窗 ViewModel - 用於導航</summary>

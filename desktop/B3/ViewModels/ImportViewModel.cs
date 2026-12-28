@@ -387,7 +387,7 @@ public partial class ImportViewModel : ViewModelBase, IDisposable
         List<Problem> list;
         try
         {
-            list = await _problemRepo.GetAllSummaryAsync();
+            list = await ExamDbContext.QueryAsync(db => new ProblemRepository(db).GetAllSummaryAsync());
         }
         finally
         {
