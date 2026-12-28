@@ -1,0 +1,72 @@
+ICPC 世界總決賽 WF1992E  多餘的函數相依
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1992 年 E 題 Department of Redundancy Department，題意重新撰寫）
+資料表的欄位以大寫字母表示。函數相依 X->Y (X、Y 是欄位的集合) 表示：只要知道 X 中所有欄位的值，就能決定 Y 中每個欄位的值。
+已知一組欄位時，可以反覆套用函數相依：若某條的左邊欄位全部已知，它右邊的欄位也都變成已知。
+
+給定 n 條函數相依，編號 1 到 n。如果從某一條的左邊欄位出發，只使用「其他 n-1 條」就能推得它右邊的所有欄位，這一條就是多餘的。
+每一條都分開判斷，判斷時其他各條全部保留 (不會因為已經被判定為多餘而移除)。請找出所有多餘的函數相依。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，每行一條函數相依，格式為 X->Y，X 與 Y 都是非空的大寫字母字串，中間沒有空白。
+
+【輸出格式】
+輸出一行，由小到大列出所有多餘的編號，以一個空白分隔；如果沒有，輸出 none。
+
+【限制】
+1 ≤ n ≤ 100；同一個字串內的字母不重複；右邊至少有一個字母不在左邊。不同編號的內容可能完全相同。
+
+【範例】
+輸入：
+5
+A->BC
+C->D
+AE->D
+D->A
+B->E
+輸出：
+3
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1992-ICPC-World-Finals/problems/E.html
+
+== 參考解法 (Python) ==
+n = int(input())
+fds = []
+for _ in range(n):
+    a, b = input().strip().split("->")
+    fds.append((set(a), set(b)))
+ans = []
+for i in range(n):
+    known = set(fds[i][0])
+    changed = True
+    while changed:
+        changed = False
+        for j in range(n):
+            a, b = fds[j]
+            if j != i and a <= known and not b <= known:
+                known |= b
+                changed = True
+    if fds[i][1] <= known:
+        ans.append(i + 1)
+print(*ans if ans else ["none"])
+
+== 範例 1 輸入 ==
+5
+A->BC
+C->D
+AE->D
+D->A
+B->E
+== 範例 1 輸出 ==
+3
+
+== 範例 2 輸入 ==
+2
+M->N
+N->M
+== 範例 2 輸出 ==
+none

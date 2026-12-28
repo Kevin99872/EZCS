@@ -1,0 +1,84 @@
+ICPC 世界總決賽 WF1998E  派翠網模擬
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 1998 年 E 題 Petri Net Simulation，題意重新撰寫）
+有 p 個位置與 t 個轉移。每個位置放著若干個代幣，每個轉移有一串輸入位置與一串輸出位置，同一個位置可以在串列中重複出現。
+轉移發動時，輸入串列中每出現一次某位置，就從該位置拿走 1 個代幣；接著輸出串列中每出現一次某位置，就在該位置放入 1 個代幣。所有輸入位置的代幣都夠拿時，這個轉移才可以發動 (例如位置 2 在輸入串列出現兩次，就至少要有 2 個代幣)。
+每一步都發動「目前可以發動的轉移中編號最小的那一個」，最多發動 f 次。若還沒發動滿 f 次就沒有任何轉移可以發動，模擬提前結束。
+
+【輸入格式】
+第一行一個整數 p。
+第二行 p 個整數，依序是位置 1 到 p 的初始代幣數。
+第三行一個整數 t。
+接下來 t 行，每行描述一個轉移，由若干個非零整數組成，最後以 0 結尾：-x 表示輸入位置 x，x 表示輸出位置 x。每個轉移至少有一個輸入位置與一個輸出位置。
+最後一行一個整數 f。
+
+【輸出格式】
+第一行：若成功發動滿 f 次 (不論之後還能不能再發動)，輸出「still live after f transitions」；否則輸出「dead after k transitions」，k 是實際發動的次數。f 與 k 都以數字表示。
+第二行：先輸出「Places with tokens:」，再依編號由小到大，對每個代幣數大於 0 的位置接上「 編號 (代幣數)」(編號前後各有一個空白)。
+
+【限制】
+1 ≤ p, t ≤ 99；每個初始代幣數 0 到 100；每個轉移最多 10 個非零整數；1 ≤ f ≤ 1000。
+
+【範例】
+輸入：
+3
+4 1 0
+2
+-1 -2 3 0
+-3 -1 2 0
+50
+輸出：
+dead after 4 transitions
+Places with tokens: 2 (1)
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1998-ICPC-World-Finals/problems/E.html
+
+== 參考解法 (Python) ==
+p = int(input())
+have = [0] + list(map(int, input().split()))
+rules = []
+for _ in range(int(input())):
+    need, change = {}, {}
+    for x in map(int, input().split()):
+        if x < 0:
+            need[-x] = need.get(-x, 0) + 1
+        if x:
+            change[abs(x)] = change.get(abs(x), 0) + (1 if x > 0 else -1)
+    rules.append((need, change))
+f = int(input())
+done = 0
+while done < f:
+    for need, change in rules:
+        if all(have[x] >= c for x, c in need.items()):
+            for x, c in change.items():
+                have[x] += c
+            done += 1
+            break
+    else:
+        break
+print(f"still live after {f} transitions" if done == f else f"dead after {done} transitions")
+print("Places with tokens:" + "".join(f" {i} ({c})" for i, c in enumerate(have) if c))
+
+== 範例 1 輸入 ==
+3
+4 1 0
+2
+-1 -2 3 0
+-3 -1 2 0
+50
+== 範例 1 輸出 ==
+dead after 4 transitions
+Places with tokens: 2 (1)
+
+== 範例 2 輸入 ==
+2
+0 0
+1
+-1 2 2 0
+5
+== 範例 2 輸出 ==
+dead after 0 transitions
+Places with tokens:

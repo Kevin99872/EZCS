@@ -1,0 +1,81 @@
+ICPC 世界總決賽 WF2003D  硬幣擴散模擬
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2003 年 D 題 Eurodiffusion，題意重新撰寫）
+城市位於平面的整數格點上，上下左右距離 1 的城市互相為鄰。每個國家是一塊矩形，矩形內 (包含邊界) 的每個格點都是該國的一座城市。國家之間不重疊，而且所有國家相連成一體，不屬於任何國家的格點沒有城市。
+每個國家有自己花樣的硬幣。一開始每座城市有 1000000 枚本國花樣的硬幣，沒有其他花樣。
+每一天，每座城市依照當天開始時的數量，對每一種花樣，每滿 1000 枚就送 1 枚給「每一個」相鄰的城市 (不足 1000 枚的部分不計)。例如有 2500 枚某花樣、3 個鄰居時，每個鄰居各得到 2 枚，自己減少 6 枚。所有城市的運送同時發生。
+一座城市每種花樣都至少有 1 枚時，稱為完成；一個國家的所有城市都完成時，該國完成。請求出每個國家在第幾天結束時首次完成；只有一個國家時是第 0 天。
+
+【輸入格式】
+第一行一個整數 c，是國家數量。
+接下來 c 行，每行「name xl yl xh yh」，表示國名、矩形左下角座標 (xl, yl) 與右上角座標 (xh, yh)。
+
+【輸出格式】
+每行輸出一個國名與它完成的天數，以一個空白分隔。天數少的在前；天數相同時依國名的 ASCII 字典序由小到大排列。
+
+【限制】
+1 ≤ c ≤ 6；1 ≤ xl ≤ xh ≤ 6；1 ≤ yl ≤ yh ≤ 6；國名為 1 到 25 個英文字母，互不相同。
+
+【範例】
+輸入：
+3
+Oak 1 1 2 1
+Elm 3 1 3 2
+Ash 1 2 1 2
+輸出：
+Oak 2
+Ash 48
+Elm 205
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2003-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+c = int(input())
+names, owner = [], {}
+for i in range(c):
+    name, *box = input().split()
+    xl, yl, xh, yh = map(int, box)
+    names.append(name)
+    for x in range(xl, xh + 1):
+        for y in range(yl, yh + 1):
+            owner[x, y] = i
+index = {p: k for k, p in enumerate(owner)}
+near = [[index[q] for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)) if q in index] for x, y in owner]
+land = list(owner.values())
+size = len(land)
+coins = [[1000000 if o == m else 0 for o in land] for m in range(c)]
+finish = [None] * c
+day = 0
+while True:
+    waiting = {land[k] for row in coins if 0 in row for k in range(size) if row[k] == 0}
+    for i in range(c):
+        if finish[i] is None and i not in waiting:
+            finish[i] = day
+    if not waiting:
+        break
+    day += 1
+    for m in range(c):
+        row = coins[m]
+        part = [v // 1000 for v in row]
+        coins[m] = [v - p * len(nb) + sum([part[q] for q in nb]) for v, p, nb in zip(row, part, near)]
+for d, name in sorted(zip(finish, names)):
+    print(name, d)
+
+== 範例 1 輸入 ==
+3
+Oak 1 1 2 1
+Elm 3 1 3 2
+Ash 1 2 1 2
+== 範例 1 輸出 ==
+Oak 2
+Ash 48
+Elm 205
+
+== 範例 2 輸入 ==
+1
+Solo 2 3 4 5
+== 範例 2 輸出 ==
+Solo 0

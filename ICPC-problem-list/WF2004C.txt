@@ -1,0 +1,94 @@
+ICPC 世界總決賽 WF2004C  六面照片推測積木
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2004 年 C 題 Image Is Everything，題意重新撰寫）
+一個物體放在 N×N×N 的格子裡，每一格最多放一個單位方塊，每個方塊整塊只塗一種顏色。方塊不必相連，也可以一個都沒有。
+從六個方向正對物體各拍一張 N×N 的照片。照片的每個位置，顯示那條視線上最先碰到的方塊顏色；整條視線都沒有方塊時顯示「.」。
+設 x 由左到右、y 由上到下、z 由前到後，都是 0 到 N-1。照片第 r 列 (由上往下)、第 c 行 (由左往右) 的字元，對應的視線如下 (r、c 從 0 開始)：
+前面：x = c，y = r，z 由 0 往 N-1 看。
+左面：z = N-1-c，y = r，x 由 0 往 N-1 看。
+後面：x = N-1-c，y = r，z 由 N-1 往 0 看。
+右面：z = c，y = r，x 由 N-1 往 0 看。
+上面：x = c，z = N-1-r，y 由 0 往 N-1 看。
+下面：x = c，z = r，y 由 N-1 往 0 看。
+請求出符合六張照片的物體，最多可能有幾個方塊。
+
+【輸入格式】
+第一行一個整數 N。
+接下來 N 行，第 r+1 行有 6 個以空白分隔的字串，依序是前、左、後、右、上、下六張照片的第 r 列，每個字串長度為 N。
+顏色以大寫字母表示。輸入保證至少有一個符合的物體。
+
+【輸出格式】
+輸出最多的方塊數。
+
+【限制】
+1 ≤ N ≤ 10。
+
+【範例】
+輸入：
+2
+.B B. B. .B RB RG
+RG RR GR GG RG RG
+輸出：
+5
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2004-ICPC-World-Finals/problems/C.html
+
+== 參考解法 (Python) ==
+n = int(input())
+rows = [input().split() for _ in range(n)]
+N = range(n)
+
+def ray(view, r, c):
+    # 依視線順序列出經過的格子 (x, y, z)
+    if view == 0:
+        return [(c, r, k) for k in N]
+    if view == 1:
+        return [(k, r, n - 1 - c) for k in N]
+    if view == 2:
+        return [(n - 1 - c, r, n - 1 - k) for k in N]
+    if view == 3:
+        return [(n - 1 - k, r, c) for k in N]
+    if view == 4:
+        return [(c, k, n - 1 - r) for k in N]
+    return [(c, n - 1 - k, r) for k in N]
+
+alive = {(x, y, z) for x in N for y in N for z in N}
+looks = []
+for r in N:
+    for v in range(6):
+        for c in N:
+            color = rows[r][v][c]
+            if color == ".":
+                alive -= set(ray(v, r, c))
+            else:
+                looks.append((ray(v, r, c), color))
+# 先假設全滿，同一方塊被看到不同顏色就一定不存在，重複到不再變動
+paint = {}
+changed = True
+while changed:
+    changed = False
+    for path, color in looks:
+        for p in path:
+            if p in alive:
+                if paint.setdefault(p, color) == color:
+                    break
+                alive.discard(p)
+                changed = True
+print(len(alive))
+
+== 範例 1 輸入 ==
+2
+.B B. B. .B RB RG
+RG RR GR GG RG RG
+== 範例 1 輸出 ==
+5
+
+== 範例 2 輸入 ==
+2
+AC .A CA C. .A AC
+.A A. A. .A AC .A
+== 範例 2 輸出 ==
+3

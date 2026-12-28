@@ -1,0 +1,71 @@
+ICPC 世界總決賽 WF2000F  平均點擊次數
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 2000 年 F 題 Page Hopping，題意重新撰寫）
+有 m 條單向的網頁連結，連結 a b 表示在網頁 a 點一下可以到網頁 b。只有出現在連結中的網頁才存在，而且從任何一個網頁出發，都保證能到達其他每一個網頁。
+對每一組起點與終點不同的有序配對 (a 到 b 與 b 到 a 算兩組)，求出最少點擊次數，再計算所有配對的平均值。
+
+【輸入格式】
+第一行一個整數 m。
+接下來 m 行，每行兩個整數 a b。a 與 b 不同，同一條連結不會重複出現。
+
+【輸出格式】
+以最簡分數「p/q」輸出平均值，中間沒有空白；平均值是整數時 q 為 1，例如 2/1。
+
+【限制】
+2 ≤ m ≤ 2000；網頁編號 1 到 100，編號不一定連續。
+
+【範例】
+輸入：
+6
+5 8
+8 5
+8 3
+3 9
+9 8
+5 3
+輸出：
+19/12
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2000-ICPC-World-Finals/problems/F.html
+
+== 參考解法 (Python) ==
+from math import gcd
+
+link = {}
+for _ in range(int(input())):
+    a, b = map(int, input().split())
+    link.setdefault(a, []).append(b)
+total = 0
+for start in link:
+    dist = {start: 0}
+    queue = [start]
+    for u in queue:
+        for v in link[u]:
+            if v not in dist:
+                dist[v] = dist[u] + 1
+                queue.append(v)
+    total += sum(dist.values())
+pairs = len(link) * (len(link) - 1)
+g = gcd(total, pairs)
+print(f"{total // g}/{pairs // g}")
+
+== 範例 1 輸入 ==
+6
+5 8
+8 5
+8 3
+3 9
+9 8
+5 3
+== 範例 1 輸出 ==
+19/12
+
+== 範例 2 輸入 ==
+2
+100 1
+1 100
+== 範例 2 輸出 ==
+1/1

@@ -1,0 +1,65 @@
+ICPC 世界總決賽 WF2002E  海底電纜的平均等待時間
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2002 年 E 題 Island Hopping，題意重新撰寫）
+有 n 座島，第 i 座島在座標 (x, y)，有 m 位居民。1 號島是主島，一開始就有網路。
+現在要鋪設電纜連接所有的島，每條電纜以直線連接兩座島，長度是兩島的距離，並選用電纜總長度最小的方案。
+所有電纜同時開始施工，長度為 d 的電纜需要 d 天完成。一座島只要能經由已完成的電纜連到主島，就立刻有網路。
+請求出所有居民 (包含主島的居民，等待時間為 0) 平均要等幾天，也就是「各島等待天數 × 該島居民數」的總和除以居民總數。
+如果有多種總長度最小的方案，它們算出的答案都相同。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，每行三個整數 x y m，依序描述 1 到 n 號島。任兩座島的座標都不同。
+
+【輸出格式】
+輸出平均天數，四捨五入到小數點後 2 位，一定要印出 2 位小數。測資保證不會落在進位邊界附近。
+
+【限制】
+1 ≤ n ≤ 50；0 ≤ x, y ≤ 1000；1 ≤ m ≤ 10000。
+
+【範例】
+輸入：
+4
+0 0 10
+3 4 20
+3 6 5
+9 6 15
+輸出：
+4.30
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2002-ICPC-World-Finals/problems/E.html
+
+== 參考解法 (Python) ==
+from math import dist
+
+n = int(input())
+isle = [tuple(map(int, input().split())) for _ in range(n)]
+# Prim 演算法：wait[v] 是主島到 v 的路徑上最長的一條電纜
+wait = {0: 0.0}
+near = {v: (dist(isle[0][:2], isle[v][:2]), 0) for v in range(1, n)}
+while near:
+    v = min(near, key=lambda i: near[i][0])
+    d, u = near.pop(v)
+    wait[v] = max(wait[u], d)
+    for w in near:
+        near[w] = min(near[w], (dist(isle[v][:2], isle[w][:2]), v))
+total = sum(wait[i] * isle[i][2] for i in range(n))
+print(f"{total / sum(p[2] for p in isle):.2f}")
+
+== 範例 1 輸入 ==
+4
+0 0 10
+3 4 20
+3 6 5
+9 6 15
+== 範例 1 輸出 ==
+4.30
+
+== 範例 2 輸入 ==
+1
+5 5 100
+== 範例 2 輸出 ==
+0.00

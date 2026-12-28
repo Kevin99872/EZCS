@@ -1,0 +1,79 @@
+ICPC 世界總決賽 WF2013H  重組套娃
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2013 年 H 題 Matryoshka，題意重新撰寫）
+一排有 n 個套娃，每個有一個整數尺寸。要把它們重新組成若干套，每一套的尺寸必須剛好是 1, 2, ..., m 各一個，各套的 m 可以不同，套數也不限。
+一開始每個套娃自成一組。每一步可以把這一排中相鄰的兩組合併成一組，合併後的組留在原本的位置。同一組裡不能有相同的尺寸，因為套娃只能放進更大的套娃裡。組合併之後就不能再拆開或把成員換到別組。
+合併兩組時，有些套娃必須打開一次：某個套娃要打開，若且唯若另一組裡有比它小的套娃。這次合併的代價就是要打開的套娃個數。
+例如合併 {1,3,5} 和 {4} 的代價是 2 (要打開 5 和 4)，合併 {2,4} 和 {1,3} 的代價是 3 (要打開 2、4 和 3)。
+請求出把整排都組成完整套組的最小總代價。
+
+【輸入格式】
+第一行一個整數 n。
+第二行 n 個整數，為由左到右的尺寸。
+
+【輸出格式】
+輸出最小總代價；如果無法全部組成完整的套組，輸出 impossible。
+
+【限制】
+1 ≤ n ≤ 100；1 ≤ 尺寸 ≤ 100。
+
+【範例】
+輸入：
+5
+2 1 1 3 2
+輸出：
+4
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2013-ICPC-World-Finals/problems/H.html
+
+== 參考解法 (Python) ==
+n = int(input())
+a = list(map(int, input().split()))
+INF = 10 ** 9
+top = max(a)
+# less[v][i]：前 i 個之中小於 v 的個數
+less = []
+for v in range(top + 1):
+    row = [0]
+    for x in a:
+        row.append(row[-1] + (x < v))
+    less.append(row)
+low = [[0] * n for _ in range(n)]
+cost = [[INF] * n for _ in range(n)]
+end = [INF] * (n + 1)      # end[i]：從第 i 個到最後都組好的最小代價
+end[n] = 0
+for l in range(n - 1, -1, -1):
+    cost[l][l], low[l][l] = 0, a[l]
+    seen, high = {a[l]}, a[l]
+    for r in range(l, n):
+        if r > l:
+            if a[r] in seen:
+                break
+            seen.add(a[r])
+            high = max(high, a[r])
+            low[l][r] = min(low[l][r - 1], a[r])
+            best = INF
+            for k in range(l, r):
+                x, y = less[low[k + 1][r]], less[low[l][k]]
+                c = cost[l][k] + cost[k + 1][r] - (x[k + 1] - x[l]) - (y[r + 1] - y[k + 1])
+                if c < best:
+                    best = c
+            cost[l][r] = best + r - l + 1
+        if high == r - l + 1:
+            end[l] = min(end[l], cost[l][r] + end[r + 1])
+print(end[0] if end[0] < INF else "impossible")
+
+== 範例 1 輸入 ==
+5
+2 1 1 3 2
+== 範例 1 輸出 ==
+4
+
+== 範例 2 輸入 ==
+3
+1 1 1
+== 範例 2 輸出 ==
+0

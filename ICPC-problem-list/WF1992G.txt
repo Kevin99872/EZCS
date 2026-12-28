@@ -1,0 +1,69 @@
+ICPC 世界總決賽 WF1992G  從南面看得到的大樓
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1992 年 G 題 Urban Elevations，題意重新撰寫）
+平面上有 n 棟長方體大樓，編號 1 到 n，底面的邊都平行座標軸。x 軸正向是東，y 軸正向是北。
+從正南方極遠處往北看 (正投影)，南邊的大樓會擋住北邊的大樓。看不到大樓的側面，只看得到每棟大樓朝南的長方形牆面。
+
+如果一棟大樓的南面牆，至少有一塊面積大於 0 的部分沒有被南邊的大樓擋住，它就是看得到的。
+注意：高度相同時，北邊那棟在重疊的範圍內會完全被擋住；幾棟較小的大樓也可能合起來擋住一棟大樓。請列出所有看得到的大樓。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，每行五個整數 x y w d h：(x, y) 是底面西南角的座標，w 是東西向寬度，d 是南北向深度，h 是高度。
+大樓的底面不會重疊，但可以相鄰。
+
+【輸出格式】
+輸出一行，列出看得到的大樓編號，以一個空白分隔。順序依西南角的 x 由小到大；x 相同時依 y 由小到大。
+
+【限制】
+1 ≤ n ≤ 100；0 ≤ x, y ≤ 1000；1 ≤ w, d, h ≤ 1000。
+
+【範例】
+輸入：
+4
+4 0 3 2 5
+0 1 4 2 3
+2 5 4 1 3
+2 8 5 2 4
+輸出：
+2 4 1
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1992-ICPC-World-Finals/problems/G.html
+
+== 參考解法 (Python) ==
+n = int(input())
+b = []
+for i in range(n):
+    x, y, w, d, h = map(int, input().split())
+    b.append((x, y, x + w, h, i + 1))
+b.sort()
+xs = sorted({t[0] for t in b} | {t[2] for t in b})
+seen = set()
+for left, right in zip(xs, xs[1:]):
+    # 這個區間內每棟大樓都是整段涵蓋或完全沒有
+    top = 0
+    for x, y, e, h, i in sorted(b, key=lambda t: t[1]):
+        if x <= left and right <= e and h > top:
+            top = h
+            seen.add(i)
+print(*(t[4] for t in b if t[4] in seen))
+
+== 範例 1 輸入 ==
+4
+4 0 3 2 5
+0 1 4 2 3
+2 5 4 1 3
+2 8 5 2 4
+== 範例 1 輸出 ==
+2 4 1
+
+== 範例 2 輸入 ==
+3
+0 0 5 5 7
+0 5 5 5 7
+0 10 6 1 1
+== 範例 2 輸出 ==
+1 3

@@ -1,0 +1,71 @@
+ICPC 世界總決賽 WF1994D  用套裝湊齊燈泡
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1994 年 D 題 Package Pricing，題意重新撰寫）
+燈泡有 a、b、c、d 四種尺寸，只以套裝販售。共有 n 種套裝，每種套裝有固定的價格與各尺寸的數量，每種都可以買任意多份，也可以不買。
+顧客需要四種尺寸各若干個。買到的數量可以比需要的多，但每種尺寸都不能少。請算出最少要花多少錢。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，每行五個整數 p a b c d：套裝價格，以及裡面四種尺寸的數量。
+最後一行四個整數，依序是顧客需要的 a、b、c、d 數量。
+
+【輸出格式】
+輸出一個整數，最少的總價。
+
+【限制】
+1 ≤ n ≤ 50；1 ≤ p ≤ 100000；套裝內每種尺寸 0 到 20 個，而且至少有一個燈泡。
+顧客每種尺寸需要 0 到 6 個，總數至少 1 個。保證一定湊得齊。
+
+【範例】
+輸入：
+4
+30 1 0 0 0
+45 1 2 0 0
+50 0 0 3 1
+70 0 1 1 1
+2 3 1 0
+輸出：
+140
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1994-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+from itertools import product
+
+n = int(input())
+packs = [tuple(map(int, input().split())) for _ in range(n)]
+need = tuple(map(int, input().split()))
+# best[狀態] = 還缺這些數量時的最少花費；由缺得少的算到缺得多的
+best = {(0, 0, 0, 0): 0}
+for s in product(*(range(x + 1) for x in need)):
+    if s in best:
+        continue
+    a, b, c, d = s
+    low = float("inf")
+    for p, x, y, z, w in packs:
+        t = (a - x if a > x else 0, b - y if b > y else 0, c - z if c > z else 0, d - w if d > w else 0)
+        if t != s and best[t] + p < low:
+            low = best[t] + p
+    best[s] = low
+print(best[need])
+
+== 範例 1 輸入 ==
+4
+30 1 0 0 0
+45 1 2 0 0
+50 0 0 3 1
+70 0 1 1 1
+2 3 1 0
+== 範例 1 輸出 ==
+140
+
+== 範例 2 輸入 ==
+2
+100 1 1 1 1
+1 0 0 0 1
+0 0 0 5
+== 範例 2 輸出 ==
+5

@@ -1,0 +1,57 @@
+ICPC 世界總決賽 WF2008B  多項式是否恆為整數
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2008 年 B 題 Always an Integer，題意重新撰寫）
+給定一個整數係數多項式 P(n) 與正整數 D。
+請判斷是不是對每一個正整數 n，P(n) 都能被 D 整除；如果不是，請找出最小的反例 n。
+
+【輸入格式】
+一行沒有空白的算式，格式為 (P)/D。
+P 由一項以上相加而成，次方由大到小且不重複，係數都不是 0。每一項的寫法：
+- 次方 E ≥ 2 寫成 Cn^E；一次方寫成 Cn；零次方只寫係數 C。
+- 有 n 的項，係數是 1 時省略 1，係數是 -1 時只寫負號。
+- 除了第一項以外，正的項前面有 +；負的項前面是 -。
+
+【輸出格式】
+如果永遠整除，輸出 Always an integer；否則輸出一個整數，代表讓 P(n) 不能被 D 整除的最小正整數 n。
+
+【限制】
+0 ≤ E ≤ 100；1 ≤ D < 2^31；係數絕對值小於 2^31。
+
+【範例】
+輸入：
+(n^3+3n^2+2n)/12
+輸出：
+1
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2008-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+import re
+body, den = input().strip()[1:].split(")/")
+den = int(den)
+terms = []
+for sign, num, var, exp in re.findall(r"([+-]?)(\d*)(n?)\^?(\d*)", body):
+    if num or var:
+        c = int(num or 1)
+        e = int(exp or 1) if var else 0
+        terms.append((-c if sign == "-" else c, e))
+# d 次多項式只要在連續 d+1 個整數上都整除，就會永遠整除
+for n in range(1, terms[0][1] + 2):
+    if sum(c * pow(n, e, den) for c, e in terms) % den:
+        print(n)
+        break
+else:
+    print("Always an integer")
+
+== 範例 1 輸入 ==
+(n^3+3n^2+2n)/12
+== 範例 1 輸出 ==
+1
+
+== 範例 2 輸入 ==
+(n^5-n)/30
+== 範例 2 輸出 ==
+Always an integer

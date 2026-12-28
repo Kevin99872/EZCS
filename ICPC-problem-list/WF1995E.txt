@@ -1,0 +1,72 @@
+ICPC 世界總決賽 WF1995E  郵票面額的連續涵蓋
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1995 年 E 題 Stamps，題意重新撰寫）
+一個信封最多可以貼 S 張郵票。有 N 組郵票面額方案，每組方案中的每種面額都可以重複使用。
+一組方案的「連續涵蓋值」是最大的整數 M，使得 1 到 M 的每一個金額，都能用最多 S 張該方案的郵票剛好湊出來；如果連 1 都湊不出來，M 就是 0。
+
+請找出連續涵蓋值最大的方案。相同時依序比較：
+1. 面額種類較少的優先。
+2. 最大面額較小的優先。
+3. 輸入順序較前面的優先。
+
+【輸入格式】
+第一行兩個整數 S、N。
+接下來 N 行，每行先是一個整數 k，接著 k 個由小到大的相異整數，是這組方案的面額。
+
+【輸出格式】
+第一行輸出最大的連續涵蓋值。
+第二行由小到大輸出選中方案的所有面額，以一個空白分隔。
+
+【限制】
+1 ≤ S ≤ 10；1 ≤ N ≤ 10；1 ≤ k ≤ S；面額 1 到 100。
+
+【範例】
+輸入：
+3 3
+2 1 4
+3 1 2 5
+2 1 3
+輸出：
+12
+1 2 5
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1995-ICPC-World-Finals/problems/E.html
+
+== 參考解法 (Python) ==
+S, N = map(int, input().split())
+best = None
+for i in range(N):
+    k, *d = map(int, input().split())
+    # need[v] = 湊出 v 最少需要幾張
+    need = [0]
+    while True:
+        v = len(need)
+        low = min((need[v - x] + 1 for x in d if x <= v), default=S + 1)
+        if low > S:
+            break
+        need.append(low)
+    key = (-(len(need) - 1), k, d[-1], i)
+    if best is None or key < best[0]:
+        best = (key, d)
+print(-best[0][0])
+print(*best[1])
+
+== 範例 1 輸入 ==
+3 3
+2 1 4
+3 1 2 5
+2 1 3
+== 範例 1 輸出 ==
+12
+1 2 5
+
+== 範例 2 輸入 ==
+2 2
+1 7
+2 2 3
+== 範例 2 輸出 ==
+0
+7

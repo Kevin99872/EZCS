@@ -1,0 +1,128 @@
+ICPC 世界總決賽 WF2021B  先拿鑰匙再過陷阱的探索路線
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2021 年 B 題 Dungeon Crawler，題意重新撰寫）
+有 n 個房間，由 n − 1 條雙向通道連成一棵樹，走過每條通道都要花固定的時間。
+其中一間有鑰匙，另一間有陷阱：還沒到過鑰匙房間就踏進陷阱房間，會永遠被困住；到過鑰匙房間之後，陷阱房間就可以自由進出。
+
+現在有 q 個互相獨立的情境，每個情境指定起點 s、鑰匙房間 k、陷阱房間 t。
+請求出從 s 出發、每個房間都至少到過一次、而且沒有被困住的最短時間。不需要回到起點，走完最後一個新房間就結束。
+
+【輸入格式】
+第一行兩個整數 n、q。
+接下來 n − 1 行，每行三個整數 u v w，表示房間 u 和 v 之間有通道，走一次要花時間 w。
+再接下來 q 行，每行三個互不相同的整數 s k t。
+
+【輸出格式】
+共 q 行，依序輸出每個情境的最短時間；不可能走完所有房間時輸出 impossible。
+
+【限制】
+3 ≤ n ≤ 500；1 ≤ q ≤ 500；1 ≤ w ≤ 1000000。
+
+【範例】
+輸入：
+6 4
+1 2 2
+2 3 5
+2 4 1
+4 5 6
+1 6 3
+1 3 5
+1 5 3
+3 6 2
+6 1 5
+輸出：
+25
+27
+impossible
+22
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2021-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+n, q = map(int, input().split())
+adj = [[] for _ in range(n + 1)]
+total = 0
+for _ in range(n - 1):
+    u, v, w = map(int, input().split())
+    adj[u].append((v, w))
+    adj[v].append((u, w))
+    total += 2 * w
+
+cache = {}
+
+
+def rooted(s):
+    # 以 s 為根，求父節點、深度、子樹內的最大深度
+    if s not in cache:
+        par, dep = [0] * (n + 1), [0] * (n + 1)
+        order = [s]
+        for v in order:
+            for u, w in adj[v]:
+                if u != par[v]:
+                    par[u] = v
+                    dep[u] = dep[v] + w
+                    order.append(u)
+        far = dep[:]
+        for v in reversed(order):
+            p = par[v]
+            if far[v] > far[p]:
+                far[p] = far[v]
+        cache[s] = par, dep, far
+    return cache[s]
+
+
+for _ in range(q):
+    s, k, t = map(int, input().split())
+    par, dep, far = rooted(s)
+    path = [k]
+    while path[-1] != s:
+        path.append(par[path[-1]])
+    if t in path:
+        print("impossible")
+        continue
+    on = set(path)
+    c = t
+    while c not in on:              # c 是前往鑰匙和前往陷阱的分岔點
+        c = par[c]
+    # 走遍全部並回到起點要 total，停在終點 e 可以省下 s 到 e 的距離。
+    # 但若 e 和鑰匙在分岔點之後有共同路段，那一段得多來回一次
+    save = 0
+    below = 0
+    for v in path:
+        deepest = dep[v]
+        for u, w in adj[v]:
+            if u != par[v] and u != below and far[u] > deepest:
+                deepest = far[u]
+        save = max(save, deepest - 2 * max(0, dep[v] - dep[c]))
+        below = v
+    print(total - save)
+
+== 範例 1 輸入 ==
+6 4
+1 2 2
+2 3 5
+2 4 1
+4 5 6
+1 6 3
+1 3 5
+1 5 3
+3 6 2
+6 1 5
+== 範例 1 輸出 ==
+25
+27
+impossible
+22
+
+== 範例 2 輸入 ==
+3 2
+1 2 1000000
+2 3 1000000
+1 2 3
+2 1 3
+== 範例 2 輸出 ==
+2000000
+3000000

@@ -1,0 +1,58 @@
+ICPC 世界總決賽 WF1997B  總和最大的連續路段
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 1997 年 B 題 Jill Rides Again，題意重新撰寫）
+一條路線依序有 s 個站，編號 1 到 s。第 i 站和第 i+1 站之間的路段有一個整數分數，可能是負的。
+請選出起點站 i 與終點站 j (i < j)，使得兩站之間所有路段的分數總和最大。
+總和一樣大時，選經過路段最多的 (j - i 最大)；還是一樣時，選起點站 i 最小的。
+如果最大的總和不是正數，表示沒有值得選的路段。
+
+【輸入格式】
+第一行一個整數 s。
+第二行 s-1 個整數，依序是各路段的分數。
+
+【輸出格式】
+輸出一行兩個整數 i j，以一個空白分隔；如果最大的總和不是正數，輸出 none。
+
+【限制】
+2 ≤ s ≤ 3000；分數的絕對值不超過 1000。
+
+【範例】
+輸入：
+8
+3 -4 2 -1 5 -6 6
+輸出：
+3 8
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1997-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+s = int(input())
+a = list(map(int, input().split()))
+best = (0, 0, 0)
+low, start = 0, 0       # 最小的前綴和，以及它最早出現的位置
+total = 0
+for j, x in enumerate(a, 1):
+    total += x
+    best = max(best, (total - low, j - start, -start))
+    if total < low:
+        low, start = total, j
+if best[0] > 0:
+    i = -best[2]
+    print(i + 1, i + best[1] + 1)
+else:
+    print("none")
+
+== 範例 1 輸入 ==
+8
+3 -4 2 -1 5 -6 6
+== 範例 1 輸出 ==
+3 8
+
+== 範例 2 輸入 ==
+4
+-5 0 -1
+== 範例 2 輸出 ==
+none

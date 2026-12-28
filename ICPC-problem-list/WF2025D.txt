@@ -1,0 +1,89 @@
+ICPC 世界總決賽 WF2025D  探測車的方向順序
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2025 年 D 題 Buggy Rover，題意重新撰寫）
+探測車在 r × c 的格子地圖上移動，地圖上有平地和岩石，北方是地圖的上方。
+探測車內部有一個「方向順序」，是 N (北)、E (東)、S (南)、W (西) 四個方向的一種排列。
+每走一步時，它會依照這個順序，選擇第一個「不會走出地圖、也不會撞上岩石」的方向，往那個方向走一格。
+
+在任意兩步之間，方向順序可能會被宇宙射線改成另一種排列；第一步之前的方向順序則可以是任何一種。
+已知探測車實際走過的路線，請求出方向順序最少被改變過幾次。
+
+【輸入格式】
+第一行兩個整數 r、c。
+接下來 r 行，每行 c 個字元：# 是岩石，. 是平地，S 是起點 (也是平地，剛好一個)。
+最後一行是一個由 N、E、S、W 組成的字串，依序表示每一步走的方向。保證每一步都走到平地。
+
+【輸出格式】
+輸出方向順序最少改變的次數。
+
+【限制】
+1 ≤ r, c ≤ 100；移動字串長度 1 到 9000。
+
+【範例】
+輸入：
+3 4
+..#.
+.S..
+....
+EENSWSNE
+輸出：
+3
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2025-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+from itertools import permutations
+
+r, c = map(int, input().split())
+grid = [input().strip() for _ in range(r)]
+path = input().strip()
+STEP = {"N": (-1, 0), "E": (0, 1), "S": (1, 0), "W": (0, -1)}
+orders = list(permutations("NESW"))
+
+# fits[(可走的方向, 實際方向)] = 會做出這個選擇的所有方向順序
+fits = {}
+for i in range(1, 16):
+    can = "".join(d for k, d in enumerate("NESW") if i >> k & 1)
+    for o in orders:
+        go = next(d for d in o if d in can)
+        fits.setdefault((can, go), set()).add(o)
+
+for y in range(r):
+    if "S" in grid[y]:
+        x = grid[y].index("S")
+        break
+alive = set(orders)
+changes = 0
+for go in path:
+    can = ""
+    for d in "NESW":
+        a, b = y + STEP[d][0], x + STEP[d][1]
+        if 0 <= a < r and 0 <= b < c and grid[a][b] != "#":
+            can += d
+    ok = fits[can, go]
+    alive &= ok
+    if not alive:                   # 拖到完全沒有順序能解釋時才改變，次數最少
+        changes += 1
+        alive = set(ok)
+    y += STEP[go][0]
+    x += STEP[go][1]
+print(changes)
+
+== 範例 1 輸入 ==
+3 4
+..#.
+.S..
+....
+EENSWSNE
+== 範例 1 輸出 ==
+3
+
+== 範例 2 輸入 ==
+1 2
+S.
+EWEW
+== 範例 2 輸出 ==
+0

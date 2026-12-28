@@ -81,7 +81,7 @@
 - **內建 AI 助教** —— 可使用本地 **Ollama** 模型對話（無需 API Key），也能串接 OpenAI、Claude 或任何相容 OpenAI 格式的服務。
 - **進度追蹤** —— 一眼掌握各題庫進度、作答題數與整體正確率。
 - **彈性匯入** —— 可單題新增，也可從 `CSV` / `XLS` / `XLSX` 批次匯入，並支援單題多筆測試資料。
-- **豐富題庫** —— 提供 13 份題庫、共 1,202 題可下載，其中 CPE 500 題。程式本身不附題庫，請匯入你需要的題庫。
+- **豐富題庫** —— 提供 14 份題庫、共 1,307 題可下載，其中 CPE 500 題。程式本身不附題庫，請匯入你需要的題庫。
 - **主題與語言** —— 多款介面主題，支援繁體中文與英文。
 
 ---
@@ -98,6 +98,7 @@
 | TQC+ C# | 60 | [TQC-CSharp-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/TQC-CSharp-problem-list/TQC-CSharp-problems.csv) | [瀏覽](TQC-CSharp-problem-list) |
 | TQC+ Java | 54 | [TQC-Java-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/TQC-Java-problem-list/TQC-Java-problems.csv) | [瀏覽](TQC-Java-problem-list) |
 | CPE | 500 | [CPE-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/CPE-problem-list/CPE-problems.csv) | [瀏覽](CPE-problem-list) |
+| ICPC 世界總決賽精選（1991–2025） | 105 | [ICPC-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/ICPC-problem-list/ICPC-problems.csv) | [瀏覽](ICPC-problem-list) |
 | APCS 觀念題 | 57 | [APCS-concept-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/APCS-concept-problem-list/APCS-concept-problems.csv) | [瀏覽](APCS-concept-problem-list) |
 | APCS 實作題 | 52 | [APCS-implementation-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/APCS-implementation-problem-list/APCS-implementation-problems.csv) | [瀏覽](APCS-implementation-problem-list) |
 | 電腦軟體設計丙級 | 55 | [SWD-C-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/SWD-C-problem-list/SWD-C-problems.csv) | [瀏覽](SWD-C-problem-list) |
@@ -126,7 +127,7 @@
 
 ### 安裝（推薦）
 
-到 **[Releases](../../releases)** 頁面下載對應系統的安裝檔（目前版本：**v2.1.0**）。安裝檔已內含執行環境，不需另外安裝 .NET。
+到 **[Releases](../../releases)** 頁面下載對應系統的安裝檔（目前版本：**v2.2.0**）。安裝檔已內含執行環境，不需另外安裝 .NET。
 
 | 系統 | 檔案 | 安裝方式 |
 | --- | --- | --- |

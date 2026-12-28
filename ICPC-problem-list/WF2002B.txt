@@ -1,0 +1,76 @@
+ICPC 世界總決賽 WF2002B  最短的歧義編碼
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2002 年 B 題 Undecodable Codes，題意重新撰寫）
+有 m 個互不相同的二進位碼字，每個碼字代表一種符號。把一串符號的碼字依序接在一起，就得到這串符號的編碼。
+如果同一個編碼可以由兩串不同的符號得到 (也就是有兩種以上切成碼字的方法)，就稱它有歧義。
+輸入保證至少存在一個有歧義的編碼。請找出長度最短的歧義編碼；長度相同時，選字典序最小的 (0 小於 1)。
+
+【輸入格式】
+第一行一個整數 m。
+接下來 m 行，每行一個由 0 與 1 組成的碼字。
+
+【輸出格式】
+第一行輸出該編碼的長度 (位元數)。
+第二行輸出該編碼，不換行也不加空白。
+
+【限制】
+2 ≤ m ≤ 20；每個碼字長度 1 到 20。
+
+【範例】
+輸入：
+4
+10
+110
+011
+1
+輸出：
+3
+110
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2002-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+import heapq
+
+words = [input().strip() for _ in range(int(input()))]
+# 兩種切法同時往前接，狀態是領先的一方多出來的尾巴
+heap = [(len(b), b, b[len(a):]) for a in words for b in words if a != b and b.startswith(a)]
+heapq.heapify(heap)
+done = set()
+while heap:
+    size, text, tail = heapq.heappop(heap)
+    if not tail:
+        print(size)
+        print(text)
+        break
+    if tail in done:
+        continue
+    done.add(tail)
+    for w in words:
+        if tail.startswith(w):
+            heapq.heappush(heap, (size, text, tail[len(w):]))
+        elif w.startswith(tail):
+            more = w[len(tail):]
+            heapq.heappush(heap, (size + len(more), text + more, more))
+
+== 範例 1 輸入 ==
+4
+10
+110
+011
+1
+== 範例 1 輸出 ==
+3
+110
+
+== 範例 2 輸入 ==
+3
+1
+1011
+01
+== 範例 2 輸出 ==
+4
+1011

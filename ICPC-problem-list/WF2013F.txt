@@ -1,0 +1,68 @@
+ICPC 世界總決賽 WF2013F  電池分配
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2013 年 F 題 Low Power，題意重新撰寫）
+有 n 台機器，每台機器有 2 個晶片，每個晶片要裝 k 顆電池。手上剛好有 2nk 顆電池，全部都要裝上去。
+一個晶片的輸出等於它那 k 顆電池裡電量最小的值。一台機器的落差是它兩個晶片輸出的差 (取絕對值)。
+請安排所有電池，讓 n 台機器中最大的落差越小越好，並求出這個最小值。
+
+【輸入格式】
+第一行兩個整數 n、k。
+第二行 2nk 個整數，為每顆電池的電量。
+
+【輸出格式】
+輸出一個整數，代表最大落差的最小可能值。
+
+【限制】
+n, k ≥ 1；2nk ≤ 1800；1 ≤ 電量 ≤ 10^9。
+
+【範例】
+輸入：
+2 2
+10 3 25 4 18 40 9 17
+輸出：
+1
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2013-ICPC-World-Finals/problems/F.html
+
+== 參考解法 (Python) ==
+n, k = map(int, input().split())
+p = sorted(map(int, input().split()))
+
+
+# 由小到大掃描：能配對就把相鄰兩顆當成一台機器的兩個最小值，否則這顆要塞進前面的機器
+def ok(d):
+    i = done = 0
+    while done < n:
+        if i > 2 * k * done or i + 1 >= len(p):
+            return False
+        if p[i + 1] - p[i] <= d:
+            done += 1
+            i += 2
+        else:
+            i += 1
+    return True
+
+
+lo, hi = 0, p[-1] - p[0]
+while lo < hi:
+    mid = (lo + hi) // 2
+    if ok(mid):
+        hi = mid
+    else:
+        lo = mid + 1
+print(lo)
+
+== 範例 1 輸入 ==
+2 2
+10 3 25 4 18 40 9 17
+== 範例 1 輸出 ==
+1
+
+== 範例 2 輸入 ==
+1 1
+8 3
+== 範例 2 輸出 ==
+5

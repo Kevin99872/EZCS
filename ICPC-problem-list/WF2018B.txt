@@ -1,0 +1,59 @@
+ICPC 世界總決賽 WF2018B  逗號擴散
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2018 年 B 題 Comma Sprinkler，題意重新撰寫）
+給一段由小寫英文單字組成的文字，單字之間只會是一個空白、逗號加一個空白，或句號加一個空白；句號代表一句結束。
+請反覆套用下面兩條規則，直到無法再增加逗號為止：
+・如果某個單字在文字中任何一處的前面有逗號，那麼這個單字每次出現時，前面都要有逗號；但它是句子的第一個單字時不加。
+・如果某個單字在文字中任何一處的後面有逗號，那麼這個單字每次出現時，後面都要有逗號；但它是句子的最後一個單字時不加。
+已經有逗號的地方不會再加第二個。新加上的逗號同樣會觸發規則。
+
+【輸入格式】
+一行文字，開頭是單字，結尾是單字加上句號，後面沒有空白。
+
+【輸出格式】
+輸出加完逗號後的整行文字，格式和輸入相同。
+
+【限制】
+文字長度為 2 到 12000 個字元。
+
+【範例】
+輸入：
+red fox, blue fox. blue sky red cat. sky red dog.
+輸出：
+red fox, blue fox. blue sky red cat. sky red dog.
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2018-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+words = input().strip().split(" ")
+name = [w.strip(",.") for w in words]
+after, before = {}, {}         # 同一句中，單字後面接過哪些單字、前面接過哪些單字
+for i in range(len(words) - 1):
+    if words[i][-1] != ".":
+        after.setdefault(name[i], set()).add(name[i + 1])
+        before.setdefault(name[i + 1], set()).add(name[i])
+comma_after, comma_before = set(), set()
+todo = [(name[i], 1) for i in range(len(words)) if words[i][-1] == ","]
+while todo:
+    w, side = todo.pop()
+    if side:
+        if w not in comma_after:
+            comma_after.add(w)
+            todo += [(x, 0) for x in after.get(w, ())]
+    elif w not in comma_before:
+        comma_before.add(w)
+        todo += [(x, 1) for x in before.get(w, ())]
+print(" ".join(n + ("." if w[-1] == "." else "," if n in comma_after else "") for w, n in zip(words, name)))
+
+== 範例 1 輸入 ==
+red fox, blue fox. blue sky red cat. sky red dog.
+== 範例 1 輸出 ==
+red fox, blue fox. blue sky red cat. sky red dog.
+
+== 範例 2 輸入 ==
+a.
+== 範例 2 輸出 ==
+a.

@@ -1,0 +1,119 @@
+ICPC 世界總決賽 WF2019E  死路標誌的最少設置
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2019 年 E 題 Dead-End Detector，題意重新撰寫）
+有 n 個路口和 m 條雙向道路。行走時不准迴轉，也就是走完一條道路到達路口後，不能立刻從同一條道路折返。
+對一條連接 v 和 w 的道路，「從 v 端進入」是指從 v 沿這條路走向 w。
+如果從 v 端進入之後，在不迴轉的前提下再也無法回到 v，這個入口就是「死路入口」，記為 (v, w)。
+
+並不是每個死路入口都要立標誌：如果先從另一條道路的死路入口進入，不迴轉就能走到 v，接著再從 v 端進入這條路，
+那麼駕駛早就看過標誌了，(v, w) 就是多餘的，不用設置。
+請列出所有「是死路入口而且不多餘」的入口。
+
+【輸入格式】
+第一行兩個整數 n、m。
+接下來 m 行，每行兩個整數 v w (v < w)，表示路口 v 和 w 之間有一條雙向道路。兩個路口之間最多一條道路。整張圖不一定連通。
+
+【輸出格式】
+第一行輸出要設置的標誌數量 k。
+接下來 k 行，每行輸出 v w，表示標誌設在連接 v 和 w 的道路的 v 端。依 v 由小到大排列，v 相同時依 w 由小到大排列。
+k 為 0 時只輸出一行 0。
+
+【限制】
+1 ≤ n ≤ 1500；0 ≤ m ≤ 1500；1 ≤ v < w ≤ n。
+
+【範例】
+輸入：
+7 6
+1 2
+2 3
+2 4
+5 6
+5 7
+6 7
+輸出：
+3
+1 2
+3 2
+4 2
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2019-ICPC-World-Finals/problems/E.html
+
+== 參考解法 (Python) ==
+n, m = map(int, input().split())
+adj = [set() for _ in range(n + 1)]
+for _ in range(m):
+    v, w = map(int, input().split())
+    adj[v].add(w)
+    adj[w].add(v)
+
+# 反覆剝掉度數為 1 的路口，剩下仍有邊的部分就是含有環的核心
+deg = [len(a) for a in adj]
+gone = [False] * (n + 1)
+stack = [v for v in range(1, n + 1) if deg[v] == 1]
+while stack:
+    v = stack.pop()
+    if gone[v] or deg[v] != 1:
+        continue
+    gone[v] = True
+    for w in adj[v]:
+        if not gone[w]:
+            deg[w] -= 1
+            if deg[w] == 1:
+                stack.append(w)
+
+# 找出哪些路口所在的連通塊有環
+cyclic = [False] * (n + 1)
+stack = [v for v in range(1, n + 1) if deg[v] >= 2 and not gone[v]]
+for v in stack:
+    cyclic[v] = True
+core = stack[:]
+while stack:
+    v = stack.pop()
+    for w in adj[v]:
+        if not cyclic[w]:
+            cyclic[w] = True
+            stack.append(w)
+
+ans = []
+for v in core:                      # 有環：從核心走進樹枝的入口
+    ans += [(v, w) for w in adj[v] if gone[w]]
+for v in range(1, n + 1):           # 整塊是樹：每個端點的唯一入口
+    if not cyclic[v] and len(adj[v]) == 1:
+        ans += [(v, w) for w in adj[v]]
+ans.sort()
+print(len(ans))
+for v, w in ans:
+    print(v, w)
+
+== 範例 1 輸入 ==
+7 6
+1 2
+2 3
+2 4
+5 6
+5 7
+6 7
+== 範例 1 輸出 ==
+3
+1 2
+3 2
+4 2
+
+== 範例 2 輸入 ==
+9 9
+1 2
+1 4
+2 3
+3 4
+3 5
+5 6
+5 7
+1 8
+8 9
+== 範例 2 輸出 ==
+2
+1 8
+3 5

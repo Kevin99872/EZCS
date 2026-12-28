@@ -1,0 +1,75 @@
+ICPC 世界總決賽 WF1996B  通話圈分組
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1996 年 B 題 Calling Circles，題意重新撰寫）
+給定 m 筆通話紀錄，「a b」表示 a 打電話給 b。
+如果 a 打給 b，或是 a 打給某人、那人再打給別人，這樣一路傳下去可以到達 b，就說 a 能聯絡到 b。
+兩個人如果能互相聯絡到對方，就屬於同一個通話圈。不能和任何其他人互相聯絡的人，自己單獨成為一圈。
+請把所有出現過的人分成各個通話圈。
+
+【輸入格式】
+第一行一個整數 m。
+接下來 m 行，每行兩個以空白分隔的名字 a b，代表一筆通話紀錄，同樣的紀錄可能重複出現。
+
+【輸出格式】
+每個通話圈輸出一行，圈內的名字依 ASCII 順序由小到大排列，以一個空白分隔。
+各行之間依該行第一個名字的 ASCII 順序由小到大排列。
+
+【限制】
+1 ≤ m ≤ 500；最多 25 個不同的人；名字由 1 到 25 個英文字母組成，區分大小寫；同一筆紀錄的 a 和 b 不同。
+
+【範例】
+輸入：
+6
+Tom Amy
+Amy Joe
+Joe Tom
+Joe Zoe
+Zoe Kim
+Kim Zoe
+輸出：
+Amy Joe Tom
+Kim Zoe
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1996-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+calls = [input().split() for _ in range(int(input()))]
+people = sorted({x for c in calls for x in c})
+reach = {x: {x} for x in people}
+for a, b in calls:
+    reach[a].add(b)
+for k in people:
+    for x in people:
+        if k in reach[x]:
+            reach[x] |= reach[k]
+done = set()
+for x in people:
+    if x not in done:
+        circle = [y for y in people if y in reach[x] and x in reach[y]]
+        done.update(circle)
+        print(*circle)
+
+== 範例 1 輸入 ==
+6
+Tom Amy
+Amy Joe
+Joe Tom
+Joe Zoe
+Zoe Kim
+Kim Zoe
+== 範例 1 輸出 ==
+Amy Joe Tom
+Kim Zoe
+
+== 範例 2 輸入 ==
+3
+b a
+a C
+b C
+== 範例 2 輸出 ==
+C
+a
+b

@@ -1,0 +1,163 @@
+ICPC 世界總決賽 WF2023F  傾斜盤面的彩色方塊
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2023 年 F 題 Tilting Tiles，題意重新撰寫）
+h × w 的盤面上，有些格子放著一個彩色方塊，其餘是空格。
+每一步可以把盤面往上、下、左、右其中一個方向傾斜，所有方塊會同時往那個方向滑動，直到碰到盤面邊界或被其他方塊擋住為止。
+同色的方塊沒有分別。
+
+給定起始盤面和 q 個目標盤面，請分別判斷：從起始盤面開始，經過若干步 (可以是 0 步) 之後，能不能變成該目標盤面。
+
+【輸入格式】
+第一行三個整數 h、w、q。
+接下來 h 行是起始盤面，每行 w 個字元：. 表示空格，小寫字母表示該顏色的方塊。
+再接下來是 q 個目標盤面，每個 h 行，格式相同，盤面之間沒有空行。
+
+【輸出格式】
+共 q 行，依序對每個目標盤面輸出 yes 或 no。每個目標都是從起始盤面重新開始，彼此獨立。
+
+【限制】
+1 ≤ h, w ≤ 50；1 ≤ q ≤ 5。
+
+【範例】
+輸入：
+3 3 3
+ab.
+..c
+.b.
+...
+..a
+cbb
+ba.
+b..
+c..
+bab
+..c
+...
+輸出：
+yes
+no
+no
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2023-ICPC-World-Finals/problems/F.html
+
+== 參考解法 (Python) ==
+from math import gcd
+
+h, w, q = map(int, input().split())
+start = "".join(input().strip() for _ in range(h))
+goals = ["".join(input().strip() for _ in range(h)) for _ in range(q)]
+
+# 每個方向的滑動線：由要貼齊的那一端開始列出格子
+rows = [[i * w + j for j in range(w)] for i in range(h)]
+cols = [[i * w + j for i in range(h)] for j in range(w)]
+LINES = {"L": rows, "R": [x[::-1] for x in rows], "U": cols, "D": [x[::-1] for x in cols]}
+OPP = {"L": "R", "R": "L", "U": "D", "D": "U"}
+
+
+def tilt(cells, way):
+    # cells[格子] = 方塊編號，-1 表示空格
+    res = [-1] * (h * w)
+    for line in LINES[way]:
+        for to, x in zip(line, [cells[c] for c in line if cells[c] >= 0]):
+            res[to] = x
+    return res
+
+
+def show(cells):
+    return "".join("." if x < 0 else start[x] for x in cells)
+
+
+def solvable(cycles, goal, spots):
+    # 找 t，使每個輪換 (循環) 轉 t 次後都符合目標：各循環得到一條同餘式，再合併
+    r, m = 0, 1
+    for cyc in cycles:
+        a = "".join(start[x] for x in cyc)
+        b = "".join(goal[spots[x]] for x in cyc)
+        t = (b + b).find(a)
+        if t < 0:
+            return False
+        p = (a + a).find(a, 1)
+        g = gcd(m, p)
+        if (t - r) % g:
+            return False
+        if p > g:
+            r += m * ((t - r) // g * pow(m // g, -1, p // g) % (p // g))
+        m = m // g * p
+        r %= m
+    return True
+
+
+ids = [i if ch != "." else -1 for i, ch in enumerate(start)]
+seen = {start}
+orbits = []
+for a in "LRUD":
+    one = tilt(ids, a)
+    seen.add(show(one))
+    for b in ("UD" if a in "LR" else "LR"):
+        # 傾斜兩個垂直方向後，方塊會集中在一個角落，之後只剩下繞圈這種有意義的走法
+        s0 = tilt(one, b)
+        phases = [s0]
+        for way in (OPP[a], OPP[b], a, b):
+            phases.append(tilt(phases[-1], way))
+        last = phases.pop()
+        # 位置 c 的方塊繞完一圈後會到哪裡，用方塊編號表示位置
+        goes = [-1] * (h * w)
+        for x, y in zip(last, s0):
+            if x >= 0:
+                goes[x] = y         # x 會走到 y 原本的位置
+        done = [False] * (h * w)
+        cycles = []
+        for x in s0:
+            if x >= 0 and not done[x]:
+                cyc = []
+                while not done[x]:
+                    done[x] = True
+                    cyc.append(x)
+                    x = goes[x]
+                cycles.append(cyc)
+        for ph in phases:
+            spots = [-1] * (h * w)
+            for c, x in enumerate(ph):
+                if x >= 0:
+                    spots[x] = c
+            orbits.append((cycles, [x >= 0 for x in ph], spots))
+
+for goal in goals:
+    ok = goal in seen
+    if not ok and sorted(goal) == sorted(start):
+        mask = [ch != "." for ch in goal]
+        ok = any(mask == shape and solvable(cycles, goal, spots) for cycles, shape, spots in orbits)
+    print("yes" if ok else "no")
+
+== 範例 1 輸入 ==
+3 3 3
+ab.
+..c
+.b.
+...
+..a
+cbb
+ba.
+b..
+c..
+bab
+..c
+...
+== 範例 1 輸出 ==
+yes
+no
+no
+
+== 範例 2 輸入 ==
+1 4 3
+.a.b
+.a.b
+ab..
+.ab.
+== 範例 2 輸出 ==
+yes
+yes
+no

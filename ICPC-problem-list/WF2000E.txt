@@ -1,0 +1,89 @@
+ICPC 世界總決賽 WF2000E  網路頻寬
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2000 年 E 題 Internet Bandwidth，題意重新撰寫）
+有 n 台電腦與 c 條雙向線路，每條線路有自己的頻寬。資料可以同時分散走很多條路徑，但每條線路上兩個方向的傳輸量加起來不能超過它的頻寬。電腦本身沒有流量限制，也不會留下資料。
+請求出從電腦 s 到電腦 t 每單位時間最多能傳多少資料。
+
+【輸入格式】
+第一行一個整數 n。
+第二行三個整數 s、t、c。
+接下來 c 行，每行三個整數 a b w，表示 a 與 b 之間有一條頻寬為 w 的線路。同一對電腦之間可能有多條線路，但線路不會連到自己。
+
+【輸出格式】
+輸出最大傳輸量；無法從 s 傳到 t 時輸出 0。
+
+【限制】
+2 ≤ n ≤ 100；1 ≤ s, t ≤ n 且 s ≠ t；1 ≤ c ≤ 1000；0 ≤ w ≤ 1000。
+
+【範例】
+輸入：
+5
+1 5 7
+1 2 9
+1 3 6
+2 3 4
+2 5 3
+3 4 12
+4 5 8
+2 5 2
+輸出：
+13
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2000-ICPC-World-Finals/problems/E.html
+
+== 參考解法 (Python) ==
+n = int(input())
+s, t, c = map(int, input().split())
+cap = [{} for _ in range(n + 1)]
+for _ in range(c):
+    a, b, w = map(int, input().split())
+    cap[a][b] = cap[a].get(b, 0) + w
+    cap[b][a] = cap[b].get(a, 0) + w
+
+flow = 0
+while True:
+    # 每次用廣度優先搜尋找一條最短的可增加路徑
+    prev = {s: s}
+    queue = [s]
+    for u in queue:
+        for v, w in cap[u].items():
+            if w > 0 and v not in prev:
+                prev[v] = u
+                queue.append(v)
+        if t in prev:
+            break
+    if t not in prev:
+        break
+    path = [t]
+    while path[-1] != s:
+        path.append(prev[path[-1]])
+    add = min(cap[u][v] for v, u in zip(path, path[1:]))
+    for v, u in zip(path, path[1:]):
+        cap[u][v] -= add
+        cap[v][u] += add
+    flow += add
+print(flow)
+
+== 範例 1 輸入 ==
+5
+1 5 7
+1 2 9
+1 3 6
+2 3 4
+2 5 3
+3 4 12
+4 5 8
+2 5 2
+== 範例 1 輸出 ==
+13
+
+== 範例 2 輸入 ==
+3
+3 1 2
+1 2 7
+2 1 5
+== 範例 2 輸出 ==
+0

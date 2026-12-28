@@ -1,0 +1,65 @@
+ICPC 世界總決賽 WF2025L  避開刺眼陽光的路線
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 2025 年 L 題 Walking on Sunshine，題意重新撰寫）
+在平面座標上，x 往東增加、y 往北增加，太陽在正南方。你要從 (xc, yc) 走到 (xa, ya)，可以往任意方向走，也可以隨時轉彎。
+
+只要前進方向帶有往南的分量 (y 正在變小)，陽光就會刺眼；往正東、正西、或任何帶有往北分量的方向走都不會。
+地面上有 n 個邊與座標軸平行的矩形遮蔭區，在遮蔭區裡 (包含邊界) 不管往哪個方向走都不會刺眼。
+
+請求出最少要在刺眼的狀態下走多長的距離。可以證明答案一定是整數。
+
+【輸入格式】
+第一行五個整數 n xc yc xa ya。
+接下來 n 行，每行四個整數 x1 y1 x2 y2，表示一個遮蔭區的西南角 (x1, y1) 和東北角 (x2, y2)。遮蔭區彼此不相交也不接觸。
+
+【輸出格式】
+輸出一個整數，表示刺眼狀態下的最短行走距離。
+
+【限制】
+0 ≤ n ≤ 500；所有座標介於 −1000000 到 1000000；x1 < x2；y1 < y2。
+
+【範例】
+輸入：
+3 0 12 4 1
+6 8 9 10
+-3 4 -1 9
+2 -5 7 2
+輸出：
+4
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2025-ICPC-World-Finals/problems/L.html
+
+== 參考解法 (Python) ==
+n, xc, yc, xa, ya = map(int, input().split())
+shade = []
+for _ in range(n):
+    x1, y1, x2, y2 = map(int, input().split())
+    shade.append((y2, y1))
+# 往東西和往北走都免費，所以隨時可以走到任何遮蔭區的上緣再穿過去。
+# 只要某個高度有任何一個遮蔭區涵蓋，往南通過那個高度就不用花費
+shade.sort(reverse=True)
+y = yc
+total = 0
+for high, low in shade:
+    if y <= ya:
+        break
+    if low < y:
+        total += max(0, y - max(high, ya))
+        y = low
+print(total + max(0, y - ya))
+
+== 範例 1 輸入 ==
+3 0 12 4 1
+6 8 9 10
+-3 4 -1 9
+2 -5 7 2
+== 範例 1 輸出 ==
+4
+
+== 範例 2 輸入 ==
+0 -3 -7 5 -9
+== 範例 2 輸出 ==
+2

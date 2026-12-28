@@ -1,0 +1,81 @@
+ICPC 世界總決賽 WF1999D  砍樹圍籬笆
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1999 年 D 題 The Fortified Forest，題意重新撰寫）
+平面上有 n 棵樹，編號 1 到 n，樹的粗細忽略不計。第 i 棵樹在座標 (x, y)，價值是 v，砍下後的木材可以做成總長 l 的籬笆。
+要砍掉其中一些樹，用砍下的木材做一圈封閉的籬笆，把所有沒砍的樹都圍在裡面 (樹可以剛好在籬笆上)。所需的最短長度就是剩下的樹的凸包周長：只剩一棵樹時是 0；剩下的樹都在同一直線上時，是最遠兩棵樹距離的 2 倍。木材總長大於或等於這個長度就算可行。
+至少要留下一棵樹。請找出被砍的樹總價值最小的方案；總價值相同時選砍的棵數較少的；還是相同時，把被砍的編號由小到大排好，選字典序最小的 (從第一個不同的編號比較，較小者優先)。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，每行四個整數 x y v l。任兩棵樹的座標都不同。
+
+【輸出格式】
+第一行輸出被砍的樹的總價值。
+第二行由小到大輸出被砍的樹的編號，以空白分隔。(因為樹的座標都不同，一定至少要砍一棵。)
+
+【限制】
+2 ≤ n ≤ 12；-100 ≤ x, y ≤ 100；0 ≤ v, l ≤ 10000。
+
+【範例】
+輸入：
+4
+0 0 5 3
+3 0 6 12
+3 4 9 20
+10 10 4 2
+輸出：
+10
+2 4
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1999-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+from itertools import combinations
+from math import dist
+
+n = int(input())
+trees = [tuple(map(int, input().split())) for _ in range(n)]
+order = sorted(range(n), key=lambda i: trees[i][:2])
+
+def half(points):
+    h = []
+    for p in points:
+        while len(h) > 1 and ((h[-1][0] - h[-2][0]) * (p[1] - h[-2][1])
+                              - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0])) <= 0:
+            h.pop()
+        h.append(p)
+    return sum(dist(a, b) for a, b in zip(h, h[1:]))
+
+plans = []
+for size in range(1, n):
+    for cut in combinations(range(n), size):
+        plans.append((sum(trees[i][2] for i in cut), size, cut))
+plans.sort()
+for value, _, cut in plans:
+    wood = sum(trees[i][3] for i in cut)
+    keep = [trees[i][:2] for i in order if i not in cut]
+    if wood + 1e-9 >= half(keep) + half(keep[::-1]):
+        print(value)
+        print(*(i + 1 for i in cut))
+        break
+
+== 範例 1 輸入 ==
+4
+0 0 5 3
+3 0 6 12
+3 4 9 20
+10 10 4 2
+== 範例 1 輸出 ==
+10
+2 4
+
+== 範例 2 輸入 ==
+2
+0 0 7 0
+1 1 7 0
+== 範例 2 輸出 ==
+7
+1

@@ -1,0 +1,122 @@
+ICPC 世界總決賽 WF1991C  多程式輪流執行模擬
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 1991 年 C 題 Concurrency Simulator，題意重新撰寫）
+n 個程式共用一顆 CPU 與 26 個變數 a 到 z (初值都是 0)，程式依輸入順序編號 1 到 n，一開始也依此順序排在就緒佇列。
+每次取出就緒佇列最前面的程式執行，並給它 q 單位時間。只要它這一輪已用的時間小於 q，就能再執行下一個敘述；敘述一旦開始就一定會做完，即使超過 q。時間用完但還沒結束的程式排到就緒佇列最後面。
+
+敘述有五種：
+- 「x = c」：把變數 x 設為 c。
+- 「print x」：輸出變數 x 目前的值。
+- 「lock」：如果沒有任何程式持有鎖，就取得鎖。否則這次執行失敗，程式立刻讓出 CPU (剩下的時間作廢)，排到等待佇列最後面，下次輪到它時要重新執行同一個 lock。
+- 「unlock」：釋放鎖。如果等待佇列不是空的，把其中最前面的一個程式移到就緒佇列的最前面。目前的程式若還有時間，會繼續執行。
+- 「end」：程式結束，換下一個程式。
+
+請模擬到所有程式都結束為止。
+
+【輸入格式】
+第一行七個整數 n t1 t2 t3 t4 t5 q，其中 t1 到 t5 依序是設定變數、print、lock、unlock、end 所需的時間。
+接著依序是 n 個程式，每行一個敘述，每個程式的最後一行是 end，而且 end 只會出現在最後一行。
+設定變數的敘述在等號兩邊各有一個空白。
+
+【輸出格式】
+每執行一次 print 就輸出一行「編號: 值」，冒號後面有一個空白。
+
+【限制】
+1 ≤ n ≤ 10；1 ≤ t1 到 t5 ≤ 20；1 ≤ q ≤ 100；0 ≤ c ≤ 99。
+每個程式在 end 之前最多 25 個敘述；lock 與 unlock 一定成對出現且不會巢狀。所有程式合計至少有一個 print。
+
+【範例】
+輸入：
+2 1 1 1 1 1 2
+lock
+x = 7
+print x
+unlock
+end
+print x
+lock
+x = 5
+unlock
+print x
+end
+輸出：
+2: 7
+1: 7
+2: 5
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1991-ICPC-World-Finals/problems/C.html
+
+== 參考解法 (Python) ==
+from collections import deque
+
+n, t1, t2, t3, t4, t5, q = map(int, input().split())
+prog = []
+for _ in range(n):
+    p = []
+    while not p or p[-1] != ["end"]:
+        p.append(input().split())
+    prog.append(p)
+pc = [0] * n
+var = {}
+ready = deque(range(n))
+blocked = deque()
+locked = False
+while ready:
+    i = ready.popleft()
+    used = 0
+    while used < q:
+        s = prog[i][pc[i]]
+        if s[0] == "end":
+            break
+        if s[0] == "lock":
+            if locked:
+                blocked.append(i)
+                break
+            locked = True
+            used += t3
+        elif s[0] == "unlock":
+            locked = False
+            used += t4
+            if blocked:
+                ready.appendleft(blocked.popleft())
+        elif s[0] == "print":
+            print(f"{i + 1}: {var.get(s[1], 0)}")
+            used += t2
+        else:
+            var[s[0]] = int(s[2])
+            used += t1
+        pc[i] += 1
+    else:
+        # 時間用完才排回就緒佇列；結束或被擋住時會 break
+        ready.append(i)
+
+== 範例 1 輸入 ==
+2 1 1 1 1 1 2
+lock
+x = 7
+print x
+unlock
+end
+print x
+lock
+x = 5
+unlock
+print x
+end
+== 範例 1 輸出 ==
+2: 7
+1: 7
+2: 5
+
+== 範例 2 輸入 ==
+1 3 2 1 1 1 1
+print z
+z = 99
+print z
+end
+== 範例 2 輸出 ==
+1: 0
+1: 99

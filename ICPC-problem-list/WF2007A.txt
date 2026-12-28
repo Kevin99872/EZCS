@@ -1,0 +1,70 @@
+ICPC 世界總決賽 WF2007A  親子血型推算
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 2007 年 A 題 Consanguine Calculations，題意重新撰寫）
+每個人有兩個 ABO 基因 (各為 A、B、O 之一) 與兩個 Rh 基因 (各為 + 或 -)。
+ABO 血型的判定：AA、AO 是 A 型，BB、BO 是 B 型，AB 是 AB 型，OO 是 O 型。
+Rh 的判定：兩個基因中至少有一個 + 就是 +，兩個都是 - 才是 -。血型寫成 ABO 型加上 Rh，例如 AB-。
+小孩從父母雙方各得到一個 ABO 基因與一個 Rh 基因，都是從對方的兩個之中任取一個。
+現在知道父母與小孩三人之中兩人的血型，請列出第三人所有可能的血型。
+
+【輸入格式】
+一行三個以空白分隔的字串，依序為父母其中一人、父母另一人、小孩的血型，其中恰好一個是問號 ?。字母 O 是大寫英文字母。
+
+【輸出格式】
+輸出一行，列出問號所有可能的血型，以一個空白分隔，順序固定為 A+ A- B+ B- AB+ AB- O+ O-。
+如果沒有任何血型符合，輸出 IMPOSSIBLE。
+
+【限制】
+已知的血型一定是 A+、A-、B+、B-、AB+、AB-、O+、O- 之一。
+
+【範例】
+輸入：
+A- B- ?
+輸出：
+A- B- AB- O-
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2007-ICPC-World-Finals/problems/A.html
+
+== 參考解法 (Python) ==
+from itertools import product
+TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
+
+
+def blood(g1, g2, r1, r2):
+    abo = "".join(sorted({g1, g2} - {"O"})) or "O"
+    return abo + ("+" if "+" in (r1, r2) else "-")
+
+
+people = {t: [] for t in TYPES}      # 每種血型可能的基因組合
+for g in product("ABO", "ABO", "+-", "+-"):
+    people[blood(*g)].append(g)
+
+
+def possible(x, y, child):
+    for p in people[x]:
+        for q in people[y]:
+            for i, j, k, m in product((0, 1), repeat=4):
+                if blood(p[i], q[j], p[2 + k], q[2 + m]) == child:
+                    return True
+    return False
+
+
+line = input().split()
+answer = []
+for t in TYPES:
+    if possible(*[t if v == "?" else v for v in line]):
+        answer.append(t)
+print(*answer if answer else ["IMPOSSIBLE"])
+
+== 範例 1 輸入 ==
+A- B- ?
+== 範例 1 輸出 ==
+A- B- AB- O-
+
+== 範例 2 輸入 ==
+? O+ AB+
+== 範例 2 輸出 ==
+IMPOSSIBLE

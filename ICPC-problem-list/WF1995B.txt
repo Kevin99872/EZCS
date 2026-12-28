@@ -1,0 +1,74 @@
+ICPC 世界總決賽 WF1995B  滾珠時鐘的循環週期
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1995 年 B 題 Tempus et mobilius，題意重新撰寫）
+一個時鐘用 n 顆編號不同的球計時。所有球一開始依序排在佇列中，另外有三條空的軌道：分鐘軌最多放 4 顆，五分鐘軌最多放 11 顆，小時軌最多放 11 顆。
+
+每過一分鐘，取出佇列最前面的球，依下列規則移動：
+1. 球先到分鐘軌。如果軌道還沒滿，就放在上面，這一分鐘結束。
+2. 如果分鐘軌已滿，軌道上的球全部倒回佇列尾端，順序與放上去時相反 (最後放上的最先回到佇列)，軌道變空；這顆球則繼續前往五分鐘軌。
+3. 五分鐘軌的規則相同：沒滿就放上去；已滿就以相反順序把軌道上的球倒回佇列，這顆球繼續前往小時軌。
+4. 小時軌也相同：沒滿就放上去；已滿就以相反順序把軌道上的球倒回佇列，最後這顆球自己也回到佇列尾端。
+
+每過 12 小時，所有球都會回到佇列，但順序可能不同。請問最少要經過幾個整天 (一天 24 小時，至少 1 天)，佇列的順序才會和一開始完全相同？
+
+【輸入格式】
+一行一個整數 n。
+
+【輸出格式】
+輸出一個整數，最少的天數。
+
+【限制】
+27 ≤ n ≤ 127。
+
+【範例】
+輸入：
+35
+輸出：
+12
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1995-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+from collections import deque
+from math import gcd
+
+n = int(input())
+queue = deque(range(n))
+tracks = [[], [], []]
+size = [4, 11, 11]
+for _ in range(24 * 60):
+    ball = queue.popleft()
+    for t, limit in zip(tracks, size):
+        if len(t) < limit:
+            t.append(ball)
+            break
+        queue.extend(reversed(t))
+        t.clear()
+    else:
+        queue.append(ball)
+# 一天是一個固定的排列，答案是各循環長度的最小公倍數
+p = list(queue)
+seen = [False] * n
+ans = 1
+for i in range(n):
+    length = 0
+    while not seen[i]:
+        seen[i] = True
+        i = p[i]
+        length += 1
+    if length:
+        ans = ans * length // gcd(ans, length)
+print(ans)
+
+== 範例 1 輸入 ==
+35
+== 範例 1 輸出 ==
+12
+
+== 範例 2 輸入 ==
+123
+== 範例 2 輸出 ==
+108855

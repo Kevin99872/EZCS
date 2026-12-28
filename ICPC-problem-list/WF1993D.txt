@@ -1,0 +1,95 @@
+ICPC 世界總決賽 WF1993D  逐段加長的轉彎路線
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1993 年 D 題 Golygons，題意重新撰寫）
+在無限大的方格路網上，從 (0, 0) 出發，走 n 段直線：第 1 段走 1 格，第 2 段走 2 格，……，第 n 段走 n 格。
+方向有四種：n 使 y 加 1，s 使 y 減 1，e 使 x 加 1，w 使 x 減 1。第一段方向任意；之後每一段開始前都必須左轉或右轉 90 度，不能直走也不能回頭。
+
+有 k 個路口被封閉，路線不能經過或停在這些路口。路線可以和自己交叉或重疊，也可以中途經過 (0, 0)，但走完第 n 段時必須剛好回到 (0, 0)。
+請找出所有可行的路線。每條路線寫成長度 n 的字串，第 i 個字元是第 i 段的方向。
+
+【輸入格式】
+第一行兩個整數 n、k。
+接下來 k 行，每行兩個整數 x y，為被封閉的路口。這些路口都不相同，也不會是 (0, 0)。
+
+【輸出格式】
+第一行輸出可行路線的數量。
+接下來依字典順序 (e < n < s < w) 每行輸出一條路線；數量是 0 時只輸出第一行。
+
+【限制】
+1 ≤ n ≤ 20；0 ≤ k ≤ 50；-200 ≤ x, y ≤ 200。
+
+【範例】
+輸入：
+7 2
+1 0
+0 -2
+輸出：
+2
+senenws
+swnwnes
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1993-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+from itertools import product
+
+n, k = map(int, input().split())
+bad = {tuple(map(int, input().split())) for _ in range(k)}
+
+def balanced(lengths):
+    # 同一軸上的各段加上正負號後總和必須是 0
+    for signs in product((1, -1), repeat=len(lengths)):
+        if sum(a * b for a, b in zip(signs, lengths)) == 0:
+            yield signs
+
+def clear(steps):
+    x = y = 0
+    for i, (dx, dy) in enumerate(steps):
+        for _ in range(i + 1):
+            x += dx
+            y += dy
+            if (x, y) in bad:
+                return False
+    return True
+
+odd = list(balanced(range(1, n + 1, 2)))
+even = list(balanced(range(2, n + 1, 2)))
+name = {(1, 0): "e", (-1, 0): "w", (0, 1): "n", (0, -1): "s"}
+ans = []
+for a in odd:
+    for b in even:
+        signs = [0] * n
+        signs[::2] = a
+        signs[1::2] = b
+        for first in (0, 1):
+            steps = [(v, 0) if i % 2 == first else (0, v) for i, v in enumerate(signs)]
+            if clear(steps):
+                ans.append("".join(name[t] for t in steps))
+print(len(ans))
+for t in sorted(ans):
+    print(t)
+
+== 範例 1 輸入 ==
+7 2
+1 0
+0 -2
+== 範例 1 輸出 ==
+2
+senenws
+swnwnes
+
+== 範例 2 輸入 ==
+8 0
+== 範例 2 輸出 ==
+8
+enwswsen
+eswnwnes
+neswswne
+nwsesenw
+senwnwse
+swnenesw
+wneseswn
+wsenenws

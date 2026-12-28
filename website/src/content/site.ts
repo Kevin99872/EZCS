@@ -208,7 +208,7 @@ export const languages: { name: string; auto: boolean }[] = [
 ]
 
 export const banksText = {
-  title: { zh: '13 份題庫，1,202 題', en: '13 banks, 1,202 questions' },
+  title: { zh: '14 份題庫，1,307 題', en: '14 banks, 1,307 questions' },
   body: {
     zh: '複製連結，貼到程式「匯入」頁的「表單匯入」，按「從網址載入」，確認後再按「匯入 / 更新」。',
     en: 'Copy a link, paste it under Import → Spreadsheet Import in the app, press Load from URL, then Import / Update.',
@@ -227,14 +227,15 @@ export const banksText = {
     en: 'You can also import your own questions from CSV, XLS or XLSX. The Import page has a template.',
   },
   disclaimer: {
-    zh: 'TQC+、CPE、APCS 等名稱屬於各主辦單位，本專案與它們沒有隸屬關係。',
-    en: 'TQC+, CPE, APCS and other names belong to their organisers. This project is not affiliated with them.',
+    zh: 'TQC+、CPE、APCS、ICPC 等名稱屬於各主辦單位，本專案與它們沒有隸屬關係。',
+    en: 'TQC+, CPE, APCS, ICPC and other names belong to their organisers. This project is not affiliated with them.',
   },
 }
 
 /** dir / file 對應 repo 內的資料夾與 CSV；題數由 scripts/check-content.mjs 與實際 CSV 核對 */
 export const banks: { name: Text; count: number; dir: string; file: string }[] = [
   { name: { zh: 'CPE 大學程式能力檢定', en: 'CPE' }, count: 500, dir: 'CPE-problem-list', file: 'CPE-problems.csv' },
+  { name: { zh: 'ICPC 程式競賽', en: 'ICPC World Finals Selection' }, count: 105, dir: 'ICPC-problem-list', file: 'ICPC-problems.csv' },
   { name: { zh: '工科技藝競賽 電腦軟體設計', en: 'Skills Competition, Software Design' }, count: 114, dir: 'Skills-Contest-problem-list', file: 'Skills-Contest-problems.csv' },
   { name: { zh: 'TQC+ Python', en: 'TQC+ Python' }, count: 90, dir: 'TQC-problem-list', file: 'TQC-problems.csv' },
   { name: { zh: 'TQC+ C#', en: 'TQC+ C#' }, count: 60, dir: 'TQC-CSharp-problem-list', file: 'TQC-CSharp-problems.csv' },

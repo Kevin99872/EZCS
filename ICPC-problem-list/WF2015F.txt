@@ -1,0 +1,88 @@
+ICPC 世界總決賽 WF2015F  用方向鍵打字
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2015 年 F 題 Keyboarding，題意重新撰寫）
+螢幕上有一個 r 列 c 行的虛擬鍵盤，每一格標著它所屬按鍵的字元。同一個字元只有一個按鍵，按鍵可以佔很多格，這些格子一定上下左右相連成一塊。
+游標一開始在左上角那一格。你只有五個實體按鈕：上、下、左、右和「選取」。
+・按方向鍵時，游標沿著該方向一直移動，停在第一個屬於不同按鍵的格子；如果那個方向上沒有這種格子，游標留在原地。
+・按選取時，輸入游標所在按鍵的字元。
+字元 * 是結束鍵。請求出依序輸入指定的文字，最後再選取一次結束鍵，最少總共要按幾次實體按鈕。
+
+【輸入格式】
+第一行兩個整數 r、c。
+接下來 r 行，每行 c 個字元，只會有大寫字母、數字、減號 - 和星號 *。
+最後一行是要輸入的文字，不含星號，長度至少為 1。
+
+【輸出格式】
+輸出最少的按鈕次數。輸入保證可以完成。
+
+【限制】
+1 ≤ r, c ≤ 25；文字長度 1 到 200。
+
+【範例】
+輸入：
+3 5
+AABBC
+ADDDC
+EEF**
+DAF
+輸出：
+10
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2015-ICPC-World-Finals/problems/F.html
+
+== 參考解法 (Python) ==
+r, c = map(int, input().split())
+g = "".join(input().strip() for _ in range(r))
+text = input().strip() + "*"
+size = r * c
+go = [[] for _ in range(size)]
+for p in range(size):
+    y, x = divmod(p, c)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        a, b = y + dy, x + dx
+        while 0 <= a < r and 0 <= b < c:
+            if g[a * c + b] != g[p]:
+                go[p].append(a * c + b)
+                break
+            a, b = a + dy, b + dx
+# 廣度優先搜尋；typed[p]：到過格子 p 時最多已輸入幾個字，之後字數不更多的狀態都不必再看
+typed = [-1] * size
+typed[0] = 0
+now, step = [(0, 0)], 0
+done = False
+while not done:
+    step += 1
+    nxt = []
+    for p, k in now:
+        if g[p] == text[k]:
+            if k + 1 == len(text):
+                done = True
+                break
+            if typed[p] < k + 1:
+                typed[p] = k + 1
+                nxt.append((p, k + 1))
+        for q in go[p]:
+            if typed[q] < k:
+                typed[q] = k
+                nxt.append((q, k))
+    now = nxt
+print(step)
+
+== 範例 1 輸入 ==
+3 5
+AABBC
+ADDDC
+EEF**
+DAF
+== 範例 1 輸出 ==
+10
+
+== 範例 2 輸入 ==
+1 2
+X*
+XXX
+== 範例 2 輸出 ==
+5

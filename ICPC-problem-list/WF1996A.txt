@@ -1,0 +1,97 @@
+ICPC 世界總決賽 WF1996A  湊 10、20、30 的紙牌遊戲
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1996 年 A 題 10-20-30，題意重新撰寫）
+牌組有 52 張牌，每張牌有一個點數 1 到 10。桌上有 7 個牌堆，由左到右排列，一開始都是空的。
+每次從牌組最上面拿一張牌，放到目前牌堆的尾端，再輪到右邊的下一個牌堆；最右邊之後回到最左邊。牌堆內的牌依放上去的先後排成一列，最早放的是開頭。
+
+每放一張牌後，立刻檢查這個牌堆。只要牌堆至少有 3 張牌，就依下列順序找出第一個點數總和是 10、20 或 30 的組合：
+1. 開頭兩張和最後一張
+2. 開頭一張和最後兩張
+3. 最後三張
+找到後把這 3 張拿走，依它們在牌堆中的先後順序，一張一張放到牌組最下面 (最早的先放，所以最後一張會在最底)。接著對剩下的牌堆從第 1 種重新檢查，直到三種都不成立或不足 3 張為止。
+如果牌堆的牌全被拿走，這個牌堆就消失，之後都會跳過它。
+
+每次放牌並處理完之後，依序判斷遊戲是否結束：
+- 所有牌堆都消失：獲勝。
+- 牌組沒有牌了：失敗。
+- 目前的狀態 (牌組的順序、每個牌堆的內容、下一張牌要放的牌堆) 之前出現過：平手。
+牌只看點數，點數相同的牌視為一樣。請輸出遊戲結果，以及到結束為止總共放了幾張牌 (最前面的 7 張也算)。
+
+【輸入格式】
+共 4 行，每行 13 個整數，合起來是牌組由上到下的點數。
+
+【輸出格式】
+輸出一行：結果與放牌次數，以一個空白分隔。獲勝是 Win，失敗是 Loss，平手是 Draw。
+
+【限制】
+點數 1 到 9 各 4 張，點數 10 共 16 張。
+
+【範例】
+輸入：
+7 10 6 2 3 3 10 8 10 2 8 7 9
+8 10 10 3 1 10 10 5 10 10 10 6 8
+4 9 5 9 6 1 10 4 6 5 5 10 10
+9 4 7 10 1 4 2 10 7 3 10 1 2
+輸出：
+Win 246
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1996-ICPC-World-Finals/problems/A.html
+
+== 參考解法 (Python) ==
+from collections import deque
+
+deck = deque()
+for _ in range(4):
+    deck.extend(map(int, input().split()))
+piles = [[] for _ in range(7)]
+turn = deque(range(7))      # 還存在的牌堆，最前面的是下一個要放的
+seen = set()
+count = 0
+while True:
+    i = turn.popleft()
+    p = piles[i]
+    p.append(deck.popleft())
+    count += 1
+    while len(p) >= 3:
+        n = len(p)
+        for pick in ((0, 1, n - 1), (0, n - 2, n - 1), (n - 3, n - 2, n - 1)):
+            if sum(p[k] for k in pick) in (10, 20, 30):
+                deck.extend(p[k] for k in pick)
+                for k in reversed(pick):
+                    del p[k]
+                break
+        else:
+            break
+    if p:
+        turn.append(i)
+    if not turn:
+        result = "Win"
+        break
+    if not deck:
+        result = "Loss"
+        break
+    state = (tuple(deck), turn[0], tuple(map(tuple, piles)))
+    if state in seen:
+        result = "Draw"
+        break
+    seen.add(state)
+print(result, count)
+
+== 範例 1 輸入 ==
+7 10 6 2 3 3 10 8 10 2 8 7 9
+8 10 10 3 1 10 10 5 10 10 10 6 8
+4 9 5 9 6 1 10 4 6 5 5 10 10
+9 4 7 10 1 4 2 10 7 3 10 1 2
+== 範例 1 輸出 ==
+Win 246
+
+== 範例 2 輸入 ==
+7 7 4 1 10 9 10 2 6 6 10 8 4
+8 2 2 3 10 10 10 3 5 9 4 10 8
+10 10 3 3 2 10 10 1 6 1 10 10 6
+5 5 1 7 9 4 5 10 7 10 8 9 10
+== 範例 2 輸出 ==
+Loss 139

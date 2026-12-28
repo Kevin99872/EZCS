@@ -1,0 +1,81 @@
+ICPC 世界總決賽 WF2010D  攻下所有城堡的最少兵力
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2010 年 D 題 Castles，題意重新撰寫）
+有 n 座城堡，由 n - 1 條雙向道路連成一棵樹。軍隊要全體一起行動，攻下所有的城堡。
+攻打一座城堡時，手上至少要有 a 名士兵；攻打過程會損失 m 名，攻下後還要留下 g 名駐守，其餘的人才能繼續前進。所以攻打前的人數必須同時不少於 a 與 m + g。
+第一座要攻打的城堡可以任意選擇，不必考慮軍隊怎麼到達那裡。
+之後沿著道路移動，走到還沒攻下的城堡時必須立刻攻打它；已經攻下的城堡可以直接通過，不會再有損失。
+每條道路在每個方向最多只能走一次。
+請問一開始最少要有多少士兵，才能攻下所有的城堡？
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，每行三個整數 a m g，依序描述城堡 1 到城堡 n。
+最後 n - 1 行，每行兩個城堡編號，代表它們之間有一條道路。
+
+【輸出格式】
+輸出一個整數，代表最少的士兵數。
+
+【限制】
+1 ≤ n ≤ 100；1 ≤ a ≤ 1000；0 ≤ m ≤ a；1 ≤ g ≤ 1000。
+
+【範例】
+輸入：
+4
+6 2 3
+15 1 2
+4 4 1
+9 0 6
+1 2
+1 3
+3 4
+輸出：
+22
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2010-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+n = int(input())
+castle = [tuple(map(int, input().split())) for _ in range(n)]
+near = [[] for _ in range(n)]
+for _ in range(n - 1):
+    u, v = map(int, input().split())
+    near[u - 1].append(v - 1)
+    near[v - 1].append(u - 1)
+
+
+def conquer(u, parent):
+    # 回傳攻下整棵子樹 (需要的人數, 總共減少的人數)
+    a, m, g = castle[u]
+    need, cost = max(a, m + g), m + g
+    parts = [conquer(v, u) for v in near[u] if v != parent]
+    # 需要的人數比減少的人數多越多，越應該先攻打
+    parts.sort(key=lambda p: p[1] - p[0])
+    for a, c in parts:
+        need = max(need, cost + a)
+        cost += c
+    return need, cost
+
+
+print(min(conquer(root, -1)[0] for root in range(n)))
+
+== 範例 1 輸入 ==
+4
+6 2 3
+15 1 2
+4 4 1
+9 0 6
+1 2
+1 3
+3 4
+== 範例 1 輸出 ==
+22
+
+== 範例 2 輸入 ==
+1
+3 3 8
+== 範例 2 輸出 ==
+11

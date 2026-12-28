@@ -1,0 +1,49 @@
+ICPC 世界總決賽 WF2007B  貨櫃最少堆數
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2007 年 B 題 Containers，題意重新撰寫）
+貨櫃一個接一個送達，每個貨櫃標有一個大寫字母，代表要裝上哪一艘船。
+貨櫃送達時，必須立刻放到某一堆的最上面，或是另開新的一堆；放好之後就不能再搬動。每堆的高度沒有上限。
+全部送達之後才開始裝船，依 A、B、C… 的順序一艘一艘裝。裝每一艘船時，只能從各堆的最上面拿走屬於這艘船的貨櫃，不能移開其他貨櫃。
+請問至少需要幾堆，才能順利裝完所有的船？
+
+【輸入格式】
+一行由大寫字母組成的字串，依送達順序列出每個貨櫃的字母。
+
+【輸出格式】
+輸出一個整數，代表最少的堆數。
+
+【限制】
+字串長度 1 到 1000。
+
+【範例】
+輸入：
+BDACB
+輸出：
+2
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2007-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+s = input().strip()
+tops = []
+for c in s:
+    # 放到最上面的字母不小於 c 的堆中，字母最小的那一堆
+    fit = [i for i, t in enumerate(tops) if t >= c]
+    if fit:
+        tops[min(fit, key=lambda i: tops[i])] = c
+    else:
+        tops.append(c)
+print(len(tops))
+
+== 範例 1 輸入 ==
+BDACB
+== 範例 1 輸出 ==
+2
+
+== 範例 2 輸入 ==
+Q
+== 範例 2 輸出 ==
+1

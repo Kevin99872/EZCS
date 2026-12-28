@@ -1,0 +1,112 @@
+ICPC 世界總決賽 WF2011H  礦坑逃生口
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2011 年 H 題 Mining Your Own Business，題意重新撰寫）
+礦坑由 N 條雙向隧道連接許多路口，所有路口都互相連通。
+有些路口要加裝通往地面的逃生口。安全的條件是：不論哪一個路口坍塌 (該路口連同它的逃生口與相連的隧道都不能再使用)，其餘每一個路口都還能走到某個有逃生口的路口。
+請問最少要裝幾個逃生口？在數量最少的前提下，有幾種不同的安裝位置組合？
+
+【輸入格式】
+第一行一個整數 N。
+接下來 N 行，每行兩個不同的整數 s t，表示路口 s 與路口 t 之間有一條隧道。路口從 1 開始連續編號，最大的編號就是路口總數。
+
+【輸出格式】
+輸出一行兩個整數：最少的逃生口數量、組合數。
+
+【限制】
+1 ≤ N ≤ 1800；同一對路口之間最多一條隧道；保證組合數小於 2^63。
+
+【範例】
+輸入：
+6
+1 2
+2 3
+3 1
+3 4
+4 5
+4 6
+輸出：
+3 2
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2011-ICPC-World-Finals/problems/H.html
+
+== 參考解法 (Python) ==
+import sys
+data = list(map(int, sys.stdin.read().split()))
+n = max(data[1:])
+near = [[] for _ in range(n + 1)]
+for s, t in zip(data[1::2], data[2::2]):
+    near[s].append(t)
+    near[t].append(s)
+
+# 找出割點：移除後會讓其他路口不連通的路口
+order, low = [0] * (n + 1), [0] * (n + 1)
+cut = [False] * (n + 1)
+order[1] = low[1] = clock = 1
+roots = 0
+stack = [(1, 0, iter(near[1]))]
+while stack:
+    u, parent, it = stack[-1]
+    for v in it:
+        if v == parent:
+            continue
+        if order[v]:
+            low[u] = min(low[u], order[v])
+        else:
+            clock += 1
+            order[v] = low[v] = clock
+            stack.append((v, u, iter(near[v])))
+            break
+    else:
+        stack.pop()
+        if parent:
+            low[parent] = min(low[parent], low[u])
+            if parent == 1:
+                roots += 1
+            elif low[u] >= order[parent]:
+                cut[parent] = True
+cut[1] = roots > 1
+
+if not any(cut):
+    print(2, n * (n - 1) // 2)
+else:
+    # 拿掉所有割點後，只和一個割點相鄰的區塊必須有自己的逃生口
+    seen = [False] * (n + 1)
+    shafts, ways = 0, 1
+    for s in range(1, n + 1):
+        if cut[s] or seen[s]:
+            continue
+        seen[s] = True
+        todo, size, border = [s], 0, set()
+        while todo:
+            u = todo.pop()
+            size += 1
+            for v in near[u]:
+                if cut[v]:
+                    border.add(v)
+                elif not seen[v]:
+                    seen[v] = True
+                    todo.append(v)
+        if len(border) == 1:
+            shafts += 1
+            ways *= size
+    print(shafts, ways)
+
+== 範例 1 輸入 ==
+6
+1 2
+2 3
+3 1
+3 4
+4 5
+4 6
+== 範例 1 輸出 ==
+3 2
+
+== 範例 2 輸入 ==
+1
+2 1
+== 範例 2 輸出 ==
+2 1

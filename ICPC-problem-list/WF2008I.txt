@@ -1,0 +1,126 @@
+ICPC 世界總決賽 WF2008I  推測可能的密碼
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2008 年 I 題 Password Suspects，題意重新撰寫）
+有一組長度為 N 的密碼，只由小寫英文字母組成。
+已經知道 M 個片段，每個片段都以連續的形式出現在密碼的某個位置；片段之間可以互相重疊。
+請計算有多少種密碼符合所有條件；數量不多時還要全部列出來。
+
+【輸入格式】
+第一行兩個整數 N、M。
+接下來 M 行，每行一個由小寫字母組成的片段。
+
+【輸出格式】
+第一行輸出符合條件的密碼總數。
+如果總數在 1 到 42 之間，接著依字典順序由小到大輸出所有密碼，每行一個；否則只輸出第一行。
+
+【限制】
+1 ≤ N ≤ 25；0 ≤ M ≤ 8；片段長度 1 到 10，而且互不相同；保證答案不超過 10^15。
+
+【範例】
+輸入：
+5 2
+aba
+bac
+輸出：
+52
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2008-ICPC-World-Finals/problems/I.html
+
+== 參考解法 (Python) ==
+import sys
+from functools import lru_cache
+sys.setrecursionlimit(10000)
+N, M = map(int, input().split())
+words = [input().strip() for _ in range(M)]
+
+# 狀態：目前字串的結尾中，屬於某個片段開頭的最長部分
+heads = {""} | {w[:i] for w in words for i in range(1, len(w) + 1)}
+LETTERS = "abcdefghijklmnopqrstuvwxyz"
+move = {}
+for h in heads:
+    for c in LETTERS:
+        t = h + c
+        while t not in heads:
+            t = t[1:]
+        move[h, c] = t
+found = {h: sum(1 << i for i, w in enumerate(words) if h.endswith(w)) for h in heads}
+# 走到相同狀態的字母合併計算
+group = {}
+for h in heads:
+    cnt = {}
+    for c in LETTERS:
+        t = move[h, c]
+        cnt[t] = cnt.get(t, 0) + 1
+    group[h] = [(t, found[t], k) for t, k in cnt.items()]
+FULL = (1 << M) - 1
+longest = [0] * (FULL + 1)              # 還沒出現的片段中最長的長度
+for mask in range(FULL + 1):
+    longest[mask] = max([len(w) for i, w in enumerate(words) if not mask >> i & 1], default=0)
+
+
+@lru_cache(None)
+def count(left, h, mask):
+    if longest[mask] > left + len(h):
+        return 0
+    if left == 0:
+        return 1 if mask == FULL else 0
+    return sum(k * count(left - 1, t, mask | f) for t, f, k in group[h])
+
+
+total = count(N, "", 0)
+print(total)
+
+
+def show(left, h, mask, made):
+    if left == 0:
+        print(made)
+        return
+    for c in LETTERS:
+        t = move[h, c]
+        if count(left - 1, t, mask | found[t]):
+            show(left - 1, t, mask | found[t], made + c)
+
+
+if 1 <= total <= 42:
+    show(N, "", 0, "")
+
+== 範例 1 輸入 ==
+5 2
+aba
+bac
+== 範例 1 輸出 ==
+52
+
+== 範例 2 輸入 ==
+1 0
+== 範例 2 輸出 ==
+26
+a
+b
+c
+d
+e
+f
+g
+h
+i
+j
+k
+l
+m
+n
+o
+p
+q
+r
+s
+t
+u
+v
+w
+x
+y
+z

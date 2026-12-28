@@ -1,0 +1,59 @@
+ICPC 世界總決賽 WF2002H  最省成本的交換排序
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2002 年 H 題 Silly Sort，題意重新撰寫）
+給你一列互不相同的正整數。每次可以選任意兩個位置，把上面的兩個數交換，成本是這兩個數的和。
+請求出把整列由小到大排好，所需的最小總成本。
+
+【輸入格式】
+第一行一個整數 n。
+第二行 n 個互不相同的整數。
+
+【輸出格式】
+輸出最小總成本；原本就排好時輸出 0。
+
+【限制】
+2 ≤ n ≤ 999；每個數介於 1 到 999。
+
+【範例】
+輸入：
+5
+4 9 2 7 5
+輸出：
+24
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2002-ICPC-World-Finals/problems/H.html
+
+== 參考解法 (Python) ==
+input()
+a = list(map(int, input().split()))
+goal = {v: i for i, v in enumerate(sorted(a))}
+low = min(a)
+seen = set()
+cost = 0
+for v in a:
+    # 找出 v 所在的循環
+    ring = []
+    while v not in seen:
+        seen.add(v)
+        ring.append(v)
+        v = a[goal[v]]
+    if len(ring) > 1:
+        total, small, size = sum(ring), min(ring), len(ring)
+        # 用循環內最小的數逐一歸位，或先借用整列最小的數
+        cost += min(total + small * (size - 2), total + small + low * (size + 1))
+print(cost)
+
+== 範例 1 輸入 ==
+5
+4 9 2 7 5
+== 範例 1 輸出 ==
+24
+
+== 範例 2 輸入 ==
+2
+3 8
+== 範例 2 輸出 ==
+0

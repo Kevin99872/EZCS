@@ -1,0 +1,95 @@
+ICPC 世界總決賽 WF2003H  地鐵上的最少等待
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2003 年 H 題 A Spy in the Metro，題意重新撰寫）
+一條地鐵線有 n 個車站，依序編號 1 到 n。列車有兩種：從 1 號站開往 n 號站，以及從 n 號站開往 1 號站，每站都停，停車時間忽略不計。相鄰兩站之間的行車時間固定，兩個方向相同。
+你在時刻 0 位於 1 號站，必須在時刻 T 位於 n 號站。可以提早到，但提早到之後在 n 號站等到時刻 T 的時間也算等待。
+你可以在任何車站上下車或換車，換車不花時間：同一時刻到達某站的列車，可以立刻換搭同一時刻從該站開出的另一班車。沒有搭車的時間都算等待時間。
+請求出總等待時間的最小值。
+
+【輸入格式】
+第一行一個整數 n。
+第二行一個整數 T。
+第三行 n-1 個整數，第 i 個是第 i 站與第 i+1 站之間的行車時間。
+第四行一個整數 a，是從 1 號站發車的列車數。
+第五行 a 個遞增的整數，是這些列車從 1 號站出發的時刻。
+第六行一個整數 b，是從 n 號站發車的列車數。
+第七行 b 個遞增的整數，是這些列車從 n 號站出發的時刻。
+
+【輸出格式】
+輸出最少的總等待時間；時刻 T 無法位於 n 號站時輸出 impossible。
+
+【限制】
+2 ≤ n ≤ 50；0 ≤ T ≤ 200；行車時間 1 到 20；1 ≤ a, b ≤ 50；發車時刻 0 到 250。
+
+【範例】
+輸入：
+3
+20
+4 3
+2
+1 11
+2
+2 6
+輸出：
+5
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2003-ICPC-World-Finals/problems/H.html
+
+== 參考解法 (Python) ==
+n = int(input())
+T = int(input())
+ride = list(map(int, input().split()))
+input()
+up = list(map(int, input().split()))
+input()
+down = list(map(int, input().split()))
+# go[t] 記錄時刻 t 有哪些車離開：(出發站, 到達站, 行車時間)
+go = [[] for _ in range(T + 1)]
+for starts, stations in ((up, range(n - 1)), (down, range(n - 1, 0, -1))):
+    for t in starts:
+        for s in stations:
+            if t > T:
+                break
+            if starts is up:
+                go[t].append((s, s + 1, ride[s]))
+                t += ride[s]
+            else:
+                go[t].append((s, s - 1, ride[s - 1]))
+                t += ride[s - 1]
+INF = 10 ** 9
+best = [[INF] * n for _ in range(T + 1)]
+best[0][0] = 0
+for t in range(T + 1):
+    row = best[t]
+    for a, b, d in go[t]:
+        if t + d <= T:
+            best[t + d][b] = min(best[t + d][b], row[a])
+    if t < T:
+        for s in range(n):
+            best[t + 1][s] = min(best[t + 1][s], row[s] + 1)
+print(best[T][n - 1] if best[T][n - 1] < INF else "impossible")
+
+== 範例 1 輸入 ==
+3
+20
+4 3
+2
+1 11
+2
+2 6
+== 範例 1 輸出 ==
+5
+
+== 範例 2 輸入 ==
+2
+0
+5
+1
+0
+1
+0
+== 範例 2 輸出 ==
+impossible

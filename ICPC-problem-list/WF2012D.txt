@@ -1,0 +1,73 @@
+ICPC 世界總決賽 WF2012D  費氏字串中的出現次數
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2012 年 D 題 Fibonacci Words，題意重新撰寫）
+定義一串 01 字串：W(0) = "0"，W(1) = "1"；當 i ≥ 2 時，W(i) 是把 W(i-2) 接在 W(i-1) 後面得到的字串。
+所以 W(2) = "10"，W(3) = "101"，W(4) = "10110"，依此類推。
+給定 n 和一個 01 字串 p，請計算 p 在 W(n) 中出現幾次。不同的出現位置可以互相重疊，起點不同就算不同次。
+
+【輸入格式】
+第一行一個整數 n。
+第二行一個只由 0 和 1 組成的字串 p。
+
+【輸出格式】
+輸出一個整數，代表出現次數；沒有出現就輸出 0。
+
+【限制】
+0 ≤ n ≤ 100；p 的長度為 1 到 10000。答案小於 2^63。
+
+【範例】
+輸入：
+5
+1
+輸出：
+5
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2012-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+n = int(input())
+p = input().strip()
+L = len(p)
+
+
+def count(s):
+    c, i = 0, s.find(p)
+    while i >= 0:
+        c += 1
+        i = s.find(p, i + 1)
+    return c
+
+
+# 每個字串只記錄 (出現次數, 前 L-1 個字元, 後 L-1 個字元)
+def cut(s):
+    return s[:L - 1], s[max(0, len(s) - L + 1):]
+
+
+x, y = "0", "1"
+words = [x, y]
+while len(words[-2]) < L:
+    words.append(words[-1] + words[-2])
+if n < len(words):
+    print(count(words[n]))
+else:
+    a = (count(words[-2]),) + cut(words[-2])
+    b = (count(words[-1]),) + cut(words[-1])
+    for _ in range(n - len(words) + 1):
+        # 新增的出現位置一定跨過接合處
+        a, b = b, (a[0] + b[0] + count(b[2] + a[1]), b[1], a[2])
+    print(b[0])
+
+== 範例 1 輸入 ==
+5
+1
+== 範例 1 輸出 ==
+5
+
+== 範例 2 輸入 ==
+0
+1
+== 範例 2 輸出 ==
+0

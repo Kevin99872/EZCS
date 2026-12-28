@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace B3.Tests;
 
-/// <summary>13 個題庫 CSV 都經由真正的匯入服務寫入暫存資料庫，內容、筆數與重複匯入結果都要正確</summary>
+/// <summary>14 個題庫 CSV 都經由真正的匯入服務寫入暫存資料庫，內容、筆數與重複匯入結果都要正確</summary>
 [Collection("Database")]
 public class BankImportTests
 {
@@ -19,6 +19,7 @@ public class BankImportTests
         { "EZCS-Original-DataStructures", 50, 251 },
         { "EZCS-Original-Python", 50, 248 },
         { "EZCS-Original-StringsMath", 50, 255 },
+        { "ICPC", 105, 824 },
         { "Skills-Contest", 114, 409 },
         { "SWD-B", 20, 50 },
         { "SWD-C", 55, 141 },

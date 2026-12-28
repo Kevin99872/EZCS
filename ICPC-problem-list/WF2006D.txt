@@ -1,0 +1,58 @@
+ICPC 世界總決賽 WF2006D  兩段數字的倍數
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2006 年 D 題 Bipartite Numbers，題意重新撰寫）
+如果一個正整數是由 m 個數字 s 後面接著 n 個數字 t 組成 (m ≥ 1、n ≥ 1、s ≠ t、s 不是 0)，就稱它為「兩段數」。
+例如 7770 和 25 是兩段數，但 777、2502 都不是。
+給定正整數 k，請找出嚴格大於 k 而且是 k 的倍數的最小兩段數。題目保證的範圍內一定找得到。
+
+【輸入格式】
+一行一個整數 k。
+
+【輸出格式】
+輸出一行四個整數 m s n t，依序為前段的長度、前段的數字、後段的長度、後段的數字。
+
+【限制】
+1 ≤ k ≤ 99999。答案的總位數可能多達數千位。
+
+【範例】
+輸入：
+36
+輸出：
+1 7 1 2
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2006-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+k = int(input())
+# 兩段數 = (s*10^L - (s-t)*10^n - t) / 9，其中 L 是總長度
+mod = 9 * k
+where = {d: {} for d in range(-9, 10) if d}      # where[d][d*10^n 的餘數] = 所有的 n
+size, power = 1, 10 % mod                        # power = 10^size
+answer = None
+while answer is None:
+    for d in where:
+        where[d].setdefault(d * power % mod, []).append(size)
+    size += 1
+    power = power * 10 % mod
+    for s in range(1, 10):
+        for t in range(10):
+            if s == t:
+                continue
+            for n in where[s - t].get((s * power - t) % mod, []):
+                value = str(s) * (size - n) + str(t) * n
+                if (size, value) > (len(str(k)), str(k)) and (answer is None or value < answer[0]):
+                    answer = (value, size - n, s, n, t)
+print(*answer[1:])
+
+== 範例 1 輸入 ==
+36
+== 範例 1 輸出 ==
+1 7 1 2
+
+== 範例 2 輸入 ==
+1
+== 範例 2 輸出 ==
+1 1 1 0

@@ -1,0 +1,73 @@
+ICPC 世界總決賽 WF2012K  合併盤子堆
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2012 年 K 題 Stacking Plates，題意重新撰寫）
+有 n 堆盤子，每一堆由上到下的直徑都不會變小，這種堆稱為「整齊」。目標是把所有盤子併成一堆整齊的盤子。
+每一步可以做下面其中一種操作：
+・拆開：把某一堆最上面的若干個盤子 (至少一個，且不是全部) 整疊拿起來，成為新的一堆。
+・疊上：把一整堆放到另一整堆的上面。只有在上面那堆最底下的盤子不大於下面那堆最頂端的盤子時才可以。
+拆下來的部分不能直接放到別堆上，拆開和疊上各算一步。請求出最少需要幾步。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，每行先是一個整數 h，代表這堆的盤子數，後面接著 h 個整數，為由上到下的直徑，保證由小到大排列 (可以相等)。
+
+【輸出格式】
+輸出一個整數，代表最少步數；只有一堆時輸出 0。
+
+【限制】
+1 ≤ n ≤ 50；1 ≤ h ≤ 50；1 ≤ 直徑 ≤ 10000。
+
+【範例】
+輸入：
+3
+3 2 5 9
+2 5 7
+1 4
+輸出：
+6
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2012-ICPC-World-Finals/problems/K.html
+
+== 參考解法 (Python) ==
+n = int(input())
+stacks = []
+for _ in range(n):
+    stacks.append(set(map(int, input().split()[1:])))    # 同一堆的相同直徑不必分開
+who = {}
+for i, s in enumerate(stacks):
+    for v in s:
+        who.setdefault(v, []).append(i)
+total = sum(len(s) for s in stacks)
+
+# keep[i]：處理到目前的直徑，且這個直徑最底下的盤子來自第 i 堆時，最多可保留幾個原本的相連處
+keep = {}
+for v in sorted(who):
+    group = who[v]
+    base = max(keep.values(), default=0)
+    new = {}
+    for last in group:
+        best = base
+        for first in group:
+            if (first != last or len(group) == 1) and first in keep:
+                best = max(best, keep[first] + 1)
+        new[last] = best
+    keep = new
+pieces = total - max(keep.values())
+print((pieces - n) + (pieces - 1))
+
+== 範例 1 輸入 ==
+3
+3 2 5 9
+2 5 7
+1 4
+== 範例 1 輸出 ==
+6
+
+== 範例 2 輸入 ==
+1
+4 1 1 2 8
+== 範例 2 輸出 ==
+0

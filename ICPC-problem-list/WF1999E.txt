@@ -1,0 +1,63 @@
+ICPC 世界總決賽 WF1999E  由上往下買箱子
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1999 年 E 題 Trade on Verweggistan，題意重新撰寫）
+有 w 堆箱子，每個箱子標有進價，買下後都能以 10 元賣出。每一堆只能從最上面開始依序往下買，可以在任何位置停下，也可以完全不買；各堆之間互不影響。
+請求出最大總利潤 (賣出總額減去進價總額)，以及達到最大利潤時，總共可能買了幾個箱子。
+
+【輸入格式】
+第一行一個整數 w。
+接下來 w 行，每行第一個整數 b 是這堆的箱子數，後面接著 b 個正整數，是由上到下各箱子的進價。b 為 0 時該行只有一個 0。
+
+【輸出格式】
+第一行輸出最大總利潤。
+第二行由小到大輸出所有可能的購買總數，以空白分隔；超過 10 種時，只輸出最小的 10 種。
+
+【限制】
+1 ≤ w ≤ 50；0 ≤ b ≤ 20；進價 1 到 100。
+
+【範例】
+輸入：
+3
+4 9 11 8 12
+0
+3 10 7 10
+輸出：
+5
+5 6
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1999-ICPC-World-Finals/problems/E.html
+
+== 參考解法 (Python) ==
+total = 0
+counts = {0}
+for _ in range(int(input())):
+    prices = list(map(int, input().split()))[1:]
+    gain = [0]
+    for p in prices:
+        gain.append(gain[-1] + 10 - p)
+    best = max(gain)
+    total += best
+    stops = [k for k, g in enumerate(gain) if g == best]
+    counts = {c + k for c in counts for k in stops}
+print(total)
+print(*sorted(counts)[:10])
+
+== 範例 1 輸入 ==
+3
+4 9 11 8 12
+0
+3 10 7 10
+== 範例 1 輸出 ==
+5
+5 6
+
+== 範例 2 輸入 ==
+2
+2 11 9
+1 30
+== 範例 2 輸出 ==
+0
+0 2

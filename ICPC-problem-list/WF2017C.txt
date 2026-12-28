@@ -1,0 +1,73 @@
+ICPC 世界總決賽 WF2017C  搬走最多的箱子
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2017 年 C 題 Mission Improbable，題意重新撰寫）
+倉庫地面分成 r 列 c 行的格子，每一格疊著若干個大小相同的箱子 (可以是 0 個)。監視系統只記錄三種資訊：
+・每一列中最高那一疊的高度。
+・每一行中最高那一疊的高度。
+・每一格是不是空的。
+你可以拿走一些箱子，並把留下的箱子任意重新堆放在各格，但上面三種資訊都必須和原本完全相同。請求出最多可以拿走幾個箱子。
+
+【輸入格式】
+第一行兩個整數 r、c。
+接下來 r 行，每行 c 個整數，為各格的箱子數。
+
+【輸出格式】
+輸出最多可以拿走的箱子數。
+
+【限制】
+1 ≤ r, c ≤ 40；0 ≤ 每格箱子數 ≤ 10^9。
+
+【範例】
+輸入：
+3 4
+3 1 0 2
+2 3 1 0
+0 2 2 4
+輸出：
+3
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2017-ICPC-World-Finals/problems/C.html
+
+== 參考解法 (Python) ==
+r, c = map(int, input().split())
+g = [list(map(int, input().split())) for _ in range(r)]
+row = [max(a) for a in g]
+col = [max(a) for a in zip(*g)]
+# 非空的格子至少留 1 個；每列、每行再各補一疊到最高高度
+keep = sum(x > 0 for a in g for x in a)
+keep += sum(h - 1 for h in row + col if h)
+# 高度相同的列與行可以共用一疊，用二分圖匹配找最多能共用幾對 (不同高度互不影響)
+owner = [-1] * c
+
+
+def find(i, seen):
+    for j in range(c):
+        if g[i][j] and row[i] == col[j] and j not in seen:
+            seen.add(j)
+            if owner[j] < 0 or find(owner[j], seen):
+                owner[j] = i
+                return True
+    return False
+
+
+for i in range(r):
+    if row[i] and find(i, set()):
+        keep -= row[i] - 1
+print(sum(map(sum, g)) - keep)
+
+== 範例 1 輸入 ==
+3 4
+3 1 0 2
+2 3 1 0
+0 2 2 4
+== 範例 1 輸出 ==
+3
+
+== 範例 2 輸入 ==
+1 1
+0
+== 範例 2 輸出 ==
+0

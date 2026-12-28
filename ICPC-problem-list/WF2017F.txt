@@ -1,0 +1,69 @@
+ICPC 世界總決賽 WF2017F  減少色階的最小誤差
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2017 年 F 題 Posterize，題意重新撰寫）
+一張灰階圖裡出現 d 種不同的亮度，已知每種亮度 r 各有 p 個像素。
+現在只能保留 k 種亮度，這 k 個值可以是 0 到 255 之間的任何整數，不一定要是圖中原本有的。每個像素都改成保留值之中最接近自己的那一個。
+一個像素的誤差是改變前後亮度差的平方。請適當選擇 k 個保留值，讓所有像素的誤差總和最小，並求出這個最小值。
+
+【輸入格式】
+第一行兩個整數 d、k。
+接下來 d 行，每行兩個整數 r、p，依 r 由小到大排列，r 不會重複。
+
+【輸出格式】
+輸出最小的誤差總和。
+
+【限制】
+1 ≤ k ≤ d ≤ 100；0 ≤ r ≤ 255；1 ≤ p ≤ 2^26。
+
+【範例】
+輸入：
+4 2
+10 3
+12 1
+40 2
+45 2
+輸出：
+30
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2017-ICPC-World-Finals/problems/F.html
+
+== 參考解法 (Python) ==
+d, k = map(int, input().split())
+cnt, s1, s2 = [0], [0], [0]            # 個數、總和、平方和的前綴和
+for _ in range(d):
+    r, p = map(int, input().split())
+    cnt.append(cnt[-1] + p)
+    s1.append(s1[-1] + r * p)
+    s2.append(s2[-1] + r * r * p)
+
+
+# 第 i 到第 j-1 種亮度共用一個值時的誤差，最佳值是平均數四捨五入
+def cost(i, j):
+    n, a, b = cnt[j] - cnt[i], s1[j] - s1[i], s2[j] - s2[i]
+    v = (2 * a + n) // (2 * n)
+    return b - 2 * v * a + v * v * n
+
+
+c = [[cost(i, j) for i in range(j)] for j in range(d + 1)]
+best = [0] + [c[j][0] for j in range(1, d + 1)]
+for _ in range(k - 1):
+    best = [0] + [min(best[i] + c[j][i] for i in range(j)) for j in range(1, d + 1)]
+print(best[d])
+
+== 範例 1 輸入 ==
+4 2
+10 3
+12 1
+40 2
+45 2
+== 範例 1 輸出 ==
+30
+
+== 範例 2 輸入 ==
+1 1
+255 9
+== 範例 2 輸出 ==
+0

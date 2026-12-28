@@ -81,7 +81,7 @@ Dark, light, follow-system, and frosted-glass themes, with font settings and a l
 - **Built-in AI tutor** — Chat with a local **Ollama** model (no API key required), or connect OpenAI, Claude, or any OpenAI-compatible service.
 - **Progress tracking** — Per-bank progress, attempt counts, and overall accuracy at a glance.
 - **Flexible import** — Add questions one at a time or bulk-import from `CSV` / `XLS` / `XLSX`, including multiple test cases per question.
-- **Large question banks** — 1,202 problems in 13 downloadable banks, 500 of them CPE. The app itself starts empty; import the banks you want.
+- **Large question banks** — 1,307 problems in 14 downloadable banks, 500 of them CPE. The app itself starts empty; import the banks you want.
 - **Themes & languages** — Multiple themes, with a Traditional Chinese or English interface.
 
 ---
@@ -98,6 +98,7 @@ Easiest: copy a CSV link below and paste it into the **Import** page's URL box (
 | TQC+ C# | 60 | [TQC-CSharp-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/TQC-CSharp-problem-list/TQC-CSharp-problems.csv) | [Browse](TQC-CSharp-problem-list) |
 | TQC+ Java | 54 | [TQC-Java-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/TQC-Java-problem-list/TQC-Java-problems.csv) | [Browse](TQC-Java-problem-list) |
 | CPE | 500 | [CPE-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/CPE-problem-list/CPE-problems.csv) | [Browse](CPE-problem-list) |
+| ICPC World Finals selection (1991–2025) | 105 | [ICPC-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/ICPC-problem-list/ICPC-problems.csv) | [Browse](ICPC-problem-list) |
 | APCS Concepts | 57 | [APCS-concept-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/APCS-concept-problem-list/APCS-concept-problems.csv) | [Browse](APCS-concept-problem-list) |
 | APCS Implementation | 52 | [APCS-implementation-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/APCS-implementation-problem-list/APCS-implementation-problems.csv) | [Browse](APCS-implementation-problem-list) |
 | Software Design, Class C | 55 | [SWD-C-problems.csv](https://github.com/Kevin99872/EZCS/raw/main/SWD-C-problem-list/SWD-C-problems.csv) | [Browse](SWD-C-problem-list) |
@@ -126,7 +127,7 @@ Earlier Windows 10 builds may work but are not supported. Windows 7, Windows 8.1
 
 ### Install (recommended)
 
-Download the installer for your OS from the **[Releases](../../releases)** page (current version: **v2.1.0**). Builds are self-contained — no .NET install needed.
+Download the installer for your OS from the **[Releases](../../releases)** page (current version: **v2.2.0**). Builds are self-contained — no .NET install needed.
 
 | OS | File | Install |
 | --- | --- | --- |

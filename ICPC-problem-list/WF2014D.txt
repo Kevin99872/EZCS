@@ -1,0 +1,73 @@
+ICPC 世界總決賽 WF2014D  逼對手走到目標
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2014 年 D 題 Game Strategy，題意重新撰寫）
+棋盤上有 n 個位置，用前 n 個小寫字母表示。每個位置都有一些選項，每個選項是一個位置的集合。
+甲、乙兩人移動同一顆棋子。每一回合先由甲在目前位置的選項中挑一個集合，再由乙從這個集合裡挑一個位置，把棋子移過去。
+甲希望棋子到達目標位置，而且回合數越少越好；乙則盡量避免，避不了就盡量拖延。
+請對每一組起點 p 和目標 q，求出雙方都採取最佳策略時，甲保證能到達 q 的最少回合數。起點就是目標時為 0；甲無法保證到達時為 -1。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行依序是位置 a、b、c、... 的選項：先是一個整數 m，後面接 m 個不同的字串，每個字串是一個選項，由集合中的位置字母依字母順序組成，不會是空的，字母也不重複。
+
+【輸出格式】
+共 n 行，每行 n 個以一個空白分隔的整數。第 i 行第 j 個是從第 i 個位置出發、以第 j 個位置為目標的答案。
+
+【限制】
+1 ≤ n ≤ 25；每個位置至少有 1 個選項；所有選項總數不超過 1000。
+
+【範例】
+輸入：
+4
+2 bc d
+1 c
+2 a bd
+1 d
+輸出：
+0 -1 2 1
+2 0 1 3
+1 -1 0 2
+-1 -1 -1 0
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2014-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+n = int(input())
+opts = []
+for _ in range(n):
+    opts.append([sum(1 << (ord(c) - 97) for c in w) for w in input().split()[1:]])
+ans = [[-1] * n for _ in range(n)]
+for q in range(n):
+    ans[q][q] = 0
+    won, step = 1 << q, 0          # won：已確定能在 step 回合內到達 q 的位置
+    while True:
+        step += 1
+        new = [p for p in range(n) if not won >> p & 1 and any(s & ~won == 0 for s in opts[p])]
+        if not new:
+            break
+        for p in new:
+            ans[p][q] = step
+            won |= 1 << p
+for row in ans:
+    print(*row)
+
+== 範例 1 輸入 ==
+4
+2 bc d
+1 c
+2 a bd
+1 d
+== 範例 1 輸出 ==
+0 -1 2 1
+2 0 1 3
+1 -1 0 2
+-1 -1 -1 0
+
+== 範例 2 輸入 ==
+1
+1 a
+== 範例 2 輸出 ==
+0

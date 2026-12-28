@@ -1,0 +1,86 @@
+ICPC 世界總決賽 WF2019B  半圓拱橋的最低造價
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2019 年 B 題 Beautiful Bridges，題意重新撰寫）
+要在一段地形上方蓋一座水平的橋，橋面高度固定為 h。地形由 n 個關鍵點由左到右用直線段連成，第 i 點的位置是 x_i、地面高度是 y_i。
+
+橋柱只能立在關鍵點上，從地面一路頂到橋面，所以立在第 i 點的橋柱高度是 h − y_i。第一點和最後一點一定要立柱，其他點可立可不立。
+相鄰兩根橋柱之間有一個半圓形的拱：如果兩柱的水平距離是 d，拱就是直徑為 d 的上半圓，最高點剛好碰到橋面，
+左右兩端落在兩根橋柱上、高度為 h − d/2 的位置。拱可以碰到地面，但任何一處都不能低於地面 (包含兩端)。
+
+總造價 = α × (所有橋柱高度的總和) + β × (每個拱的 d 的平方的總和)。請求出最低的總造價。
+
+【輸入格式】
+第一行四個整數 n、h、α、β。
+接下來 n 行，每行兩個整數 x_i y_i，依 x_i 由小到大排列，而且 x_i 都不相同。
+
+【輸出格式】
+輸出最低總造價 (整數)。如果無論怎麼立柱都不合規定，輸出 impossible。
+
+【限制】
+2 ≤ n ≤ 1000；1 ≤ h ≤ 100000；1 ≤ α, β ≤ 10000；0 ≤ x_i ≤ 100000；0 ≤ y_i < h。
+
+【範例】
+輸入：
+4 30 3 1
+0 5
+12 10
+20 24
+40 0
+輸出：
+1153
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2019-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+from math import isqrt
+
+n, h, alpha, beta = map(int, input().split())
+pts = [tuple(map(int, input().split())) for _ in range(n)]
+INF = float("inf")
+best = [INF] * n
+best[0] = alpha * (h - pts[0][1])
+for i in range(n - 1):
+    if best[i] == INF:
+        continue
+    xi, yi = pts[i]
+    # 左柱固定時，每個地面點會限制直徑 d 的範圍：low <= d <= high
+    low, high = 0, 2 * (h - yi)
+    base = best[i]
+    for j in range(i + 1, n):
+        x, y = pts[j]
+        d = x - xi
+        if d > high:
+            break
+        t = h - y
+        if low <= d <= 2 * t:
+            c = base + alpha * t + beta * d * d
+            if c < best[j]:
+                best[j] = c
+        # 第 j 點改當作拱下方的地面：點在圓內的條件是 |2(d_j + t) - d| <= sqrt(8 * d_j * t)
+        root = isqrt(8 * d * t)
+        mid = 2 * (d + t)
+        if mid + root < high:
+            high = mid + root
+        if d > 2 * t and mid - root > low:
+            low = mid - root
+print(best[-1] if best[-1] < INF else "impossible")
+
+== 範例 1 輸入 ==
+4 30 3 1
+0 5
+12 10
+20 24
+40 0
+== 範例 1 輸出 ==
+1153
+
+== 範例 2 輸入 ==
+3 5 2 7
+0 0
+10 4
+12 0
+== 範例 2 輸出 ==
+impossible

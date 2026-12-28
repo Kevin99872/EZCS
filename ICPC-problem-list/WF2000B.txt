@@ -1,0 +1,64 @@
+ICPC 世界總決賽 WF2000B  插入運算子湊出 2000
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2000 年 B 題 According to Bartjens，題意重新撰寫）
+給你一串數字字元。請在相鄰的字元之間插入 +、-、* (每個間隔最多插入一個，也可以不插入，但整串至少要插入一個)，使算式的值等於 2000。
+算式依一般規則計算：先乘後加減，同級由左到右。
+被分開後的每個數必須是正確的寫法：0 只能寫成單獨一個 0，其他數不能以 0 開頭。運算子只能放在兩個數之間，不能當作正負號。
+請列出所有可行的算式。
+
+【輸入格式】
+一行一個只由數字 0 到 9 組成的字串 (可能以 0 開頭)。
+
+【輸出格式】
+每行輸出一個可行的算式，不含空白與等號，並依 ASCII 字典序由小到大排列 (各字元的大小順序為 * < + < - < 0 < 1 < ... < 9)。
+沒有可行的算式時輸出 IMPOSSIBLE。
+
+【限制】
+字串長度 1 到 9。
+
+【範例】
+輸入：
+450050
+輸出：
+4*500+5*0
+4*500-5*0
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2000-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+s = input().strip()
+n = len(s)
+found = []
+
+def go(i, text, done, sign, prod):
+    # done 是已確定的加減總和，sign * prod 是目前還在累乘的項
+    for j in range(i + 1, n + 1):
+        if j > i + 1 and s[i] == "0":
+            break
+        num = s[i:j]
+        cur = prod * int(num)
+        if j == n:
+            if i > 0 and done + sign * cur == 2000:
+                found.append(text + num)
+            continue
+        total = done + sign * cur
+        go(j, text + num + "*", done, sign, cur)
+        go(j, text + num + "+", total, 1, 1)
+        go(j, text + num + "-", total, -1, 1)
+
+go(0, "", 0, 1, 1)
+print("\n".join(sorted(found)) if found else "IMPOSSIBLE")
+
+== 範例 1 輸入 ==
+450050
+== 範例 1 輸出 ==
+4*500+5*0
+4*500-5*0
+
+== 範例 2 輸入 ==
+2000
+== 範例 2 輸出 ==
+IMPOSSIBLE

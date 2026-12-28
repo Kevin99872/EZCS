@@ -1,0 +1,60 @@
+ICPC 世界總決賽 WF2016C  二元搜尋樹的形狀
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 2016 年 C 題 Ceiling Function，題意重新撰寫）
+有 n 個數列，每個數列有 k 個不同的整數。把一個數列由左到右依序插入一棵空的二元搜尋樹：
+・樹是空的，這個數就成為根。
+・否則和根比較，比較小就插入左子樹，比較大就插入右子樹，對子樹重複同樣的規則。
+插入過程不做任何平衡調整。只看樹的形狀 (哪些位置有節點，左右有別)，不看節點上的數值，請問這 n 個數列總共產生幾種不同的形狀？
+
+【輸入格式】
+第一行兩個整數 n、k。
+接下來 n 行，每行 k 個不同的整數，代表一個數列。
+
+【輸出格式】
+輸出不同形狀的數量。
+
+【限制】
+1 ≤ n ≤ 50；1 ≤ k ≤ 20；1 ≤ 數值 ≤ 1000000。
+
+【範例】
+輸入：
+4 3
+5 2 8
+1 2 3
+20 30 10
+3 2 1
+輸出：
+3
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2016-ICPC-World-Finals/problems/C.html
+
+== 參考解法 (Python) ==
+n, k = map(int, input().split())
+shapes = set()
+for _ in range(n):
+    tree = {}                      # 位置編號 -> 數值；根是 1，左右子節點是 2i、2i+1
+    for v in map(int, input().split()):
+        i = 1
+        while i in tree:
+            i = 2 * i + (v > tree[i])
+        tree[i] = v
+    shapes.add(frozenset(tree))
+print(len(shapes))
+
+== 範例 1 輸入 ==
+4 3
+5 2 8
+1 2 3
+20 30 10
+3 2 1
+== 範例 1 輸出 ==
+3
+
+== 範例 2 輸入 ==
+1 1
+7
+== 範例 2 輸出 ==
+1

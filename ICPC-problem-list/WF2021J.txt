@@ -1,0 +1,121 @@
+ICPC 世界總決賽 WF2021J  數列分流與合流網路
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2021 年 J 題 Splitstream，題意重新撰寫）
+有一個由 n 個節點組成、沒有循環的網路，用來處理數列。每條線路都有一個編號，線路 1 是整個網路的輸入，內容是 1, 2, 3, …, m。節點有兩種：
+
+S x y z (分流)：讀入線路 x 的數列，第 1、3、5… 個數依序送到線路 y，第 2、4、6… 個數依序送到線路 z。
+M x y z (合流)：讀入線路 x 和 y 的數列，輪流各取一個 (先取 x 再取 y) 送到線路 z；其中一條取完之後，另一條剩下的數依原順序全部接在後面。
+
+請回答 q 個詢問：某條線路上的第 k 個數是多少？
+
+【輸入格式】
+第一行三個整數 m、n、q。
+接下來 n 行，每行描述一個節點，格式為 S x y z 或 M x y z，同一行的三個編號互不相同。節點不一定依照處理順序給出。
+再接下來 q 行，每行兩個整數 x k，詢問線路 x 的第 k 個數。
+
+線路編號是從 1 開始的連續整數。除了線路 1 以外，每條線路都剛好是一個節點的輸出；每條線路最多當一個節點的輸入。
+
+【輸出格式】
+共 q 行，依序輸出每個詢問的答案；如果該線路沒有第 k 個數，輸出 none。
+
+【限制】
+1 ≤ m ≤ 10^9；1 ≤ n ≤ 700；1 ≤ q ≤ 400；詢問的 x ≥ 2 且一定存在；1 ≤ k ≤ 10^9。
+
+【範例】
+輸入：
+11 3 5
+M 4 3 6
+S 1 2 3
+S 2 4 5
+2 4
+5 3
+5 4
+6 6
+6 8
+輸出：
+7
+11
+none
+6
+10
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2021-ICPC-World-Finals/problems/J.html
+
+== 參考解法 (Python) ==
+m, n, q = map(int, input().split())
+made = {}                           # 線路編號 -> 產生它的節點
+for _ in range(n):
+    kind, x, y, z = input().split()
+    x, y, z = int(x), int(y), int(z)
+    if kind == "S":
+        made[y] = ("S", x, 1)
+        made[z] = ("S", x, 0)
+    else:
+        made[z] = ("M", x, y)
+
+# 不用遞迴，依相依順序算出每條線路的長度
+size = {1: m}
+for start in made:
+    stack = [start]
+    while stack:
+        v = stack[-1]
+        if v in size:
+            stack.pop()
+            continue
+        kind, x, y = made[v]
+        need = [u for u in ((x,) if kind == "S" else (x, y)) if u not in size]
+        if need:
+            stack += need
+        elif kind == "S":
+            size[v] = (size[x] + y) // 2
+        else:
+            size[v] = size[x] + size[y]
+
+for _ in range(q):
+    v, k = map(int, input().split())
+    if k > size[v]:
+        print("none")
+        continue
+    while v != 1:                   # 一路往上游追，換算成上游線路的位置
+        kind, x, y = made[v]
+        if kind == "S":
+            v, k = x, 2 * k - y
+        else:
+            low = min(size[x], size[y])
+            if k <= 2 * low:
+                v, k = (x, (k + 1) // 2) if k % 2 else (y, k // 2)
+            else:
+                v, k = (x if size[x] > size[y] else y), k - low
+    print(k)
+
+== 範例 1 輸入 ==
+11 3 5
+M 4 3 6
+S 1 2 3
+S 2 4 5
+2 4
+5 3
+5 4
+6 6
+6 8
+== 範例 1 輸出 ==
+7
+11
+none
+6
+10
+
+== 範例 2 輸入 ==
+1 2 3
+S 1 3 2
+M 2 3 4
+2 1
+3 1
+4 1
+== 範例 2 輸出 ==
+none
+1
+1

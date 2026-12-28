@@ -1,0 +1,79 @@
+ICPC 世界總決賽 WF2024I  消防車的最佳部署
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2024 年 I 題 Steppe on It，題意重新撰寫）
+n 個村莊由 n − 1 條雙向道路連成一棵樹，每條道路有行車時間。
+現在有 f 輛消防車，可以自由選擇停放在哪些村莊。村莊的反應時間，是離它最近的消防車開到該村莊的時間 (村莊本身有車就是 0)。
+請安排停放位置，讓所有村莊之中最大的反應時間越小越好，並輸出這個最小值。
+
+【輸入格式】
+第一行兩個整數 n、f。
+接下來 n − 1 行，依序描述村莊 2 到 n：第 i 個村莊的那一行有兩個整數 v_i t_i，表示村莊 i 和 v_i 之間有一條行車時間為 t_i 的道路。
+
+【輸出格式】
+輸出一個整數，表示最大反應時間的最小可能值。
+
+【限制】
+1 ≤ n ≤ 1800；1 ≤ f ≤ n；1 ≤ v_i < i；1 ≤ t_i ≤ 10000。
+
+【範例】
+輸入：
+5 2
+1 4
+1 3
+3 9
+3 2
+輸出：
+5
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2024-ICPC-World-Finals/problems/I.html
+
+== 參考解法 (Python) ==
+n, f = map(int, input().split())
+par, cost = [0] * (n + 1), [0] * (n + 1)
+for i in range(2, n + 1):
+    par[i], cost[i] = map(int, input().split())
+INF = 10 ** 18
+
+
+def cars(limit):
+    # 由葉往根貪心：真的不能再往上拖時才放一輛車
+    wait = [0] * (n + 1)            # 子樹內還沒被照顧到的最遠村莊距離，-INF 表示都照顧到了
+    near = [INF] * (n + 1)          # 子樹內最近的車距離
+    used = 0
+    for v in range(n, 0, -1):       # 父節點編號一定比較小
+        if wait[v] + near[v] <= limit:
+            wait[v] = -INF
+        elif v == 1 or wait[v] + cost[v] > limit:
+            used += 1
+            wait[v], near[v] = -INF, 0
+        p = par[v]
+        wait[p] = max(wait[p], wait[v] + cost[v])
+        near[p] = min(near[p], near[v] + cost[v])
+    return used
+
+
+low, high = 0, sum(cost)
+while low < high:
+    mid = (low + high) // 2
+    if cars(mid) <= f:
+        high = mid
+    else:
+        low = mid + 1
+print(low)
+
+== 範例 1 輸入 ==
+5 2
+1 4
+1 3
+3 9
+3 2
+== 範例 1 輸出 ==
+5
+
+== 範例 2 輸入 ==
+1 1
+== 範例 2 輸出 ==
+0

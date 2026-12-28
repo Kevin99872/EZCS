@@ -1,0 +1,81 @@
+ICPC 世界總決賽 WF1995C  R 進位霍夫曼編碼
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1995 年 C 題 Variable Radix Huffman Encoding，題意重新撰寫）
+有 N 個字母 (依序是大寫 A、B、C……)，已知各自的出現次數，要用數字 0 到 R-1 組成的字串替每個字母編碼。
+
+先把每個字母各自當成一個節點。如果 N 不能寫成 k×(R-1)+R (k 是非負整數) 的形式，就加入最少個數的「虛擬節點」，讓節點總數符合這個形式；虛擬節點的次數是 0。
+接著重複合併，直到只剩一個節點：
+- 依次數由小到大選出 R 個節點。次數相同時，代表字母較早的優先。一個節點的代表字母，是它包含的所有字母中最早的那個；虛擬節點比所有字母都晚。
+- 依照上述選出的順序，分別給這 R 個節點編號 0、1、……、R-1，然後合併成一個新節點，次數是它們的總和。
+
+一個字母的編碼，是把包含它的節點在各次合併中得到的編號接起來，最後一次合併得到的編號放在最前面，第一次的放在最後面。
+
+【輸入格式】
+第一行兩個整數 R、N。
+第二行 N 個整數，依序是各字母的出現次數。
+
+【輸出格式】
+第一行輸出一個整數：每個字母的「出現次數 × 編碼長度」的總和。
+接下來 N 行，依字母順序輸出「字母: 編碼」，冒號後面有一個空白。虛擬節點不輸出。
+
+【限制】
+2 ≤ R ≤ 10；2 ≤ N ≤ 26；出現次數 1 到 999。
+
+【範例】
+輸入：
+3 4
+6 2 9 4
+輸出：
+27
+A: 0
+B: 11
+C: 2
+D: 12
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1995-ICPC-World-Finals/problems/C.html
+
+== 參考解法 (Python) ==
+import heapq
+
+R, N = map(int, input().split())
+f = list(map(int, input().split()))
+total = N
+while total < R or (total - R) % (R - 1):
+    total += 1
+code = [""] * total
+heap = [(f[i] if i < N else 0, i, [i]) for i in range(total)]
+heapq.heapify(heap)
+while len(heap) > 1:
+    weight, members = 0, []
+    for digit in range(R):
+        w, _, group = heapq.heappop(heap)
+        for i in group:
+            code[i] = str(digit) + code[i]
+        weight += w
+        members += group
+    heapq.heappush(heap, (weight, min(members), members))
+print(sum(f[i] * len(code[i]) for i in range(N)))
+for i in range(N):
+    print(f"{chr(65 + i)}: {code[i]}")
+
+== 範例 1 輸入 ==
+3 4
+6 2 9 4
+== 範例 1 輸出 ==
+27
+A: 0
+B: 11
+C: 2
+D: 12
+
+== 範例 2 輸入 ==
+10 3
+5 5 1
+== 範例 2 輸出 ==
+11
+A: 8
+B: 9
+C: 7

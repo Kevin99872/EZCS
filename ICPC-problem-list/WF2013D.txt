@@ -1,0 +1,65 @@
+ICPC 世界總決賽 WF2013D  質因數的排列數
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2013 年 D 題 Factors，題意重新撰寫）
+把一個大於 1 的整數 k 分解成質因數的連乘，相同的質因數要重複寫出來。把這些質因數排成一列，不同的排法共有 f(k) 種 (相同的質數互換不算不同)。
+例如 12 = 2×2×3，有 2,2,3、2,3,2、3,2,2 三種排法，所以 f(12) = 3。
+給定正整數 n，請找出最小的 k，使得 k > 1 且 f(k) = n。
+
+【輸入格式】
+一行，一個正整數 n。
+
+【輸出格式】
+輸出最小的 k。
+
+【限制】
+1 ≤ n < 2^63，且輸入保證答案 k < 2^63。
+
+【範例】
+輸入：
+4
+輸出：
+24
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2013-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+from math import comb
+
+n = int(input())
+primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53]
+best = 1 << 63
+
+
+# 要讓 k 最小，指數必須由小質數到大質數不遞增
+def dfs(i, most, k, total, ways):
+    global best
+    if ways == n and k > 1:
+        best = min(best, k)
+    if i == len(primes):
+        return
+    for e in range(1, most + 1):
+        k *= primes[i]
+        if k >= best:
+            break
+        w = ways * comb(total + e, e)
+        if w > n:
+            break
+        if n % w == 0:
+            dfs(i + 1, e, k, total + e, w)
+
+
+dfs(0, 62, 1, 0, 1)
+print(best)
+
+== 範例 1 輸入 ==
+4
+== 範例 1 輸出 ==
+24
+
+== 範例 2 輸入 ==
+6
+== 範例 2 輸出 ==
+30

@@ -1,0 +1,117 @@
+ICPC 世界總決賽 WF2009B  找出故障的邏輯閘
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2009 年 B 題 My Bad，題意重新撰寫）
+一個沒有迴路的邏輯電路有 N 個輸入、G 個邏輯閘與 U 個輸出。邏輯閘有四種：
+a 是 AND、o 是 OR、x 是 XOR，都有兩個輸入；n 是 NOT，只有一個輸入。
+電路中最多有一個邏輯閘故障，故障方式有三種：輸出永遠和正確值相反 (INVERT)、輸出永遠是 0 (ZERO)、輸出永遠是 1 (ONE)。
+故障的閘對每次觀察都以同一種方式出錯，其他閘則依收到的輸入正常運算。
+現在有 B 次觀察紀錄，每次記下電路的輸入與實際輸出。請依下列規則判斷：
+1. 如果所有紀錄都和正常電路的輸出相同，視為沒有故障。
+2. 否則檢查每一種「哪個閘、哪種故障方式」的組合；如果恰好一種組合能解釋全部的紀錄，就是答案。
+3. 如果有兩種以上的組合都能解釋，視為無法判斷。
+
+【輸入格式】
+第一行三個整數 N、G、U。
+接下來 G 行，依序描述邏輯閘 1 到 G：先是種類 (a、o、x、n)，後面是它的輸入來源。i3 表示電路的第 3 個輸入，g3 表示邏輯閘 3 的輸出；來源可以是編號更大的閘。
+下一行 U 個整數，依序為每個電路輸出所連接的邏輯閘編號。
+下一行一個整數 B。
+最後 B 行，每行 N + U 個 0 或 1，前 N 個是電路的輸入，後 U 個是觀察到的輸出。
+
+【輸出格式】
+輸出一行：
+- 沒有故障輸出 OK。
+- 找到唯一的組合時，輸出閘的編號與故障方式，例如 3 INVERT、3 ZERO 或 3 ONE。
+- 無法判斷輸出 UNKNOWN。
+
+【限制】
+1 ≤ N ≤ 8；1 ≤ G, U ≤ 19；1 ≤ B ≤ 2^N；每次觀察的電路輸入都不相同；保證紀錄一定能用「沒有故障」或某一種組合解釋。
+
+【範例】
+輸入：
+2 2 2
+x i1 i2
+a g1 i2
+1 2
+3
+0 1 1 0
+1 1 0 0
+1 0 1 0
+輸出：
+2 ZERO
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2009-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+import sys
+data = iter(sys.stdin.read().split())
+N, G, U = (int(next(data)) for _ in range(3))
+gates = []
+for _ in range(G):
+    kind = next(data)
+    gates.append((kind, [next(data) for _ in range(1 if kind == "n" else 2)]))
+taps = [int(next(data)) - 1 for _ in range(U)]
+B = int(next(data))
+# 每條線用一個整數表示，第 b 個位元是第 b 次觀察的值
+wires = [0] * (N + U)
+for b in range(B):
+    for i in range(N + U):
+        wires[i] |= int(next(data)) << b
+ALL = (1 << B) - 1
+
+# 排出計算順序：來源都算好的閘才能算
+order, done = [], set()
+while len(order) < G:
+    for g in range(G):
+        if g not in done and all(s[0] == "i" or int(s[1:]) - 1 in done for s in gates[g][1]):
+            order.append(g)
+            done.add(g)
+
+
+def explains(bad, how):
+    out = [0] * G
+    for g in order:
+        kind, src = gates[g]
+        v = [(wires if s[0] == "i" else out)[int(s[1:]) - 1] for s in src]
+        if kind == "a":
+            r = v[0] & v[1]
+        elif kind == "o":
+            r = v[0] | v[1]
+        elif kind == "x":
+            r = v[0] ^ v[1]
+        else:
+            r = v[0] ^ ALL
+        if g == bad:
+            r = {"INVERT": r ^ ALL, "ZERO": 0, "ONE": ALL}[how]
+        out[g] = r
+    return all(out[t] == wires[N + i] for i, t in enumerate(taps))
+
+
+if explains(-1, ""):
+    print("OK")
+else:
+    fit = [f"{g + 1} {how}" for g in range(G) for how in ("INVERT", "ZERO", "ONE") if explains(g, how)]
+    print(fit[0] if len(fit) == 1 else "UNKNOWN")
+
+== 範例 1 輸入 ==
+2 2 2
+x i1 i2
+a g1 i2
+1 2
+3
+0 1 1 0
+1 1 0 0
+1 0 1 0
+== 範例 1 輸出 ==
+2 ZERO
+
+== 範例 2 輸入 ==
+1 1 1
+n i1
+1
+1
+0 1
+== 範例 2 輸出 ==
+OK

@@ -1,0 +1,84 @@
+ICPC 世界總決賽 WF2007G  封包重組的緩衝區
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2007 年 G 題 Network，題意重新撰寫）
+有 N 則訊息被切成 M 個封包，封包依固定的順序一個一個送達。每個封包記錄它屬於哪一則訊息，以及涵蓋該訊息的第幾到第幾個位元組。
+封包最後都要送到輸出區，而且輸出要符合：同一則訊息的封包必須連續輸出，並依位元組由前到後；訊息之間的先後順序可以自行決定。
+封包送達時，如果正好輪到它，可以直接輸出，不佔緩衝區；否則要先放進緩衝區，佔用的空間等於它的位元組數。
+緩衝區裡的封包一旦輪到就能隨時輸出，並立刻釋放空間。
+事先知道所有封包的送達順序，請選擇最好的訊息順序，讓緩衝區曾經佔用的最大空間越小越好。
+
+【輸入格式】
+第一行兩個整數 N、M。
+第二行 N 個整數，依序為訊息 1 到訊息 N 的位元組數。
+接下來 M 行，依送達順序每行三個整數 k a b，表示這個封包是訊息 k 的第 a 到第 b 個位元組 (從 1 開始編號，包含兩端)。
+每則訊息的每個位元組都恰好出現在一個封包裡。
+
+【輸出格式】
+輸出一個整數，代表所需緩衝區大小的最小值 (位元組)；完全不需要緩衝時為 0。
+
+【限制】
+1 ≤ N ≤ 5；N ≤ M ≤ 1000；每個封包有 1 到 64 個位元組。
+
+【範例】
+輸入：
+2 4
+8 6
+1 4 8
+2 1 2
+1 1 3
+2 3 6
+輸出：
+7
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2007-ICPC-World-Finals/problems/G.html
+
+== 參考解法 (Python) ==
+from itertools import permutations
+N, M = map(int, input().split())
+input()
+parts = [[] for _ in range(N)]
+for t in range(M):
+    k, a, b = map(int, input().split())
+    parts[k - 1].append((a, t, b - a + 1))
+for p in parts:
+    p.sort()
+
+best = None
+for order in permutations(range(N)):
+    change = [0] * M                 # change[t]：第 t 個封包送達後緩衝區的變化
+    ready = -1                       # 前面的封包全部到齊的時間
+    for k in order:
+        for a, t, size in parts[k]:
+            if t > ready:
+                ready = t            # 直接輸出
+            else:
+                change[t] += size
+                change[ready] -= size
+    now = peak = 0
+    for c in change:
+        now += c
+        if now > peak:
+            peak = now
+    if best is None or peak < best:
+        best = peak
+print(best)
+
+== 範例 1 輸入 ==
+2 4
+8 6
+1 4 8
+2 1 2
+1 1 3
+2 3 6
+== 範例 1 輸出 ==
+7
+
+== 範例 2 輸入 ==
+1 1
+64
+1 1 64
+== 範例 2 輸出 ==
+0

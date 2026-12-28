@@ -1,0 +1,99 @@
+ICPC 世界總決賽 WF2010B  條碼解碼與檢查碼
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2010 年 B 題 Barcodes，題意重新撰寫）
+有一種條碼，每個字元由 5 條寬度不一的線組成，顏色依序是黑白黑白黑。用 0 表示窄線、1 表示寬線，編碼如下：
+0=00001、1=10001、2=01001、3=11000、4=00101、5=10100、6=01100、7=00011、8=10010、9=10000、減號 -=00100、起訖符號=00110。
+整個條碼依序是：起訖符號、訊息 (至少一個字元，由數字與減號組成)、檢查字元 C、檢查字元 K、起訖符號。相鄰兩個字元之間另外有一條窄的白線隔開。
+
+【檢查字元】數字的權值是它本身，減號的權值是 10。
+- 訊息最右邊的字元乘以 1，往左依序乘以 2、3、…、10，接著再從 1 開始循環。全部加總除以 11 的餘數，就是 C 的權值。
+- 計算 K 時把 C 接在訊息後面，同樣從最右邊的 C 開始往左乘以 1、2、…、9，接著再從 1 開始循環。加總除以 11 的餘數就是 K 的權值。
+
+【寬度誤差】存在一個正實數 x，讓每條窄線的寬度都在 0.95x 到 1.05x 之間、每條寬線的寬度都在 1.9x 到 2.1x 之間 (都包含端點)，寬度才算合格。
+掃描方向不固定，讀到的資料可能是整個左右顛倒的，兩種方向都要考慮。請把掃描結果還原成訊息。
+
+【輸入格式】
+第一行一個整數 m，代表線的條數。
+第二行 m 個整數，依掃描順序列出每條線的寬度，第一條是黑線，之後黑白交替。
+
+【輸出格式】
+輸出一行：
+- 寬度不合格、線數不對、出現不存在的編碼、起訖符號不對、訊息是空的，或有其他不符合條碼結構的情形，輸出 bad code。
+- 結構正確但 C 不對，輸出 bad C。
+- C 正確但 K 不對，輸出 bad K。這裡的 K 是用讀到的 C 計算的。
+- 全部正確時輸出訊息，不含檢查字元。
+
+【限制】
+1 ≤ m ≤ 150；寬度是 1 到 200 的整數。
+
+【範例】
+輸入：
+29
+4 4 8 8 4 4 4 4 4 8 8 4 4 4 4 8 8 4 4 4 8 4 4 4 4 4 8 8 4
+輸出：
+7
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2010-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+CODES = "00001 10001 01001 11000 00101 10100 01100 00011 10010 10000 00100 00110".split()
+NAMES = "0123456789-*"
+m = int(input())
+d = list(map(int, input().split()))
+
+
+def weight(values, cycle):
+    return sum((i % cycle + 1) * v for i, v in enumerate(reversed(values))) % 11
+
+
+def decode():
+    # 寬線至少是窄線的 1.9/1.05 倍，窄線之間最多差 1.05/0.95 倍，所以可用最小值的 1.5 倍分界
+    low = min(d)
+    narrow = [v for v in d if 2 * v < 3 * low]
+    wide = [v for v in d if 2 * v >= 3 * low]
+    # x 的下限乘以 21、上限乘以 19，再交叉相乘比較
+    least = 20 * max(narrow)
+    most = 20 * min(narrow)
+    if wide:
+        least = max(least, 10 * max(wide))
+        most = min(most, 10 * min(wide))
+    if least * 19 > most * 21:
+        return "bad code"
+    bits = "".join("0" if 2 * v < 3 * low else "1" for v in d)
+    if m % 6 != 5 or m < 29:
+        return "bad code"
+    if bits[:5] != "00110":
+        bits = bits[::-1]
+    if "1" in bits[5::6]:
+        return "bad code"
+    text = ""
+    for i in range(0, m, 6):
+        if bits[i:i + 5] not in CODES:
+            return "bad code"
+        text += NAMES[CODES.index(bits[i:i + 5])]
+    if text[0] != "*" or text[-1] != "*" or "*" in text[1:-1]:
+        return "bad code"
+    w = [NAMES.index(c) for c in text[1:-1]]
+    if weight(w[:-2], 10) != w[-2]:
+        return "bad C"
+    if weight(w[:-1], 9) != w[-1]:
+        return "bad K"
+    return text[1:-3]
+
+
+print(decode())
+
+== 範例 1 輸入 ==
+29
+4 4 8 8 4 4 4 4 4 8 8 4 4 4 4 8 8 4 4 4 8 4 4 4 4 4 8 8 4
+== 範例 1 輸出 ==
+7
+
+== 範例 2 輸入 ==
+41
+9 18 18 9 9 9 9 9 9 9 18 9 9 9 18 9 18 9 9 18 9 9 18 9 18 9 9 9 9 9 9 9 18 9 9 9 9 18 18 9 9
+== 範例 2 輸出 ==
+bad K

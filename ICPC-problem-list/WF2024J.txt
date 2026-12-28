@@ -1,0 +1,99 @@
+ICPC 世界總決賽 WF2024J  直線道路上的機器人收款
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2024 年 J 題 The Silk Road . . . with Robots!，題意重新撰寫）
+一條直線道路上陸續出現機器人和商店，第 i 天會在一個還沒被使用的位置新增一台機器人或一間商店。
+
+每一天都是重新開始：所有機器人回到各自最初的位置，所有商店的錢也恢復成原本的金額。
+當天可以自由移動機器人，每移動 1 單位距離要花 1 元；機器人走到商店時會收走店裡全部的錢，每間商店一天只能被收一次。
+機器人可以來回移動、走過其他機器人的位置，也可以不動。
+
+請對每一天 (新增完成之後) 求出當天最大的利潤，也就是收到的錢減去移動的花費。
+
+【輸入格式】
+第一行一個整數 n，表示天數。
+接下來 n 行，第 i 行是第 i 天新增的東西：
+「1 x」表示在位置 x 新增一台機器人；
+「2 x c」表示在位置 x 新增一間有 c 元的商店。
+
+【輸出格式】
+共 n 行，第 i 行輸出第 i 天的最大利潤。
+
+【限制】
+1 ≤ n ≤ 400；0 ≤ x, c ≤ 100000000；所有 x 都不相同。
+
+【範例】
+輸入：
+5
+2 10 6
+1 14
+2 17 9
+2 30 11
+1 28
+輸出：
+0
+2
+6
+6
+15
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2024-ICPC-World-Finals/problems/J.html
+
+== 參考解法 (Python) ==
+from bisect import insort
+
+n = int(input())
+INF = float("inf")
+items = []
+for _ in range(n):
+    kind, x, *c = map(int, input().split())
+    insort(items, (x, c[0] if kind == 2 else -1))
+    # 由左往右掃描，五個變數是目前這段路的走法所對應的最大利潤：
+    # none 沒人經過；go1 / go2 左邊的機器人往右走，單程 / 之後還要折返；
+    # to1 / to2 右邊的機器人往左走過來，單程 / 之後還要折返
+    none, go1, go2, to1, to2 = 0, -INF, -INF, -INF, -INF
+    prev = 0
+    for x, c in items:
+        d = x - prev
+        prev = x
+        go1 -= d
+        go2 -= 2 * d
+        to1 -= d
+        to2 -= 2 * d
+        if c < 0:                   # 機器人：左右兩邊都要去時，先去的那邊要來回
+            rest = max(none, go1, go2)
+            none, go1, go2, to1, to2 = max(rest, to1, to2), max(rest, to2), to1, -INF, -INF
+        else:
+            rest = max(none, go1, go2)          # 從這間店開始由右邊的機器人負責
+            none = max(none, go1 + c, go2 + c)
+            go1 += c
+            go2 += c
+            to1 = max(to1, rest) + c
+            to2 = max(to2, rest) + c
+    print(max(none, go1, go2))
+
+== 範例 1 輸入 ==
+5
+2 10 6
+1 14
+2 17 9
+2 30 11
+1 28
+== 範例 1 輸出 ==
+0
+2
+6
+6
+15
+
+== 範例 2 輸入 ==
+3
+2 0 100000000
+1 100000000
+2 99999999 0
+== 範例 2 輸出 ==
+0
+0
+0

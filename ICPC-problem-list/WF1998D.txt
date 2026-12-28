@@ -1,0 +1,88 @@
+ICPC 世界總決賽 WF1998D  關鍵字網頁排名
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 1998 年 D 題 Page Selection by Keyword Matching，題意重新撰寫）
+系統依序收到 n 筆紀錄，每筆不是新增一個網頁，就是一次查詢。網頁與查詢都附有 1 到 8 個關鍵字，越前面的越重要：第 1 個權重 8，第 2 個權重 7，依此類推，第 8 個權重 1。
+網頁對查詢的分數，是兩邊都有出現的每個關鍵字「網頁中的權重 × 查詢中的權重」的總和。比對關鍵字時不分大小寫。
+每遇到一次查詢，就從目前為止已新增的網頁中，選出分數最高的最多 5 個。分數相同時編號小的在前，分數為 0 的網頁不列出。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，每行開頭是一個大寫字母，P 代表新增網頁、Q 代表查詢，後面接著以空白分隔的關鍵字。
+網頁與查詢分別依出現順序從 1 開始編號。同一行的關鍵字不會重複 (不分大小寫)。
+
+【輸出格式】
+每次查詢輸出一行，格式為「Q編號:」，後面依分數由高到低接上各個「 P編號」(每個網頁前有一個空白)。
+沒有符合的網頁時，只輸出「Q編號:」。
+
+【限制】
+1 ≤ n ≤ 100；網頁最多 25 個，查詢至少 1 個；關鍵字為 1 到 20 個英文字母。
+
+【範例】
+輸入：
+7
+P tea milk sugar
+P Milk coffee
+Q milk
+P coffee sugar tea
+Q SUGAR Coffee
+Q salt
+Q tea milk
+輸出：
+Q1: P2 P1
+Q2: P3 P2 P1
+Q3:
+Q4: P1 P2 P3
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1998-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+n = int(input())
+pages = []
+q = 0
+for _ in range(n):
+    kind, *words = input().split()
+    weight = {w.lower(): 8 - i for i, w in enumerate(words)}
+    if kind == "P":
+        pages.append(weight)
+        continue
+    q += 1
+    rank = []
+    for i, page in enumerate(pages, 1):
+        score = sum(v * page.get(w, 0) for w, v in weight.items())
+        if score > 0:
+            rank.append((-score, i))
+    rank.sort()
+    print(f"Q{q}:" + "".join(f" P{i}" for _, i in rank[:5]))
+
+== 範例 1 輸入 ==
+7
+P tea milk sugar
+P Milk coffee
+Q milk
+P coffee sugar tea
+Q SUGAR Coffee
+Q salt
+Q tea milk
+== 範例 1 輸出 ==
+Q1: P2 P1
+Q2: P3 P2 P1
+Q3:
+Q4: P1 P2 P3
+
+== 範例 2 輸入 ==
+9
+Q red
+P red
+P blue Red
+P RED
+P red blue
+P green red
+P red
+P rEd green
+Q reD
+== 範例 2 輸出 ==
+Q1:
+Q2: P1 P3 P4 P6 P7

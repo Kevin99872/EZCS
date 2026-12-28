@@ -1,0 +1,117 @@
+ICPC 世界總決賽 WF2005B  最少換基地台的路線
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2005 年 B 題 Simplified GSM Network，題意重新撰寫）
+平面上有 B 座基地台與 C 座城市，都視為一個點。手機在任何位置都會連到直線距離最近的基地台。
+有 R 條道路，每條道路是連接兩座城市的直線段，可以雙向通行。
+沿著道路移動時，最近的基地台一改變，手機就要切換一次。
+回答 Q 個詢問：從城市 s 走到城市 d，最少要切換幾次？只能沿道路移動，而且只能在城市換到另一條道路。
+
+【輸入格式】
+第一行四個整數 B、C、R、Q。
+接下來 B 行，每行兩個整數，為一座基地台的 x、y 座標。
+接下來 C 行，每行兩個整數，依序為城市 1 到城市 C 的 x、y 座標。
+接下來 R 行，每行兩個不同的城市編號，代表這兩座城市之間有一條道路。
+最後 Q 行，每行兩個城市編號 s d，可能相同。
+
+【輸出格式】
+每個詢問輸出一行：最少切換次數；無法到達時輸出 Impossible。s 與 d 相同時答案是 0。
+
+【限制】
+1 ≤ B ≤ 50；1 ≤ C ≤ 50；0 ≤ R ≤ 250；1 ≤ Q ≤ 10；座標絕對值不超過 1000。
+基地台的位置互不相同，城市的位置互不相同，同一對城市之間最多一條道路。
+保證每座城市的最近基地台只有一座；道路上任何一點的最近基地台最多兩座同時並列，而且道路不會有一整段都是並列的情形。
+
+【範例】
+輸入：
+3 4 3 3
+0 0
+10 0
+4 9
+1 1
+9 1
+5 8
+-3 -4
+1 2
+1 3
+3 2
+1 2
+2 3
+1 4
+輸出：
+1
+1
+Impossible
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2005-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+import sys
+data = iter(map(int, sys.stdin.read().split()))
+B, C, R, Q = (next(data) for _ in range(4))
+towers = [(next(data), next(data)) for _ in range(B)]
+cities = [(next(data), next(data)) for _ in range(C)]
+
+
+def switches(p, q):
+    # 到各基地台的距離平方扣掉共同的部分後，是 t 的一次函數 a*t+b (0<=t<=1)
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    line = [(-2 * (dx * x + dy * y), (p[0] - x) ** 2 + (p[1] - y) ** 2) for x, y in towers]
+    a, b = min(line, key=lambda v: v[1])
+    count = 0
+    while True:
+        best = None
+        for c, d in line:
+            num, den = d - b, a - c
+            if den > 0 and num < den:          # 在走完之前會變得更近
+                if best is None or num * best[1] < best[0] * den:
+                    best = (num, den, c, d)
+        if best is None:
+            return count
+        a, b = best[2], best[3]
+        count += 1
+
+
+INF = 10 ** 9
+dist = [[0 if i == j else INF for j in range(C)] for i in range(C)]
+for _ in range(R):
+    u, v = next(data) - 1, next(data) - 1
+    dist[u][v] = dist[v][u] = switches(cities[u], cities[v])
+for k in range(C):
+    for i in range(C):
+        for j in range(C):
+            if dist[i][k] + dist[k][j] < dist[i][j]:
+                dist[i][j] = dist[i][k] + dist[k][j]
+for _ in range(Q):
+    s, d = next(data) - 1, next(data) - 1
+    print(dist[s][d] if dist[s][d] < INF else "Impossible")
+
+== 範例 1 輸入 ==
+3 4 3 3
+0 0
+10 0
+4 9
+1 1
+9 1
+5 8
+-3 -4
+1 2
+1 3
+3 2
+1 2
+2 3
+1 4
+== 範例 1 輸出 ==
+1
+1
+Impossible
+
+== 範例 2 輸入 ==
+1 1 0 1
+0 0
+5 5
+1 1
+== 範例 2 輸出 ==
+0

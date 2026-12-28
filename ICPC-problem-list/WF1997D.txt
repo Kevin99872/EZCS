@@ -1,0 +1,87 @@
+ICPC 世界總決賽 WF1997D  磁碟陣列的資料還原
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1997 年 D 題 RAID!，題意重新撰寫）
+d 顆磁碟編號 1 到 d，每顆有 b 個區塊，每個區塊有 s 個位元。各磁碟的第 r 個區塊合稱第 r 列 (r 從 1 開始)。
+
+每一列有一個同位區塊，其餘 d-1 個是資料區塊。第 1 列的同位區塊在磁碟 1，第 2 列在磁碟 2，依此類推，第 d 列在磁碟 d，第 d+1 列又回到磁碟 1。
+檢查方式：同一列中，取出各磁碟區塊裡相同位置的位元 (共 d 個，包含同位區塊)，其中 1 的個數必須是偶數 (E) 或奇數 (O)，由輸入指定。
+
+有些位元無法讀取，以 x 表示。下列任一情況發生時，整組磁碟就是無效的：
+- 某一列的某個位置有兩個以上的 x。
+- 某一列的某個位置沒有 x，但 1 的個數不符合規定。
+只有一個 x 時，可以由其他位元推算出來。
+
+如果有效，請還原全部資料：由第 1 列到第 b 列，每列依磁碟編號由小到大，把資料區塊的內容依序接起來 (不含同位區塊)。
+
+【輸入格式】
+第一行三個整數 d、s、b。
+第二行一個字母 E 或 O。
+接下來 d 行，第 i 行是磁碟 i 的內容，長度 s×b，由字元 0、1、x 組成，依序是第 1 個到第 b 個區塊。
+
+【輸出格式】
+無效時只輸出一行 invalid。
+有效時第一行輸出 valid；第二行以大寫十六進位輸出還原的資料，每 4 個位元一位數，位元數不是 4 的倍數時，在最後面補 0。
+
+【限制】
+2 ≤ d ≤ 6；1 ≤ s ≤ 64；1 ≤ b ≤ 50。
+
+【範例】
+輸入：
+3 2 3
+E
+1101x0
+01x011
+101101
+輸出：
+valid
+67B
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1997-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+d, s, b = map(int, input().split())
+odd = input().strip() == "O"
+disk = [list(input().strip()) for _ in range(d)]
+ok = True
+for p in range(s * b):
+    column = [row[p] for row in disk]
+    lost = column.count("x")
+    parity = (column.count("1") + odd) % 2
+    if lost > 1 or lost == 0 and parity:
+        ok = False
+        break
+    if lost:
+        disk[column.index("x")][p] = str(parity)
+if ok:
+    bits = ""
+    for r in range(b):
+        for i in range(d):
+            if i != r % d:
+                bits += "".join(disk[i][r * s:r * s + s])
+    bits += "0" * (-len(bits) % 4)
+    print("valid")
+    print("".join("%X" % int(bits[i:i + 4], 2) for i in range(0, len(bits), 4)))
+else:
+    print("invalid")
+
+== 範例 1 輸入 ==
+3 2 3
+E
+1101x0
+01x011
+101101
+== 範例 1 輸出 ==
+valid
+67B
+
+== 範例 2 輸入 ==
+3 2 2
+O
+1x01
+0x11
+0001
+== 範例 2 輸出 ==
+invalid

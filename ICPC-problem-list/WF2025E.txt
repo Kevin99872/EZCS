@@ -1,0 +1,117 @@
+ICPC 世界總決賽 WF2025E  定時往返的快遞網路
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2025 年 E 題 Delivery Service，題意重新撰寫）
+有 n 個城市，公司會依序雇用 m 位快遞員。第 i 位快遞員晚上待在城市 a_i，中午待在城市 b_i：
+每天早上從 a_i 出發，中午到達 b_i，下午離開，傍晚回到 a_i，天天如此。
+
+包裹必須一直由快遞員帶著，不能寄放在任何地方。兩位快遞員同一時間待在同一個城市時，可以互相轉交包裹，
+也就是晚上待在同一城市的人可以互相轉交，中午待在同一城市的人也可以互相轉交；但一個只在晚上、另一個只在中午待在同一城市的兩人碰不到面。
+快遞員待在某個城市時 (晚上或中午都可以)，能向該城市的客戶收件，也能把包裹交給該城市的客戶。運送天數沒有限制。
+
+如果包裹可以從城市 u 送到城市 v，也可以從 v 送到 u，就說這兩個城市相通。
+請在每雇用一位快遞員之後，求出有幾對城市 (u < v) 相通。
+
+【輸入格式】
+第一行兩個整數 n、m。
+接下來 m 行，第 i 行兩個不同的整數 a_i b_i。可能有多位快遞員的 a、b 完全相同。
+
+【輸出格式】
+共 m 行，第 i 行輸出雇用前 i 位快遞員之後，相通的城市對數。
+
+【限制】
+2 ≤ n ≤ 1500；1 ≤ m ≤ 1500；1 ≤ a_i, b_i ≤ n，且 a_i ≠ b_i。
+
+【範例】
+輸入：
+5 5
+1 2
+3 1
+3 2
+4 5
+1 5
+輸出：
+1
+2
+3
+4
+10
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2025-ICPC-World-Finals/problems/E.html
+
+== 參考解法 (Python) ==
+n, m = map(int, input().split())
+# 每個城市拆成「晚上」(v) 和「中午」(v + n) 兩點，快遞員把 a 的晚上和 b 的中午連在一起。
+# 兩個城市相通，等同它們的兩點之中有任一點在同一個連通塊
+comp = list(range(2 * n))
+member = [[v] for v in range(2 * n)]
+touch = [1] * (2 * n)               # 連通塊碰到幾個不同的城市
+both = {}                           # 兩點分別在連通塊 x、y 的城市數，這些城市彼此會被重複計算
+for v in range(n):
+    both[v, v + n] = 1
+total = 0
+
+
+def pair(x, y):
+    return (x, y) if x < y else (y, x)
+
+
+for _ in range(m):
+    a, b = map(int, input().split())
+    x, y = comp[a - 1], comp[b - 1 + n]
+    if x != y:
+        if len(member[x]) > len(member[y]):
+            x, y = y, x
+        # 把小的 x 併入大的 y，只需更新 x 裡的城市
+        for p in member[x]:
+            if comp[p] == y:            # 已經隨同城市的另一點搬過去
+                continue
+            other = comp[p + n if p < n else p - n]
+            touch[x] -= 1
+            total -= touch[x]
+            if other == x:
+                # 晚上和中午都在 x，處理第一點時整個城市一起搬走
+                comp[p] = y
+                comp[p + n if p < n else p - n] = y
+                total += touch[y]
+                touch[y] += 1
+                continue
+            key = pair(x, other)
+            both[key] -= 1
+            total += both[key]
+            if other != y:
+                key = pair(y, other)
+                total -= both.get(key, 0)
+                both[key] = both.get(key, 0) + 1
+                total += touch[y]
+                touch[y] += 1
+            comp[p] = y
+        member[y] += member[x]
+        member[x] = []
+    print(total)
+
+== 範例 1 輸入 ==
+5 5
+1 2
+3 1
+3 2
+4 5
+1 5
+== 範例 1 輸出 ==
+1
+2
+3
+4
+10
+
+== 範例 2 輸入 ==
+2 3
+1 2
+1 2
+2 1
+== 範例 2 輸出 ==
+1
+1
+1

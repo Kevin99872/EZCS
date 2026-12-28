@@ -1,0 +1,122 @@
+ICPC 世界總決賽 WF1994A  圖書歸架順序
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 1994 年 A 題 Borrowers，題意重新撰寫）
+書架上的書依作者排序，作者相同時依書名排序，都是用 ASCII 順序比較字串。
+一開始 n 本書全部都在書架上。接著依序處理 q 個指令：
+- BORROW "書名"：這本書從書架上借走。
+- RETURN "書名"：這本書還回櫃台，但還沒放回書架。
+- SHELVE：把櫃台上所有的書放回書架。
+
+執行 SHELVE 時，要先把櫃台上的書依同樣的規則排序，再一本一本放回去。每放一本就輸出一行說明，指出它應該放在目前書架上哪一本書的後面 (包括這次剛放回去的書)；如果它會成為書架上的第一本書，就說明要放在最前面。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，每行一本書，格式為："書名" by 作者
+再下一行一個整數 q。
+接下來 q 行，每行一個指令，格式如上，書名前後有雙引號。
+
+【輸出格式】
+每個 SHELVE 依歸架順序，每本書輸出一行，格式是下列其中一種：
+Put "書名" after "前一本的書名"
+Put "書名" first
+這些行之後再輸出一行 END；櫃台沒有書時只輸出 END。
+
+【限制】
+1 ≤ n ≤ 100；1 ≤ q ≤ 200；書名與作者的長度都是 1 到 80，由可顯示的 ASCII 字元與空白組成，不含雙引號，開頭與結尾不是空白；書名都不相同。
+只會借走在書架上的書，只會歸還已借走的書；至少有一個 SHELVE。
+
+【範例】
+輸入：
+4
+"Red Tea" by Lin
+"Blue Sky" by Wu
+"Apple" by Lin
+"Old Map" by Chen
+9
+BORROW "Red Tea"
+BORROW "Old Map"
+RETURN "Red Tea"
+SHELVE
+BORROW "Apple"
+BORROW "Red Tea"
+RETURN "Apple"
+RETURN "Old Map"
+SHELVE
+輸出：
+Put "Red Tea" after "Apple"
+END
+Put "Old Map" first
+Put "Apple" after "Old Map"
+END
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1994-ICPC-World-Finals/problems/A.html
+
+== 參考解法 (Python) ==
+n = int(input())
+author = {}
+for _ in range(n):
+    _, title, rest = input().split('"')
+    author[title] = rest[4:]
+shelf = set(author)
+desk = []
+
+def order(t):
+    return author[t], t
+
+for _ in range(int(input())):
+    line = input().strip()
+    if line == "SHELVE":
+        for t in sorted(desk, key=order):
+            before = [u for u in shelf if order(u) < order(t)]
+            if before:
+                print(f'Put "{t}" after "{max(before, key=order)}"')
+            else:
+                print(f'Put "{t}" first')
+            shelf.add(t)
+        print("END")
+        desk = []
+    else:
+        cmd, t, _ = line.split('"')
+        if cmd == "BORROW ":
+            shelf.remove(t)
+        else:
+            desk.append(t)
+
+== 範例 1 輸入 ==
+4
+"Red Tea" by Lin
+"Blue Sky" by Wu
+"Apple" by Lin
+"Old Map" by Chen
+9
+BORROW "Red Tea"
+BORROW "Old Map"
+RETURN "Red Tea"
+SHELVE
+BORROW "Apple"
+BORROW "Red Tea"
+RETURN "Apple"
+RETURN "Old Map"
+SHELVE
+== 範例 1 輸出 ==
+Put "Red Tea" after "Apple"
+END
+Put "Old Map" first
+Put "Apple" after "Old Map"
+END
+
+== 範例 2 輸入 ==
+1
+"by" by by
+4
+SHELVE
+BORROW "by"
+RETURN "by"
+SHELVE
+== 範例 2 輸出 ==
+END
+Put "by" first
+END

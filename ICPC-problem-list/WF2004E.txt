@@ -1,0 +1,82 @@
+ICPC 世界總決賽 WF2004E  還缺哪些日期
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 2004 年 E 題 Intersecting Dates，題意重新撰寫）
+已經有 a 段日期的資料，現在又需要 b 段日期的資料。每段都包含頭尾兩天，各段之間可能重疊。
+請找出需要但還沒有的所有日期，並整理成最少的區段：重疊或前後相接 (前一段最後一天的隔天就是下一段第一天) 的都要合併成一段。
+日期依西曆計算：4、6、9、11 月有 30 天；2 月平年 28 天、閏年 29 天；其餘月份 31 天。年份能被 4 整除但不能被 100 整除，或能被 400 整除時是閏年。
+
+【輸入格式】
+第一行兩個整數 a、b。
+接下來 a 行是已經有的區段，再接下來 b 行是需要的區段。每行兩個日期，前者不晚於後者。日期是 8 位數字 YYYYMMDD。
+
+【輸出格式】
+依時間先後，每行輸出一個缺少的區段，格式為以空白分隔的開始日期與結束日期 (同樣是 YYYYMMDD)；只有一天時，只輸出那一個日期。
+沒有缺少任何日期時輸出 none。
+
+【限制】
+0 ≤ a, b ≤ 100；a + b ≥ 1；日期都合法，介於 17000101 到 21001231。
+
+【範例】
+輸入：
+2 3
+20240110 20240120
+20240215 20240227
+20240105 20240115
+20240201 20240229
+20240301 20240304
+輸出：
+20240105 20240109
+20240201 20240214
+20240228 20240304
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2004-ICPC-World-Finals/problems/E.html
+
+== 參考解法 (Python) ==
+from datetime import date
+
+def number(s):
+    return date(int(s[:4]), int(s[4:6]), int(s[6:])).toordinal()
+
+def text(d):
+    d = date.fromordinal(d)
+    return f"{d.year}{d.month:02d}{d.day:02d}"
+
+base = number("17000101")
+need = bytearray(number("21001231") - base + 2)
+a, b = map(int, input().split())
+rows = []
+for _ in range(a + b):
+    s, t = input().split()
+    rows.append((number(s) - base, number(t) - base + 1))
+for value, part in ((1, rows[a:]), (0, rows[:a])):
+    for s, t in part:
+        need[s:t] = bytes([value]) * (t - s)
+at = need.find(1)
+if at < 0:
+    print("none")
+while at >= 0:
+    end = need.find(0, at)
+    print(text(at + base) if end == at + 1 else text(at + base) + " " + text(end - 1 + base))
+    at = need.find(1, end)
+
+== 範例 1 輸入 ==
+2 3
+20240110 20240120
+20240215 20240227
+20240105 20240115
+20240201 20240229
+20240301 20240304
+== 範例 1 輸出 ==
+20240105 20240109
+20240201 20240214
+20240228 20240304
+
+== 範例 2 輸入 ==
+1 1
+19000101 19001231
+19000228 19000301
+== 範例 2 輸出 ==
+none

@@ -1,0 +1,77 @@
+ICPC 世界總決賽 WF2005I  課程與教室分配
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2005 年 I 題 Workshops，題意重新撰寫）
+下午 14:00 有 w 場課程同時開始，每場有參加人數 p 與長度 d 分鐘。
+另外租了 r 間教室，每間有座位數 s 與必須清空的時刻；所有教室都從 14:00 起可以使用。
+一間教室最多安排一場課程，而且座位數要不少於參加人數，課程也要在清空時刻以前結束 (剛好同時可以)。
+沒有分到教室的課程只能改到戶外。請先讓戶外課程的場數最少，再讓戶外課程的總人數最少。
+
+【輸入格式】
+第一行一個整數 w，接下來 w 行，每行兩個整數 p d。
+再下一行一個整數 r，接下來 r 行，每行為座位數 s 與清空時刻 hh:mm (24 小時制，時與分都是兩位數)。
+
+【輸出格式】
+輸出一行兩個整數：戶外課程的場數、戶外課程的總人數。
+
+【限制】
+1 ≤ w ≤ 1000；1 ≤ r ≤ 1000；1 ≤ p, s ≤ 100；1 ≤ d ≤ 300；清空時刻在 14:01 到 23:59 之間。
+
+【範例】
+輸入：
+3
+25 90
+40 60
+10 200
+2
+40 15:30
+30 16:00
+輸出：
+1 10
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2005-ICPC-World-Finals/problems/I.html
+
+== 參考解法 (Python) ==
+from bisect import bisect_right, insort
+work = []
+for _ in range(int(input())):
+    p, d = map(int, input().split())
+    work.append((d, p))
+work.sort()
+rooms = []
+for _ in range(int(input())):
+    s, t = input().split()
+    rooms.append((int(t[:2]) * 60 + int(t[3:]) - 14 * 60, int(s)))
+rooms.sort()
+# 從最早清空的教室開始，選坐得下的課程中人數最多的一場
+pool, i = [], 0
+for limit, seats in rooms:
+    while i < len(work) and work[i][0] <= limit:
+        insort(pool, work[i][1])
+        i += 1
+    k = bisect_right(pool, seats)
+    if k:
+        pool.pop(k - 1)
+left = pool + [p for _, p in work[i:]]
+print(len(left), sum(left))
+
+== 範例 1 輸入 ==
+3
+25 90
+40 60
+10 200
+2
+40 15:30
+30 16:00
+== 範例 1 輸出 ==
+1 10
+
+== 範例 2 輸入 ==
+1
+10 60
+1
+10 15:00
+== 範例 2 輸出 ==
+0 0

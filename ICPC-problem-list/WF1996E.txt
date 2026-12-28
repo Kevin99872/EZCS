@@ -1,0 +1,63 @@
+ICPC 世界總決賽 WF1996E  影像的重心位置
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 1996 年 E 題 Pattern Matching Prelims，題意重新撰寫）
+一張灰階影像有 R 列、C 行，每格是一個 0 到 100 的整數。
+重心列是這樣決定的：對第 i 列，計算它上方所有格子的總和與下方所有格子的總和 (第 i 列本身不算，沒有格子時總和是 0)，兩者相差的絕對值最小的那一列就是重心列；如果有好幾列一樣小，取列號最大的。
+重心行的決定方式相同，改成比較左邊所有格子與右邊所有格子的總和；一樣小時取行號最大的。
+
+【輸入格式】
+第一行兩個整數 R、C。
+接下來 R 行，每行 C 個整數，為影像的內容。
+
+【輸出格式】
+輸出一行兩個整數：重心列與重心行的編號，以一個空白分隔。編號都從 1 開始，列由上往下，行由左往右。
+
+【限制】
+1 ≤ R, C；R + C ≤ 100。
+
+【範例】
+輸入：
+3 4
+10 0 20 5
+0 30 0 40
+5 5 10 0
+輸出：
+2 3
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1996-ICPC-World-Finals/problems/E.html
+
+== 參考解法 (Python) ==
+R, C = map(int, input().split())
+g = [list(map(int, input().split())) for _ in range(R)]
+
+def center(sums):
+    total = sum(sums)
+    before = 0
+    best = None
+    for i, x in enumerate(sums):
+        diff = abs(before - (total - before - x))
+        if best is None or diff <= best:
+            best = diff
+            ans = i + 1
+        before += x
+    return ans
+
+print(center([sum(row) for row in g]), center([sum(col) for col in zip(*g)]))
+
+== 範例 1 輸入 ==
+3 4
+10 0 20 5
+0 30 0 40
+5 5 10 0
+== 範例 1 輸出 ==
+2 3
+
+== 範例 2 輸入 ==
+2 3
+0 0 0
+0 0 0
+== 範例 2 輸出 ==
+2 3

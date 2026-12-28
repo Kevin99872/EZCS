@@ -1,0 +1,96 @@
+ICPC 世界總決賽 WF2014E  分不出來的房間
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2014 年 E 題 Maze Reduction，題意重新撰寫）
+迷宮有 n 個房間，房間之間以走廊相連。每個房間有若干個出口，環繞房間排成一圈，每個出口接一條通往另一個房間的走廊。
+你手上有完整的地圖，但被放進某個房間時不知道自己在哪一間，也不知道面對的是哪一個出口。走進任何房間時，你只看得到：
+・這個房間有幾個出口。
+・自己是從哪個出口進來的，因此可以用「從進來的出口順時針數第幾個」來指定下一個要走的出口。
+房間和走廊沒有其他特徵，也不能留下記號。
+如果無論怎麼走都無法分辨一開始是在 A 還是 B，就說 A 和 B 是相同的。也就是說，把 A 的某個出口對應到 B 的某個出口當作起點之後，兩邊依照同樣的指示走，看到的出口數永遠一樣。
+請把所有房間依照「相同」分組。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，第 i 行描述房間 i：先是出口數 k，後面接 k 個不同的整數，為各出口依順時針順序通往的房間編號，從任意一個出口開始列。
+走廊是雙向的：房間 i 的清單裡有 j，j 的清單裡就一定有 i。房間不會接到自己。整個迷宮不一定相連。
+
+【輸出格式】
+每一組房間數不少於 2 的相同房間輸出一行，由小到大列出編號，以一個空白分隔。各行依最小的編號由小到大排列。
+如果沒有這樣的組，輸出 none。
+
+【限制】
+1 ≤ n ≤ 100；0 ≤ k < 100；所有 k 的總和不超過 5000。
+
+【範例】
+輸入：
+7
+1 2
+2 1 3
+1 2
+0
+2 6 7
+2 7 5
+2 5 6
+輸出：
+1 3
+5 6 7
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2014-ICPC-World-Finals/problems/E.html
+
+== 參考解法 (Python) ==
+n = int(input())
+adj = [list(map(int, input().split()))[1:] for _ in range(n)]
+# 狀態 = (房間, 面對的出口)；可以轉到下一個出口，或走出去並面對進來的那個出口
+sid = {}
+for u in range(n):
+    for i in range(len(adj[u])):
+        sid[u, i] = len(sid)
+turn, go, color = [], [], []
+port = [{v: i for i, v in enumerate(a)} for a in adj]
+for u in range(n):
+    k = len(adj[u])
+    for i, v in enumerate(adj[u]):
+        turn.append(sid[u, (i + 1) % k])
+        go.append(sid[v - 1, port[v - 1][u + 1]])
+        color.append(k)
+# 反覆細分，直到類別數不再增加
+count = len(set(color))
+while True:
+    ids = {}
+    color = [ids.setdefault((c, color[t], color[g]), len(ids)) for c, t, g in zip(color, turn, go)]
+    if len(ids) == count:
+        break
+    count = len(ids)
+groups = {}
+for u in range(n):
+    key = min((color[sid[u, i]] for i in range(len(adj[u]))), default=-1)
+    groups.setdefault(key, []).append(u + 1)
+rows = [g for g in groups.values() if len(g) > 1]
+for g in rows:
+    print(*g)
+if not rows:
+    print("none")
+
+== 範例 1 輸入 ==
+7
+1 2
+2 1 3
+1 2
+0
+2 6 7
+2 7 5
+2 5 6
+== 範例 1 輸出 ==
+1 3
+5 6 7
+
+== 範例 2 輸入 ==
+3
+0
+0
+0
+== 範例 2 輸出 ==
+1 2 3

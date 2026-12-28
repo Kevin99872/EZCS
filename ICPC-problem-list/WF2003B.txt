@@ -1,0 +1,52 @@
+ICPC 世界總決賽 WF2003B  接錯線的燈泡開關
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2003 年 B 題 Light Bulbs，題意重新撰寫）
+有 n 顆燈泡排成一列，由左到右編號 1 到 n，另外有 n 個開關。按下開關 i 會讓燈泡 i-1、i、i+1 中實際存在的燈泡全部反轉 (亮變暗、暗變亮)。所以頭尾兩個開關各影響 2 顆燈泡，n = 1 時開關只影響唯一的那顆燈泡。
+燈泡的狀態用一個整數表示：把它寫成 n 位的二進位，最左邊的位元是燈泡 1，1 是亮、0 是暗。
+給定初始狀態 A 與目標狀態 B，n 是 A 與 B 中較大者的二進位位數。請找出按最少次開關就能從 A 變成 B 的方法。
+開關的按法同樣用一個整數表示：寫成 n 位二進位後，最左邊的位元是開關 1，1 代表要按、0 代表不按。如果最少次數的方法不只一種，選整數值最小的。
+
+【輸入格式】
+一行兩個十進位整數 A、B。
+
+【輸出格式】
+以十進位輸出代表按法的整數；無法達成時輸出 impossible。
+
+【限制】
+0 ≤ A, B < 10^100，且至少一個大於 0。
+
+【範例】
+輸入：
+9 6
+輸出：
+9
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2003-ICPC-World-Finals/problems/B.html
+
+== 參考解法 (Python) ==
+a, b = map(int, input().split())
+n = max(a, b).bit_length()
+diff = [int(c) for c in bin(a ^ b)[2:].zfill(n)]
+plans = []
+for first in (0, 1):
+    # 決定開關 1 之後，燈泡 i 只剩開關 i+1 能調整，其餘開關跟著確定
+    press = [0, first]
+    for i in range(n):
+        press.append(diff[i] ^ press[i] ^ press[i + 1])
+    if press[n + 1] == 0:
+        press = press[1:n + 1]
+        plans.append((sum(press), int("".join(map(str, press)), 2)))
+print(min(plans)[1] if plans else "impossible")
+
+== 範例 1 輸入 ==
+9 6
+== 範例 1 輸出 ==
+9
+
+== 範例 2 輸入 ==
+1 0
+== 範例 2 輸出 ==
+1

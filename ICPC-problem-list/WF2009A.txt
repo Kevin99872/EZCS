@@ -1,0 +1,75 @@
+ICPC 世界總決賽 WF2009A  降落時間間隔最大化
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2009 年 A 題 A Careful Approach，題意重新撰寫）
+有 n 架飛機要降落，第 i 架必須在第 a_i 分鐘到第 b_i 分鐘之間 (包含兩端) 的某個時刻降落，時刻可以是任意實數。
+飛機的先後順序可以自由安排。請決定每架飛機的降落時刻，讓前後相鄰兩次降落的時間間隔中，最小的那一個越大越好。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，每行兩個整數 a_i b_i。
+
+【輸出格式】
+輸出最大可能的最小間隔，換算成秒並四捨五入到整數秒，格式為 分:秒，分不補零，秒固定兩位數，例如 3:05。
+保證答案的秒數不會剛好是 .5。
+
+【限制】
+2 ≤ n ≤ 7；0 ≤ a_i ≤ b_i ≤ 1440。
+
+【範例】
+輸入：
+3
+0 4
+2 9
+3 10
+輸出：
+5:00
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2009-ICPC-World-Finals/problems/A.html
+
+== 參考解法 (Python) ==
+from itertools import permutations
+n = int(input())
+planes = [tuple(map(int, input().split())) for _ in range(n)]
+
+
+def possible(num, den):
+    # 間隔 num/den 分鐘是否可行；所有時刻都乘上 den，用整數計算
+    for order in permutations(planes):
+        t = order[0][0] * den
+        for a, b in order[1:]:
+            t = max(t + num, a * den)
+            if t > b * den:
+                break
+        else:
+            return True
+    return False
+
+
+# 以 1/120 分鐘 (半秒) 為單位二分搜，找出最大的可行值
+low, high = 0, 1440 * 120
+while low < high:
+    mid = (low + high + 1) // 2
+    if possible(mid, 120):
+        low = mid
+    else:
+        high = mid - 1
+sec = (low + 1) // 2
+print(f"{sec // 60}:{sec % 60:02d}")
+
+== 範例 1 輸入 ==
+3
+0 4
+2 9
+3 10
+== 範例 1 輸出 ==
+5:00
+
+== 範例 2 輸入 ==
+2
+5 5
+5 5
+== 範例 2 輸出 ==
+0:00

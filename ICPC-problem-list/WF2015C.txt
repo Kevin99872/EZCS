@@ -1,0 +1,84 @@
+ICPC 世界總決賽 WF2015C  外燴設備的搬運
+
+難度：困難
+
+== 題目 ==
+（ICPC 世界總決賽 2015 年 C 題 Catering，題意重新撰寫）
+公司在地點 1，另外有 n 張訂單，依時間先後分別在地點 2、3、...、n+1。公司有 k 組設備，一開始都放在公司。
+每張訂單都要有一組設備送到現場。送到的設備可以來自公司 (之前沒用過的那幾組)，也可以是前面某張訂單用完之後直接搬過來的；時間一定來得及，但不能往回搬去更早的訂單。
+每組設備同一時間只會在一個地點，所以每張訂單用完的設備最多只能再搬去另一張訂單。不必把 k 組都用上。
+已知任兩個地點之間的搬運費用，請求出完成所有訂單的最少總搬運費。最後把設備運回公司的費用不用算。
+
+【輸入格式】
+第一行兩個整數 n、k。
+接下來 n 行，第 i 行有 n-i+1 個整數，其中第 j 個是把設備從地點 i 搬到地點 i+j 的費用。
+
+【輸出格式】
+輸出最少的總搬運費。
+
+【限制】
+1 ≤ n, k ≤ 60；0 ≤ 費用 ≤ 1000000。費用不保證滿足三角不等式。
+
+【範例】
+輸入：
+3 2
+5 9 20
+3 7
+4
+輸出：
+12
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2015-ICPC-World-Finals/problems/C.html
+
+== 參考解法 (Python) ==
+n, k = map(int, input().split())
+k = min(k, n)
+c = [list(map(int, input().split())) for _ in range(n)]
+BAD = 10 ** 12
+# 指派問題：每張訂單 (列) 選一個設備來源 (欄)，來源是 k 組公司設備或更早的訂單
+rows = []
+for j in range(n):
+    rows.append([0] + [c[0][j]] * k + [c[i + 1][j - i - 1] if i < j else BAD for i in range(n)])
+m = k + n
+u, v = [0] * (n + 1), [0] * (m + 1)
+match, way = [0] * (m + 1), [0] * (m + 1)
+for i in range(1, n + 1):
+    match[0], j0 = i, 0
+    low = [float("inf")] * (m + 1)
+    free = set(range(1, m + 1))
+    used = [0]
+    while match[j0]:
+        i0, step, j1 = match[j0], float("inf"), 0
+        row, ui = rows[i0 - 1], u[i0]
+        for j in free:
+            cur = row[j] - ui - v[j]
+            if cur < low[j]:
+                low[j], way[j] = cur, j0
+            if low[j] < step:
+                step, j1 = low[j], j
+        for j in used:
+            u[match[j]] += step
+            v[j] -= step
+        for j in free:
+            low[j] -= step
+        free.discard(j1)
+        used.append(j1)
+        j0 = j1
+    while j0:
+        match[j0] = match[way[j0]]
+        j0 = way[j0]
+print(sum(rows[match[j] - 1][j] for j in range(1, m + 1) if match[j]))
+
+== 範例 1 輸入 ==
+3 2
+5 9 20
+3 7
+4
+== 範例 1 輸出 ==
+12
+
+== 範例 2 輸入 ==
+1 3
+8
+== 範例 2 輸出 ==
+8

@@ -1,0 +1,86 @@
+ICPC 世界總決賽 WF2005H  棋子排成一直線
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 2005 年 H 題 The Great Wall Game，題意重新撰寫）
+n × n 的方格棋盤上有 n 顆棋子，每格最多放一顆。
+每一步可以把任意一顆棋子往上、下、左、右移動一格，目標格必須是空的，也不能離開棋盤。
+請問最少要幾步，才能讓 n 顆棋子剛好佔滿某一整列、某一整行，或兩條主對角線的其中一條？
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n 行，每行兩個整數 r c，表示一顆棋子在第 r 列第 c 行 (從 1 開始編號)。
+
+【輸出格式】
+輸出一個整數，代表最少步數；一開始就排好時為 0。
+
+【限制】
+1 ≤ n ≤ 15；棋子的位置互不相同。
+
+【範例】
+輸入：
+3
+1 1
+2 3
+3 3
+輸出：
+1
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2005-ICPC-World-Finals/problems/H.html
+
+== 參考解法 (Python) ==
+n = int(input())
+stones = [tuple(map(int, input().split())) for _ in range(n)]
+
+
+def match(targets):
+    # 匈牙利演算法：棋子與目標格的最小成本配對
+    INF = 10 ** 9
+    u, v, own = [0] * (n + 1), [0] * (n + 1), [0] * (n + 1)
+    for i in range(1, n + 1):
+        own[0], j0 = i, 0
+        low, prev, used = [INF] * (n + 1), [0] * (n + 1), [False] * (n + 1)
+        while own[j0]:
+            used[j0] = True
+            r, c = stones[own[j0] - 1]
+            delta, j1 = INF, 0
+            for j in range(1, n + 1):
+                if not used[j]:
+                    x, y = targets[j - 1]
+                    cur = abs(r - x) + abs(c - y) - u[own[j0]] - v[j]
+                    if cur < low[j]:
+                        low[j], prev[j] = cur, j0
+                    if low[j] < delta:
+                        delta, j1 = low[j], j
+            for j in range(n + 1):
+                if used[j]:
+                    u[own[j]] += delta
+                    v[j] -= delta
+                else:
+                    low[j] -= delta
+            j0 = j1
+        while j0:
+            own[j0] = own[prev[j0]]
+            j0 = prev[j0]
+    return -v[0]
+
+
+k = range(1, n + 1)
+walls = [[(i, j) for j in k] for i in k] + [[(j, i) for j in k] for i in k]
+walls += [[(i, i) for i in k], [(i, n + 1 - i) for i in k]]
+print(min(match(w) for w in walls))
+
+== 範例 1 輸入 ==
+3
+1 1
+2 3
+3 3
+== 範例 1 輸出 ==
+1
+
+== 範例 2 輸入 ==
+1
+1 1
+== 範例 2 輸出 ==
+0

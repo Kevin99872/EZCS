@@ -1,0 +1,74 @@
+ICPC 世界總決賽 WF2006I  人際網路的最大距離
+
+難度：簡單
+
+== 題目 ==
+（ICPC 世界總決賽 2006 年 I 題 Degrees of Separation，題意重新撰寫）
+一個人際網路有 P 個人與 R 組認識關係，關係是雙向的。
+兩個人的距離定義為：從其中一人沿著認識關係走到另一人，最少要經過幾組關係。
+請找出所有兩人組合中最大的距離；如果有任何兩個人無法連通，就視為網路不連通。
+沒有出現在任何關係裡的人也算在 P 個人之中，他和所有人都不連通。
+
+【輸入格式】
+第一行兩個整數 P、R。
+接下來 R 行，每行兩個不同的名字，以空白分隔，代表這兩個人互相認識。名字由英文字母組成，大小寫視為不同。
+
+【輸出格式】
+輸出一行：最大的距離；如果網路不連通，輸出 DISCONNECTED。
+
+【限制】
+2 ≤ P ≤ 50；1 ≤ R ≤ 1225；名字長度 1 到 7；出現過的不同名字不超過 P 個；同一對人不會重複出現。
+
+【範例】
+輸入：
+5 5
+Amy Ben
+Ben Cindy
+Cindy Dan
+Dan Amy
+Dan Eva
+輸出：
+3
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/2006-ICPC-World-Finals/problems/I.html
+
+== 參考解法 (Python) ==
+from collections import deque
+P, R = map(int, input().split())
+friends = {}
+for _ in range(R):
+    a, b = input().split()
+    friends.setdefault(a, []).append(b)
+    friends.setdefault(b, []).append(a)
+
+longest = 0
+connected = len(friends) == P
+for start in friends:
+    dist = {start: 0}
+    queue = deque([start])
+    while queue:
+        a = queue.popleft()
+        for b in friends[a]:
+            if b not in dist:
+                dist[b] = dist[a] + 1
+                queue.append(b)
+    if len(dist) < P:
+        connected = False
+    longest = max(longest, max(dist.values()))
+print(longest if connected else "DISCONNECTED")
+
+== 範例 1 輸入 ==
+5 5
+Amy Ben
+Ben Cindy
+Cindy Dan
+Dan Amy
+Dan Eva
+== 範例 1 輸出 ==
+3
+
+== 範例 2 輸入 ==
+3 1
+Tom Ann
+== 範例 2 輸出 ==
+DISCONNECTED

@@ -1,0 +1,96 @@
+ICPC 世界總決賽 WF1991D  還原骨牌擺法
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1991 年 D 題 The Domino Effect，題意重新撰寫）
+一套 n 點骨牌包含所有數字對 (a, b)，0 ≤ a ≤ b ≤ n，每種恰好一張。
+把骨牌依 a 由小到大、a 相同時依 b 由小到大排好，從 1 開始編號，例如 n = 6 時 (0,0) 是 1 號、(0,6) 是 7 號、(1,1) 是 8 號、(6,6) 是 28 號。
+
+整套骨牌剛好鋪滿一個 n+1 列、n+2 行的方格，每張橫放或直放，蓋住相鄰的兩格，兩格各顯示骨牌的一個數字 (可以任意旋轉)。
+已知每一格顯示的數字，請找出所有可能的擺法。一種擺法用一張「編號圖」表示，也就是把每格換成蓋住它的骨牌編號。
+請輸出擺法總數，以及字典順序最小的編號圖 (由上到下、由左到右逐格比較，第一個不同的格子編號較小者為小)。
+
+【輸入格式】
+第一行一個整數 n。
+接下來 n+1 行，每行 n+2 個 0 到 n 的整數，為每格顯示的數字。保證至少有一種擺法。
+
+【輸出格式】
+第一行輸出擺法總數。
+接下來 n+1 行，每行 n+2 個整數，以一個空白分隔，為字典順序最小的編號圖。
+
+【限制】
+1 ≤ n ≤ 6。
+
+【範例】
+輸入：
+2
+0 1 1 1
+0 0 2 2
+2 0 1 2
+輸出：
+6
+1 2 4 4
+1 2 5 6
+3 3 5 6
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1991-ICPC-World-Finals/problems/D.html
+
+== 參考解法 (Python) ==
+n = int(input())
+R, C = n + 1, n + 2
+g = [list(map(int, input().split())) for _ in range(R)]
+bone = {}
+for a in range(n + 1):
+    for b in range(a, n + 1):
+        bone[a, b] = bone[b, a] = len(set(bone.values())) + 1
+m = [[0] * C for _ in range(R)]
+used = [False] * (len(bone) + 1)
+count = 0
+best = None
+
+def solve(p):
+    global count, best
+    while p < R * C and m[p // C][p % C]:
+        p += 1
+    if p == R * C:
+        count += 1
+        if best is None or m < best:
+            best = [row[:] for row in m]
+        return
+    y, x = divmod(p, C)
+    # 最前面的空格只能往右或往下配對
+    for v, u in ((y, x + 1), (y + 1, x)):
+        if v < R and u < C and not m[v][u]:
+            k = bone[g[y][x], g[v][u]]
+            if not used[k]:
+                used[k] = True
+                m[y][x] = m[v][u] = k
+                solve(p + 1)
+                m[y][x] = m[v][u] = 0
+                used[k] = False
+
+solve(0)
+print(count)
+for row in best:
+    print(*row)
+
+== 範例 1 輸入 ==
+2
+0 1 1 1
+0 0 2 2
+2 0 1 2
+== 範例 1 輸出 ==
+6
+1 2 4 4
+1 2 5 6
+3 3 5 6
+
+== 範例 2 輸入 ==
+1
+0 0 1
+0 1 1
+== 範例 2 輸出 ==
+3
+1 1 3
+2 2 3

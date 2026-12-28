@@ -1,0 +1,96 @@
+ICPC 世界總決賽 WF1992A  試算表求值
+
+難度：中等
+
+== 題目 ==
+（ICPC 世界總決賽 1992 年 A 題 Spreadsheet Calculator，題意重新撰寫）
+試算表有 R 列、C 行。列由上到下用大寫字母 A、B、C…… 表示，行由左到右用數字 0、1、2…… 表示，例如 B0 是第二列第一行的儲存格。
+每個儲存格的內容是下列其中一種：
+- 一個整數，可能帶負號。
+- 一個算式：由儲存格名稱或不帶正負號的整數組成，彼此以 + 或 - 連接，第一項一定是儲存格名稱。算式也可以只有一個儲存格名稱。
+
+請算出每個儲存格的值。如果有儲存格直接或間接參照到自己，它就無法求值；參照到無法求值的儲存格的算式，也同樣無法求值。
+
+【輸入格式】
+第一行兩個整數 R、C。
+接下來 R×C 行，由上到下、同一列由左到右，每行是一個儲存格的內容，中間沒有空白。算式只會參照試算表範圍內的儲存格。
+
+【輸出格式】
+如果全部都能求值，輸出 R 行，每行 C 個整數，以一個空白分隔。
+否則只輸出無法求值的儲存格，依輸入順序每行一個，格式為「名稱: 原本的內容」，冒號後面有一個空白。
+
+【限制】
+1 ≤ R ≤ 20；1 ≤ C ≤ 10；每個儲存格的內容最多 75 個字元；所有數字與儲存格的值，絕對值都小於 10000。
+
+【範例】
+輸入：
+2 3
+-4
+B2-A0
+A1+10-B1
+7
+B0+B0
+B0-2
+輸出：
+-4 9 5
+7 14 5
+
+原題參考：https://icpcarchive.github.io/ICPC-World-Finals/1992-ICPC-World-Finals/problems/A.html
+
+== 參考解法 (Python) ==
+import re
+
+R, C = map(int, input().split())
+names = [chr(65 + i) + str(j) for i in range(R) for j in range(C)]
+text = {k: input().strip() for k in names}
+terms = {k: re.findall(r"([+-]?)([A-Z]?[0-9]+)", text[k]) for k in names}
+need = {k: 0 for k in names}
+users = {k: [] for k in names}
+for k in names:
+    for sign, x in terms[k]:
+        if x[0].isalpha():
+            need[k] += 1
+            users[x].append(k)
+value = {}
+todo = [k for k in names if need[k] == 0]
+while todo:
+    k = todo.pop()
+    total = 0
+    for sign, x in terms[k]:
+        v = value[x] if x[0].isalpha() else int(x)
+        total += -v if sign == "-" else v
+    value[k] = total
+    for u in users[k]:
+        need[u] -= 1
+        if need[u] == 0:
+            todo.append(u)
+if len(value) == len(names):
+    for i in range(R):
+        print(*(value[k] for k in names[i * C:i * C + C]))
+else:
+    for k in names:
+        if k not in value:
+            print(f"{k}: {text[k]}")
+
+== 範例 1 輸入 ==
+2 3
+-4
+B2-A0
+A1+10-B1
+7
+B0+B0
+B0-2
+== 範例 1 輸出 ==
+-4 9 5
+7 14 5
+
+== 範例 2 輸入 ==
+2 2
+B1+1
+A0-3
+12
+A0+B0
+== 範例 2 輸出 ==
+A0: B1+1
+A1: A0-3
+B1: A0+B0
