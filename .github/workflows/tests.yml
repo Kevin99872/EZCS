@@ -46,6 +46,11 @@ jobs:
           PYTHONUTF8: '1'
         run: python -m unittest discover -s scripts/package -p "test_*.py" -v
 
+      - name: Language setup script checks
+        env:
+          PYTHONUTF8: '1'
+        run: python -m unittest discover -s scripts/setup -p "test_*.py" -v
+
       # 執行 desktop/ 底下所有 *Tests 專案；一個失敗仍會跑完其他的，一個都找不到則視為錯誤
       - name: Test
         shell: bash

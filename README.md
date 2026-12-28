@@ -112,13 +112,25 @@ Easiest: copy a CSV link below and paste it into the **Import** page's URL box (
 
 ## Quick Start
 
+### System requirements (Windows)
+
+| Item | Minimum |
+| --- | --- |
+| OS | Windows 10 22H2 (build 19045) or Windows 11, 64-bit (x64) |
+| CPU | 64-bit, dual-core |
+| Memory | 4 GB |
+| Disk space | About 200 MB, plus about 1 GB if you install the C/C++ compiler (2.5 GB free during its installation) |
+| Graphics | No dedicated GPU needed |
+
+Earlier Windows 10 builds may work but are not supported. Windows 7, Windows 8.1 and 32-bit Windows are not supported. Local AI models need extra memory and disk space, depending on the model.
+
 ### Install (recommended)
 
 Download the installer for your OS from the **[Releases](../../releases)** page (current version: **v2.1.0**). Builds are self-contained — no .NET install needed.
 
 | OS | File | Install |
 | --- | --- | --- |
-| Windows 10/11 (x64) | `EZCS-<version>-windows-x64.msi` | Double-click and follow the wizard (per-user install, no admin rights needed). A portable `.zip` is also provided. |
+| Windows 10 22H2 / 11 (x64) | `EZCS-<version>-windows-x64.msi` | Double-click and follow the wizard (per-user install, no admin rights needed). A portable `.zip` is also provided. |
 | Debian / Ubuntu (x64) | `ezcs_<version>_amd64.deb` | `sudo apt install ./ezcs_<version>_amd64.deb` |
 | Other Linux (x64) | `EZCS-<version>-linux-x64.tar.gz` | Extract, then run `./install.sh` (installs to `~/.local`; run with `sudo` for all users). |
 | macOS (Apple Silicon / Intel) | `EZCS-<version>-macos-arm64.dmg` / `-x64.dmg` | Open the `.dmg` and drag the app to Applications. The app is not notarized: open it once (macOS blocks it), then go to **System Settings → Privacy & Security** and click **Open Anyway**. |
@@ -139,9 +151,25 @@ Go to **Settings → Data Management → Runtime Environment** and set the paths
 | C++ | `g++` | Required for C++ questions. On Windows, **Auto Install** downloads and installs the compiler (WinLibs GCC) for you. |
 | .NET | `dotnet` | Required for C# questions |
 | Java | `java` | Required for Java questions (Java 11 or later) |
-| C / JavaScript / Go / Rust / Ruby / PHP | `gcc` / `node` / `go` / `rustc` / `ruby` / `php` | Install the toolchain yourself; set the path under **Other languages** in the same section if it is not on PATH |
+| C / JavaScript / Go / Rust / Ruby / PHP | `gcc` / `node` / `go` / `rustc` / `ruby` / `php` | Use the one-click script below or install them yourself; set the path under **Other languages** in the same section if it is not on PATH |
 
 **Auto Install** next to Python, C++, .NET and Java (or **Auto Setup All**) first looks for an existing installation, then installs through winget (Windows), Homebrew (macOS) or apt (Debian / Ubuntu).
+
+### Install every language at once
+
+The scripts in [`scripts/setup`](scripts/setup) install whatever is missing among Python, C, C++, C#, Java, JavaScript, Go, Rust, Ruby and PHP, then compile and run a small program in each to confirm it works. [Download the repository](https://github.com/Kevin99872/EZCS/archive/refs/heads/main.zip), extract it, then:
+
+- **Windows:** double-click `scripts\setup\install-languages.cmd`. It uses winget, plus the same WinLibs GCC download as the app.
+- **Linux (apt / dnf / pacman) and macOS (Homebrew):** run `bash scripts/setup/install-languages.sh`.
+
+Both list what they will do and ask before installing. Restart EZCS afterwards.
+
+| Purpose | Windows | Linux / macOS |
+| --- | --- | --- |
+| Check only | `-Check` | `--check` |
+| Show the plan without installing | `-DryRun` | `--dry-run` |
+| Selected languages only | `-Only go,rust` | `--only go,rust` |
+| Skip the question | `-Yes` | `--yes` |
 
 ### (Optional) Enable the AI tutor
 

@@ -38,7 +38,8 @@ internal static class RuntimeProbe
     {
         try
         {
-            using var p = Process.Start(new ProcessStartInfo(exe, "--version")
+            // Go 沒有 --version，會以錯誤結束，要用 go version
+            using var p = Process.Start(new ProcessStartInfo(exe, exe == "go" ? "version" : "--version")
             {
                 RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true
             })!;

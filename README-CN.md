@@ -112,13 +112,25 @@
 
 ## 快速開始
 
+### 系統需求（Windows）
+
+| 項目 | 最低需求 |
+| --- | --- |
+| 作業系統 | Windows 10 22H2（組建 19045）或 Windows 11，64 位元 (x64) |
+| 處理器 | 64 位元雙核心 |
+| 記憶體 | 4 GB |
+| 磁碟空間 | 約 200 MB；安裝 C/C++ 編譯器需再加約 1 GB（安裝過程需要 2.5 GB 可用空間） |
+| 顯示卡 | 不需要獨立顯示卡 |
+
+較舊的 Windows 10 版本或許可以執行，但不在支援範圍。不支援 Windows 7、Windows 8.1 與 32 位元 Windows。使用本機 AI 需要更多記憶體與磁碟空間，用量依模型而定。
+
 ### 安裝（推薦）
 
 到 **[Releases](../../releases)** 頁面下載對應系統的安裝檔（目前版本：**v2.1.0**）。安裝檔已內含執行環境，不需另外安裝 .NET。
 
 | 系統 | 檔案 | 安裝方式 |
 | --- | --- | --- |
-| Windows 10/11 (x64) | `EZCS-<版本>-windows-x64.msi` | 雙擊後依精靈操作 (每位使用者安裝，不需要系統管理員權限)。另提供免安裝的 `.zip`。 |
+| Windows 10 22H2 / 11 (x64) | `EZCS-<版本>-windows-x64.msi` | 雙擊後依精靈操作 (每位使用者安裝，不需要系統管理員權限)。另提供免安裝的 `.zip`。 |
 | Debian / Ubuntu (x64) | `ezcs_<版本>_amd64.deb` | `sudo apt install ./ezcs_<版本>_amd64.deb` |
 | 其他 Linux (x64) | `EZCS-<版本>-linux-x64.tar.gz` | 解壓縮後執行 `./install.sh` (安裝到 `~/.local`；用 `sudo` 執行則安裝給所有使用者)。 |
 | macOS (Apple Silicon / Intel) | `EZCS-<版本>-macos-arm64.dmg` / `-x64.dmg` | 開啟 `.dmg` 並把 App 拖到「應用程式」。App 未經 Apple 公證：先開啟一次 (會被 macOS 擋下)，再到 **系統設定 → 隱私權與安全性** 按 **強制打開**。 |
@@ -139,9 +151,25 @@
 | C++ | `g++` | C++ 題目所需。Windows 按 **自動安裝** 會自動下載並安裝編譯器 (WinLibs GCC) |
 | .NET | `dotnet` | C# 題目所需 |
 | Java | `java` | Java 題目所需（Java 11 以上） |
-| C / JavaScript / Go / Rust / Ruby / PHP | `gcc` / `node` / `go` / `rustc` / `ruby` / `php` | 需自行安裝；不在 PATH 時，到同一區塊的 **其他語言** 填入路徑 |
+| C / JavaScript / Go / Rust / Ruby / PHP | `gcc` / `node` / `go` / `rustc` / `ruby` / `php` | 可用下方的一鍵腳本安裝，或自行安裝；不在 PATH 時，到同一區塊的 **其他語言** 填入路徑 |
 
 Python、C++、.NET、Java 旁的 **自動安裝** (或 **全部自動配置**) 會先偵測已安裝的環境，找不到才透過 winget (Windows)、Homebrew (macOS) 或 apt (Debian / Ubuntu) 安裝。
+
+### 一鍵安裝所有語言
+
+[`scripts/setup`](scripts/setup) 內的腳本會補齊 Python、C、C++、C#、Java、JavaScript、Go、Rust、Ruby、PHP 中缺少的語言，並各編譯執行一個小程式確認可用。先[下載專案](https://github.com/Kevin99872/EZCS/archive/refs/heads/main.zip)並解壓縮，然後：
+
+- **Windows：** 雙擊 `scripts\setup\install-languages.cmd`。使用 winget，C/C++ 則下載與程式內建相同的 WinLibs GCC。
+- **Linux (apt / dnf / pacman) 與 macOS (Homebrew)：** 執行 `bash scripts/setup/install-languages.sh`。
+
+兩者都會先列出要做的事，詢問後才安裝。完成後請重新啟動 EZCS。
+
+| 用途 | Windows | Linux / macOS |
+| --- | --- | --- |
+| 只檢查 | `-Check` | `--check` |
+| 列出計畫但不安裝 | `-DryRun` | `--dry-run` |
+| 只處理指定語言 | `-Only go,rust` | `--only go,rust` |
+| 不詢問 | `-Yes` | `--yes` |
 
 ### （選用）啟用 AI 助教
 
