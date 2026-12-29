@@ -72,6 +72,35 @@ public class LocalizationService : INotifyPropertyChanged
         ["NavImport"] = ("匯入", "Import"),
         ["NavStyle"] = ("樣式", "Style"),
 
+        // 面板版面 (拖拉、收合、還原)
+        ["LayoutMenu"] = ("版面", "Layout"),
+        ["LayoutResetAll"] = ("還原所有頁面與側欄的版面", "Reset all pages and the sidebar"),
+        ["DockReset"] = ("還原此頁的預設版面", "Reset this page's layout"),
+        ["DockTabTip"] = ("拖拉可移動面板；按右鍵看更多選項", "Drag to move this panel. Right-click for more options."),
+        ["DockClose"] = ("關閉面板", "Close panel"),
+        ["DockCollapse"] = ("收合", "Collapse"),
+        ["DockExpand"] = ("展開", "Expand"),
+        ["DockSplitter"] = ("調整面板大小", "Resize panels"),
+        ["DockAllClosed"] = ("所有面板都已關閉", "All panels are closed"),
+        ["DockMoveTo"] = ("移到版面邊緣", "Move to edge"),
+        ["DockLeft"] = ("左側", "Left"),
+        ["DockRight"] = ("右側", "Right"),
+        ["DockTop"] = ("上方", "Top"),
+        ["DockBottom"] = ("下方", "Bottom"),
+        ["DockMergeWith"] = ("合併成分頁", "Merge as a tab with"),
+        ["DockSwapWith"] = ("互換位置", "Swap with"),
+        ["DockGhostFmt"] = ("{0}", "{0}"),
+        ["DockGhostMergeFmt"] = ("{0}：合併成分頁（按住 Shift 互換位置）", "{0}: merge as a tab (hold Shift to swap)"),
+        ["DockGhostSwapFmt"] = ("{0}：互換位置", "{0}: swap places"),
+        ["SidebarDragTip"] = ("拖拉可把側欄移到另一側", "Drag to move the sidebar to the other side"),
+        ["SidebarToLeft"] = ("側欄移到左側", "Move sidebar to the left"),
+        ["SidebarToRight"] = ("側欄移到右側", "Move sidebar to the right"),
+        ["SidebarCollapse"] = ("收合側欄", "Collapse sidebar"),
+        ["SidebarExpand"] = ("展開側欄", "Expand sidebar"),
+        ["PaneProblemList"] = ("題目列表", "Problems"),
+        ["PaneFontEffects"] = ("字體與效果", "Font & Effects"),
+        ["PaneDescription"] = ("題目敘述", "Description"),
+
         // 共用
         ["Home"] = ("首頁", "Home"),
         ["Edit"] = ("修改", "Edit"),
@@ -463,7 +492,7 @@ public class LocalizationService : INotifyPropertyChanged
 
         // 練習頁
         ["ProblemCountFmt"] = ("共 {0} 題", "{0} problems"),
-        ["SelectProblemHint"] = ("從左側選擇題目開始練習", "Pick a problem on the left to start practicing"),
+        ["SelectProblemHint"] = ("從題目列表選擇題目開始練習", "Pick a problem from the list to start practicing"),
         ["SearchPlaceholder"] = ("搜尋題號或標題", "Search code or title"),
 
         // 考試結算頁

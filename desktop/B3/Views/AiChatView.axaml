@@ -40,127 +40,110 @@
         </Style>
     </UserControl.Styles>
 
-    <Border Classes="panel" Padding="0" ClipToBounds="True">
-        <Grid RowDefinitions="Auto,*,Auto,Auto">
-            <!-- 標題列：名稱、目前模型、討論對象、清除 -->
-            <Border Grid.Row="0" Padding="16,12" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <StackPanel Spacing="3">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="{loc:Loc AiAssistant}" Classes="section-title"/>
-                            <Border Classes="tag accent" IsVisible="{Binding ContextText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                <TextBlock Text="{Binding ContextText}"/>
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
+        <!-- 目前使用的模型；標題、討論對象與清除按鈕在面板標題列 (見 ExamResultView) -->
+        <TextBlock Classes="muted" FontSize="11" Margin="14,0,14,4" TextTrimming="CharacterEllipsis" Text="{Binding ProviderLabel}"
+                   ToolTip.Tip="{loc:Loc ChatModelHint}"/>
+
+        <!-- 訊息區 -->
+        <Panel Grid.Row="1">
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Messages}" Margin="14,14,6,6">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="12"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChatMessageItem">
+                            <Border Classes="bubble" Classes.user="{Binding IsUser}" Classes.assistant="{Binding IsAssistant}" Classes.error="{Binding IsError}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Classes="muted" Text="{loc:Loc ChatThinking}" IsVisible="{Binding IsWaiting}"/>
+
+                                    <ItemsControl ItemsSource="{Binding Segments}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="8"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.DataTemplates>
+                                            <DataTemplate DataType="vm:TextSegment">
+                                                <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="22"/>
+                                            </DataTemplate>
+                                            <DataTemplate DataType="vm:CodeSegment">
+                                                <Border Classes="code-well">
+                                                    <StackPanel>
+                                                        <Border Background="#131A24" BorderBrush="#24334B" BorderThickness="0,0,0,1" Padding="10,3,4,3">
+                                                            <Grid ColumnDefinitions="*,Auto">
+                                                                <TextBlock Text="{Binding Header}" Classes="muted" FontSize="11" VerticalAlignment="Center"/>
+                                                                <Button Grid.Column="1" Content="{loc:Loc ChatCopy}" Classes="ghost" Foreground="#D4D9E1" FontSize="11" Padding="8,2"
+                                                                        BorderThickness="0" Tag="{Binding Code}" Click="OnCopyCodeClicked"/>
+                                                            </Grid>
+                                                        </Border>
+                                                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                                            <SelectableTextBlock Classes="mono" Text="{Binding Code}" Foreground="#D4D9E1" LineHeight="20" Margin="10,8"/>
+                                                        </ScrollViewer>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.DataTemplates>
+                                    </ItemsControl>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="muted" FontSize="10" Text="{Binding TimeText}" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="1" Content="{loc:Loc ChatRetry}" Classes="ghost" FontSize="11" Padding="10,2"
+                                                IsVisible="{Binding IsError}"
+                                                Command="{Binding $parent[ItemsControl].((vm:AiChatViewModel)DataContext).RetryCommand}"/>
+                                    </Grid>
+                                </StackPanel>
                             </Border>
-                        </StackPanel>
-                        <TextBlock Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" Text="{Binding ProviderLabel}"
-                                   ToolTip.Tip="{loc:Loc ChatModelHint}"/>
-                    </StackPanel>
-                    <Button Grid.Column="1" Classes="icon" VerticalAlignment="Center" Command="{Binding ClearCommand}" ToolTip.Tip="{loc:Loc ChatClear}">
-                        <Path Data="M6 2h4l1 1h3v2H2V3h3l1-1zM3 6h10l-1 8H4L3 6z"/>
-                    </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- 空狀態 -->
+            <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="28,0" IsHitTestVisible="False">
+                <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource IconBgBrush}" HorizontalAlignment="Center">
+                    <Path Data="M2 3h12v8H7l-3 3v-3H2z" Width="22" Height="22" Stretch="Uniform" Fill="{DynamicResource PrimaryBrush}"/>
+                </Border>
+                <TextBlock Text="{loc:Loc ChatEmptyTitle}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                <TextBlock Text="{loc:Loc ChatEmptyDesc}" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" FontSize="12"/>
+            </StackPanel>
+        </Panel>
+
+        <!-- 快速提問 -->
+        <ItemsControl Grid.Row="2" ItemsSource="{Binding QuickPrompts}" Margin="12,6,12,0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <Button Content="{Binding}" Classes="ghost" FontSize="12" Padding="10,4" Margin="0,0,6,6" CornerRadius="14"
+                            Command="{Binding $parent[ItemsControl].((vm:AiChatViewModel)DataContext).SendQuickCommand}"
+                            CommandParameter="{Binding}"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- 輸入列 -->
+        <Border Grid.Row="3" Padding="12,6,12,12">
+            <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox x:Name="Composer" Text="{Binding Input}" AcceptsReturn="True" TextWrapping="Wrap"
+                             MinHeight="42" MaxHeight="130" PlaceholderText="{loc:Loc ChatPlaceholder}"
+                             VerticalContentAlignment="Center"/>
+                    <Button Grid.Column="1" Content="{loc:Loc ChatSend}" Classes="primary" Height="42" MinWidth="64" VerticalAlignment="Bottom"
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            Command="{Binding SendCommand}" IsVisible="{Binding IsIdle}"/>
+                    <Button Grid.Column="1" Content="{loc:Loc ChatStop}" Classes="danger" Height="42" MinWidth="64" VerticalAlignment="Bottom"
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            Command="{Binding StopCommand}" IsVisible="{Binding IsBusy}"/>
                 </Grid>
-            </Border>
-
-            <!-- 訊息區 -->
-            <Panel Grid.Row="1">
-                <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Messages}" Margin="14,14,6,6">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Spacing="12"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ChatMessageItem">
-                                <Border Classes="bubble" Classes.user="{Binding IsUser}" Classes.assistant="{Binding IsAssistant}" Classes.error="{Binding IsError}">
-                                    <StackPanel Spacing="8">
-                                        <TextBlock Classes="muted" Text="{loc:Loc ChatThinking}" IsVisible="{Binding IsWaiting}"/>
-
-                                        <ItemsControl ItemsSource="{Binding Segments}">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <StackPanel Spacing="8"/>
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.DataTemplates>
-                                                <DataTemplate DataType="vm:TextSegment">
-                                                    <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="22"/>
-                                                </DataTemplate>
-                                                <DataTemplate DataType="vm:CodeSegment">
-                                                    <Border Classes="code-well">
-                                                        <StackPanel>
-                                                            <Border Background="#131A24" BorderBrush="#24334B" BorderThickness="0,0,0,1" Padding="10,3,4,3">
-                                                                <Grid ColumnDefinitions="*,Auto">
-                                                                    <TextBlock Text="{Binding Header}" Classes="muted" FontSize="11" VerticalAlignment="Center"/>
-                                                                    <Button Grid.Column="1" Content="{loc:Loc ChatCopy}" Classes="ghost" Foreground="#D4D9E1" FontSize="11" Padding="8,2"
-                                                                            BorderThickness="0" Tag="{Binding Code}" Click="OnCopyCodeClicked"/>
-                                                                </Grid>
-                                                            </Border>
-                                                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                                                                <SelectableTextBlock Classes="mono" Text="{Binding Code}" Foreground="#D4D9E1" LineHeight="20" Margin="10,8"/>
-                                                            </ScrollViewer>
-                                                        </StackPanel>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsControl.DataTemplates>
-                                        </ItemsControl>
-
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <TextBlock Classes="muted" FontSize="10" Text="{Binding TimeText}" VerticalAlignment="Center"/>
-                                            <Button Grid.Column="1" Content="{loc:Loc ChatRetry}" Classes="ghost" FontSize="11" Padding="10,2"
-                                                    IsVisible="{Binding IsError}"
-                                                    Command="{Binding $parent[ItemsControl].((vm:AiChatViewModel)DataContext).RetryCommand}"/>
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-
-                <!-- 空狀態 -->
-                <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="28,0" IsHitTestVisible="False">
-                    <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource IconBgBrush}" HorizontalAlignment="Center">
-                        <Path Data="M2 3h12v8H7l-3 3v-3H2z" Width="22" Height="22" Stretch="Uniform" Fill="{DynamicResource PrimaryBrush}"/>
-                    </Border>
-                    <TextBlock Text="{loc:Loc ChatEmptyTitle}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                    <TextBlock Text="{loc:Loc ChatEmptyDesc}" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" FontSize="12"/>
-                </StackPanel>
-            </Panel>
-
-            <!-- 快速提問 -->
-            <ItemsControl Grid.Row="2" ItemsSource="{Binding QuickPrompts}" Margin="12,6,12,0">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                        <Button Content="{Binding}" Classes="ghost" FontSize="12" Padding="10,4" Margin="0,0,6,6" CornerRadius="14"
-                                Command="{Binding $parent[ItemsControl].((vm:AiChatViewModel)DataContext).SendQuickCommand}"
-                                CommandParameter="{Binding}"/>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
-            <!-- 輸入列 -->
-            <Border Grid.Row="3" Padding="12,6,12,12">
-                <StackPanel Spacing="4">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <TextBox x:Name="Composer" Text="{Binding Input}" AcceptsReturn="True" TextWrapping="Wrap"
-                                 MinHeight="42" MaxHeight="130" PlaceholderText="{loc:Loc ChatPlaceholder}"
-                                 VerticalContentAlignment="Center"/>
-                        <Button Grid.Column="1" Content="{loc:Loc ChatSend}" Classes="primary" Height="42" MinWidth="64" VerticalAlignment="Bottom"
-                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                Command="{Binding SendCommand}" IsVisible="{Binding IsIdle}"/>
-                        <Button Grid.Column="1" Content="{loc:Loc ChatStop}" Classes="danger" Height="42" MinWidth="64" VerticalAlignment="Bottom"
-                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                Command="{Binding StopCommand}" IsVisible="{Binding IsBusy}"/>
-                    </Grid>
-                    <TextBlock Text="{loc:Loc ChatKeyHint}" Classes="muted" FontSize="10"/>
-                </StackPanel>
-            </Border>
-        </Grid>
-    </Border>
+                <TextBlock Text="{loc:Loc ChatKeyHint}" Classes="muted" FontSize="10"/>
+            </StackPanel>
+        </Border>
+    </Grid>
 </UserControl>

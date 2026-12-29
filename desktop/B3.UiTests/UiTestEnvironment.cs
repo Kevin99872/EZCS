@@ -12,6 +12,8 @@ internal static class UiTestEnvironment
 
     public static string SettingsFile => Path.Combine(DataDir, "settings.json");
 
+    public static string LayoutFile => Path.Combine(DataDir, "layout.json");
+
     [ModuleInitializer]
     internal static void Init()
     {

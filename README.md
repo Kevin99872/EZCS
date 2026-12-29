@@ -83,6 +83,7 @@ Dark, light, follow-system, and frosted-glass themes, with font settings and a l
 - **Flexible import** — Add questions one at a time or bulk-import from `CSV` / `XLS` / `XLSX`, including multiple test cases per question.
 - **Large question banks** — 1,307 problems in 14 downloadable banks, 500 of them CPE. The app itself starts empty; import the banks you want.
 - **Themes & languages** — Multiple themes, with a Traditional Chinese or English interface.
+- **Adjustable layout** — Drag panels to rearrange, resize or stack them as tabs; the layout and window position are remembered.
 
 ---
 
@@ -212,6 +213,20 @@ The version number lives in one place: `<Version>` in `desktop/B3/B3.csproj`. Th
 | Spreadsheet import | NPOI |
 | AI backend | Ollama / OpenAI / Claude / OpenAI-compatible APIs / local Transformers |
 | Code judging | External Python / g++ / gcc / dotnet / Java / Node.js / Go / Rust / Ruby / PHP processes |
+
+---
+
+## Adjusting the Layout
+
+The **Problems**, **Exam**, **Results** and **Style** pages are made of panels you can rearrange:
+
+- **Move** — Drag a panel title to the top, bottom, left or right of another panel, or onto its title bar to stack them as tabs. A highlight shows where it will land; hold `Shift` to swap the two panels, press `Esc` to cancel.
+- **Resize** — Drag the gap between panels. Double-click it to split the space evenly.
+- **Collapse or close** — Use the arrow or `×` in the title bar. Reopen closed panels from **Layout** in the sidebar.
+- **Sidebar** — Drag its top area to the other side of the window, or drag its edge to change the width.
+- **Reset** — **Layout** can restore the current page or every page to the default.
+
+Panel layout, sidebar, and window size and position are restored the next time you open the app. They are stored in `layout.json`, next to the settings file.
 
 ---
 

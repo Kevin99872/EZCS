@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:B3.ViewModels"
              xmlns:views="using:B3.Views"
+             xmlns:dock="using:B3.Docking"
              xmlns:conv="using:B3.Converters"
              xmlns:loc="using:B3.Localization"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
@@ -35,28 +36,27 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid ColumnDefinitions="340,12,*" Margin="4">
-        <!-- 左側: 上方篩選、下方題目列表 -->
-        <Grid Grid.Column="0" RowDefinitions="Auto,*" RowSpacing="12">
-            <Border Classes="panel" Grid.Row="0">
-                <StackPanel Spacing="10">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Classes="section-title" Text="{loc:Loc Filter}"/>
-                        <TextBlock Grid.Column="1" Classes="muted" FontSize="12" VerticalAlignment="Center"
-                                   Text="{Binding Problems.Count, Converter={StaticResource LocFmt}, ConverterParameter=ProblemCountFmt}"/>
-                    </Grid>
-
+    <Panel>
+    <!-- 面板可自由拖拉、合併、收合；還沒選題目時只顯示題目列表與提示 -->
+    <dock:DockHost LayoutKey="practice" DefaultLayout="h(33:list,67:v(2:problem,3:v(5:h(4:files,8:editor),3:output)))">
+        <dock:DockPane Id="list" Title="{loc:Loc PaneProblemList}" MinPaneWidth="290" MinPaneHeight="220" Padding="12,0,8,8">
+            <dock:DockPane.Actions>
+                <TextBlock Classes="muted" FontSize="12" VerticalAlignment="Center"
+                           Text="{Binding Problems.Count, Converter={StaticResource LocFmt}, ConverterParameter=ProblemCountFmt}"/>
+            </dock:DockPane.Actions>
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <StackPanel Spacing="10" Margin="0,0,4,0">
                     <TextBox Text="{Binding SearchKeyword}" PlaceholderText="{loc:Loc SearchPlaceholder}"/>
 
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                         <StackPanel Spacing="4">
                             <TextBlock Classes="muted" FontSize="12" Text="{loc:Loc ExamType}"/>
-                            <ComboBox ItemsSource="{Binding ExamTypeOptions}" SelectedItem="{Binding SelectedExamType}" HorizontalAlignment="Stretch" ItemTemplate="{StaticResource OptionTemplate}"/>
+                            <ComboBox ItemsSource="{Binding ExamTypeOptions}" SelectedItem="{Binding SelectedExamType}" HorizontalAlignment="Stretch" Padding="8,5,0,7" ItemTemplate="{StaticResource OptionTemplate}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Spacing="4">
                             <TextBlock Classes="muted" FontSize="12" Text="{loc:Loc Difficulty}"/>
-                            <ComboBox SelectedItem="{Binding SelectedDifficulty}" HorizontalAlignment="Stretch" ItemTemplate="{StaticResource OptionTemplate}">
+                            <ComboBox SelectedItem="{Binding SelectedDifficulty}" HorizontalAlignment="Stretch" Padding="8,5,0,7" ItemTemplate="{StaticResource OptionTemplate}">
                                 <x:String>All</x:String>
                                 <x:String>簡單</x:String>
                                 <x:String>中等</x:String>
@@ -66,7 +66,7 @@
 
                         <StackPanel Grid.Column="2" Spacing="4">
                             <TextBlock Classes="muted" FontSize="12" Text="{loc:Loc Status}"/>
-                            <ComboBox SelectedItem="{Binding SelectedStatus}" HorizontalAlignment="Stretch" ItemTemplate="{StaticResource OptionTemplate}">
+                            <ComboBox SelectedItem="{Binding SelectedStatus}" HorizontalAlignment="Stretch" Padding="8,5,0,7" ItemTemplate="{StaticResource OptionTemplate}">
                                 <x:String>All</x:String>
                                 <x:String>Active</x:String>
                                 <x:String>Draft</x:String>
@@ -74,10 +74,8 @@
                         </StackPanel>
                     </Grid>
                 </StackPanel>
-            </Border>
 
-            <Border Classes="panel" Padding="8" Grid.Row="1">
-                <ListBox Classes="problem-list" ItemsSource="{Binding Problems}" SelectedItem="{Binding SelectedProblem}"
+                <ListBox Grid.Row="1" Classes="problem-list" ItemsSource="{Binding Problems}" SelectedItem="{Binding SelectedProblem}"
                          Margin="0" Padding="0" Background="Transparent" BorderThickness="0">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -98,25 +96,21 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
-            </Border>
-        </Grid>
+            </Grid>
+        </dock:DockPane>
 
-        <!-- 右側: 未選題時的提示 -->
-        <Border Grid.Column="2" Classes="panel"
-                IsVisible="{Binding SelectedProblem, Converter={x:Static ObjectConverters.IsNull}}">
-            <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="{loc:Loc SelectProblemHint}" Classes="muted" FontSize="16" TextWrapping="Wrap"
-                           IsVisible="{Binding !HasNoProblems}"/>
-                <TextBlock Text="{loc:Loc NoProblemsHint}" Classes="muted" FontSize="16" TextWrapping="Wrap"
-                           IsVisible="{Binding HasNoProblems}"/>
-            </Panel>
-        </Border>
+        <dock:DockPane Id="problem" Title="{loc:Loc PaneDescription}" MinPaneWidth="200">
+            <Panel>
+                <Panel HorizontalAlignment="Center" VerticalAlignment="Center"
+                       IsVisible="{Binding SelectedProblem, Converter={x:Static ObjectConverters.IsNull}}">
+                    <TextBlock Text="{loc:Loc SelectProblemHint}" Classes="muted" FontSize="16" TextWrapping="Wrap"
+                               IsVisible="{Binding !HasNoProblems}"/>
+                    <TextBlock Text="{loc:Loc NoProblemsHint}" Classes="muted" FontSize="16" TextWrapping="Wrap"
+                               IsVisible="{Binding HasNoProblems}"/>
+                </Panel>
 
-        <!-- 右側: 上方題目敘述、中間 Code Space、下方執行結果 (分隔線可拖曳) -->
-        <Grid Grid.Column="2" RowDefinitions="2*,12,3*"
-              IsVisible="{Binding SelectedProblem, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <Border Classes="panel" Grid.Row="0">
-                <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                <Grid RowDefinitions="Auto,*" RowSpacing="12"
+                      IsVisible="{Binding SelectedProblem, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <StackPanel Spacing="8">
                         <TextBlock FontSize="18" FontWeight="Bold" Text="{Binding SelectedProblem.Title}" TextWrapping="Wrap"/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -159,43 +153,46 @@
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
+            </Panel>
+        </dock:DockPane>
+
+        <dock:DockPane Id="files" Title="{loc:Loc FileMenu}" MinPaneWidth="200" Padding="8,0,8,8"
+                       IsAvailable="{Binding SelectedProblem, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <dock:DockPane.Actions>
+                <views:FileToolsView DataContext="{Binding Workspace}"/>
+            </dock:DockPane.Actions>
+            <views:FileListView DataContext="{Binding Workspace}"/>
+        </dock:DockPane>
+
+        <dock:DockPane Id="editor" Title="Code Space" MinPaneWidth="280" MinPaneHeight="140"
+                       IsAvailable="{Binding SelectedProblem, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <dock:DockPane.Actions>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ComboBox Width="100" Height="30" MinHeight="30" Padding="10,0,0,0" ItemsSource="{Binding AvailableLanguages}" SelectedItem="{Binding SelectedLanguage}"
+                              VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+                    <Button Content="{loc:Loc RunCode}" Classes="primary" Height="30" Padding="12,0" Command="{Binding CompileCommand}"
+                            IsEnabled="{Binding !IsRunning}" VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+                </StackPanel>
+            </dock:DockPane.Actions>
+            <views:CodeWorkspaceView DataContext="{Binding Workspace}"/>
+        </dock:DockPane>
+
+        <!-- 執行結果 (input.txt 的內容會作為標準輸入) -->
+        <dock:DockPane Id="output" Title="{loc:Loc ExecResult}" MinPaneWidth="200"
+                       IsAvailable="{Binding SelectedProblem, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <dock:DockPane.Actions>
+                <TextBlock Classes="muted" Text="{Binding EditorStatusText}" FontSize="12"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </dock:DockPane.Actions>
+            <Border Classes="code-well">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <SelectableTextBlock Classes="mono" Text="{Binding CompilerOutput}" Foreground="#D4D9E1"
+                                         TextWrapping="Wrap" LineHeight="20" Margin="12,10"/>
+                </ScrollViewer>
             </Border>
+        </dock:DockPane>
+    </dock:DockHost>
 
-            <GridSplitter Grid.Row="1" ResizeDirection="Rows" HorizontalAlignment="Stretch"/>
-
-            <Border Classes="panel" Grid.Row="2">
-                <Grid RowDefinitions="Auto,3*,10,2*">
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-                        <TextBlock Text="Code Space" Classes="section-title" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                            <ComboBox Width="120" Height="34" ItemsSource="{Binding AvailableLanguages}" SelectedItem="{Binding SelectedLanguage}"/>
-                            <Button Content="{loc:Loc RunCode}" Classes="primary" Height="34" Command="{Binding CompileCommand}"
-                                    IsEnabled="{Binding !IsRunning}" VerticalContentAlignment="Center"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <views:CodeWorkspaceView Grid.Row="1" DataContext="{Binding Workspace}"/>
-
-                    <GridSplitter Grid.Row="2" ResizeDirection="Rows" HorizontalAlignment="Stretch"/>
-
-                    <!-- 執行結果 (input.txt 的內容會作為標準輸入) -->
-                    <Border Grid.Row="3" Classes="code-well">
-                        <Grid RowDefinitions="Auto,*">
-                            <Border Background="#131A24" BorderBrush="#24334B" BorderThickness="0,0,0,1" Padding="12,7">
-                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                    <TextBlock Text="{loc:Loc ExecResult}" FontSize="13" FontWeight="SemiBold"/>
-                                    <TextBlock Grid.Column="1" Classes="muted" Text="{Binding EditorStatusText}" FontSize="12"
-                                               HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
-                                </Grid>
-                            </Border>
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                                <SelectableTextBlock Classes="mono" Text="{Binding CompilerOutput}" Foreground="#D4D9E1"
-                                                     TextWrapping="Wrap" LineHeight="20" Margin="12,10"/>
-                            </ScrollViewer>
-                        </Grid>
-                    </Border>
-                </Grid>
-            </Border>
-        </Grid>
-    </Grid>
+    <views:FileDialogView DataContext="{Binding Workspace}"/>
+    </Panel>
 </UserControl>

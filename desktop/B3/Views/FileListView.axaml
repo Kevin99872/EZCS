@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:B3.ViewModels"
+             xmlns:loc="using:B3.Localization"
+             mc:Ignorable="d" d:DesignWidth="220" d:DesignHeight="420"
+             x:Class="B3.Views.FileListView"
+             x:DataType="vm:EditorWorkspace">
+
+    <!-- Code Space 檔案清單；新增 / 改名 / 刪除按鈕在 FileToolsView，放在面板標題列 -->
+    <ListBox x:Name="FileList" Classes="file-list"
+             ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}"
+             Background="Transparent" BorderThickness="0" Padding="0">
+        <ListBox.KeyBindings>
+            <KeyBinding Gesture="F2" Command="{Binding RenameFileCommand}"/>
+            <KeyBinding Gesture="Delete" Command="{Binding DeleteFileCommand}"/>
+        </ListBox.KeyBindings>
+        <ListBox.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="{loc:Loc AddFile}" Command="{Binding AddFileCommand}"/>
+                <MenuItem Header="{loc:Loc RenameFile}" Command="{Binding RenameFileCommand}" InputGesture="F2"/>
+                <MenuItem Header="{loc:Loc DeleteFile}" Command="{Binding DeleteFileCommand}" InputGesture="Delete"/>
+            </ContextMenu>
+        </ListBox.ContextMenu>
+        <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:EditorFileItem">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" ToolTip.Tip="{Binding Name}">
+                    <Border Classes="file-badge">
+                        <TextBlock Text="{Binding Badge}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="1">
+                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding Description}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </Grid>
+            </DataTemplate>
+        </ListBox.ItemTemplate>
+    </ListBox>
+</UserControl>

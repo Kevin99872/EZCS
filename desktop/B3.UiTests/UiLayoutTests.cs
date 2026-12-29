@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
+using B3.Docking;
 using B3.Localization;
 using B3.ViewModels;
 
@@ -63,8 +64,8 @@ public class UiLayoutTests
         foreach (var key in new[] { "YourCode", "JudgeOutput" })
         {
             var title = window.Descendants<TextBlock>().Single(t => t.Text == LocalizationService.T(key));
-            var column = Assert.IsAssignableFrom<Grid>(title.Parent);
-            Assert.True(column.Bounds.Width / 2 >= 100, $"{key} 欄寬只有 {column.Bounds.Width / 2}");
+            var pane = title.GetVisualAncestors().OfType<DockGroupView>().Single();
+            Assert.True(pane.Bounds.Width >= 100, $"{key} 欄寬只有 {pane.Bounds.Width}");
         }
 
         UiHost.Close(window, vm);

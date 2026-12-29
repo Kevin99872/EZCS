@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:B3.ViewModels"
              xmlns:views="using:B3.Views"
+             xmlns:dock="using:B3.Docking"
              xmlns:loc="using:B3.Localization"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
              x:Class="B3.Views.ExamResultView"
@@ -74,104 +75,98 @@
             </Grid>
         </Border>
 
-        <!-- 視窗較窄時三欄一起縮小，避免固定寬度的兩側把中間的程式碼欄擠到看不見 -->
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="4*" MaxWidth="280"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="7*"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="6*" MaxWidth="420"/>
-            </Grid.ColumnDefinitions>
-            <!-- 左：提交記錄 / 本次考題 -->
-            <Grid RowDefinitions="*,12,*">
-                <Border Classes="panel" Padding="12">
-                    <Grid RowDefinitions="Auto,*" RowSpacing="8">
-                        <TextBlock Text="{loc:Loc SubmissionLog}" Classes="section-title" Margin="4,0"/>
-                        <ListBox Grid.Row="1" ItemsSource="{Binding ExamSubmissions}" SelectedItem="{Binding SelectedSubmission}"
-                                 Background="Transparent" BorderThickness="0" Padding="0">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="4,2">
-                                        <StackPanel Spacing="2">
-                                            <TextBlock Text="{Binding Problem.ProblemCode}" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding SubmittedAt, StringFormat='{}{0:HH:mm:ss}'}" FontSize="12" Classes="muted"/>
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="1" Classes="ok" Text="{loc:Loc ResultCorrect}" FontSize="12" FontWeight="SemiBold"
-                                                   VerticalAlignment="Center" IsVisible="{Binding IsCorrect}"/>
-                                        <TextBlock Grid.Column="1" Classes="fail" Text="{loc:Loc ResultWrong}" FontSize="12" FontWeight="SemiBold"
-                                                   VerticalAlignment="Center" IsVisible="{Binding !IsCorrect}"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                        <TextBlock Grid.Row="1" Text="{loc:Loc NoSubmission}" Classes="muted" TextWrapping="Wrap" Margin="4,4"
-                                   IsVisible="{Binding !ExamSubmissions.Count}"/>
-                    </Grid>
-                </Border>
-
-                <Border Classes="panel" Padding="12" Grid.Row="2">
-                    <Grid RowDefinitions="Auto,*" RowSpacing="8">
-                        <TextBlock Text="{loc:Loc ThisExamProblems}" Classes="section-title" Margin="4,0"/>
-                        <ListBox Grid.Row="1" ItemsSource="{Binding ExamProblems}" SelectedItem="{Binding SelectedExamProblem}"
-                                 Background="Transparent" BorderThickness="0" Padding="0">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Spacing="2" Margin="4,2">
-                                        <TextBlock Text="{Binding ProblemCode}" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Title}" FontSize="12" Classes="muted" TextTrimming="CharacterEllipsis"/>
+        <!-- 面板可自由拖拉、合併、收合 -->
+        <dock:DockHost Grid.Row="1" LayoutKey="exam-result"
+                       DefaultLayout="h(4:v(1:submissions,1:problems),9:v(3:h(1:code,1:judge),2:description),6:chat)">
+            <dock:DockPane Id="submissions" Title="{loc:Loc SubmissionLog}" Padding="8,0,8,8">
+                <Panel>
+                    <ListBox ItemsSource="{Binding ExamSubmissions}" SelectedItem="{Binding SelectedSubmission}"
+                             Background="Transparent" BorderThickness="0" Padding="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="4,2">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{Binding Problem.ProblemCode}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding SubmittedAt, StringFormat='{}{0:HH:mm:ss}'}" FontSize="12" Classes="muted"/>
                                     </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Grid>
+                                    <TextBlock Grid.Column="1" Classes="ok" Text="{loc:Loc ResultCorrect}" FontSize="12" FontWeight="SemiBold"
+                                               VerticalAlignment="Center" IsVisible="{Binding IsCorrect}"/>
+                                    <TextBlock Grid.Column="1" Classes="fail" Text="{loc:Loc ResultWrong}" FontSize="12" FontWeight="SemiBold"
+                                               VerticalAlignment="Center" IsVisible="{Binding !IsCorrect}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="{loc:Loc NoSubmission}" Classes="muted" TextWrapping="Wrap" Margin="4,4"
+                               IsVisible="{Binding !ExamSubmissions.Count}"/>
+                </Panel>
+            </dock:DockPane>
+
+            <dock:DockPane Id="problems" Title="{loc:Loc ThisExamProblems}" Padding="8,0,8,8">
+                <ListBox ItemsSource="{Binding ExamProblems}" SelectedItem="{Binding SelectedExamProblem}"
+                         Background="Transparent" BorderThickness="0" Padding="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Spacing="2" Margin="4,2">
+                                <TextBlock Text="{Binding ProblemCode}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Title}" FontSize="12" Classes="muted" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </dock:DockPane>
+
+            <!-- 選取提交的程式碼與判題輸出 -->
+            <dock:DockPane Id="code" Title="{loc:Loc YourCode}">
+                <Border Classes="code-well">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                        <SelectableTextBlock Classes="mono" Text="{Binding SelectedSubmission.UserCode}" Foreground="#D4D9E1"
+                                             LineHeight="20" Margin="12,10"/>
+                    </ScrollViewer>
                 </Border>
-            </Grid>
+            </dock:DockPane>
 
-            <!-- 中：選取提交的程式碼與判題輸出 / 選取考題的敘述 -->
-            <Grid Grid.Column="2" RowDefinitions="3*,12,2*">
-                <Border Classes="panel">
-                    <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,*" RowSpacing="10" ColumnSpacing="12">
-                        <TextBlock Text="{loc:Loc YourCode}" Classes="section-title"/>
-                        <TextBlock Grid.Column="1" Text="{loc:Loc JudgeOutput}" Classes="section-title"/>
+            <dock:DockPane Id="judge" Title="{loc:Loc JudgeOutput}">
+                <Border Classes="code-well">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <SelectableTextBlock Classes="mono" Text="{Binding SelectedSubmission.OutputResult}" Foreground="#D4D9E1"
+                                             TextWrapping="Wrap" LineHeight="20" Margin="12,10"/>
+                    </ScrollViewer>
+                </Border>
+            </dock:DockPane>
 
-                        <Border Grid.Row="1" Classes="code-well">
-                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                                <SelectableTextBlock Classes="mono" Text="{Binding SelectedSubmission.UserCode}" Foreground="#D4D9E1"
-                                                     LineHeight="20" Margin="12,10"/>
-                            </ScrollViewer>
+            <!-- 選取考題的敘述 -->
+            <dock:DockPane Id="description" Title="{loc:Loc PaneDescription}">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Border Classes="tag accent"
+                                IsVisible="{Binding SelectedExamProblem, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock Text="{Binding SelectedExamProblem.ProblemCode}"/>
                         </Border>
-                        <Border Grid.Row="1" Grid.Column="1" Classes="code-well">
-                            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                <SelectableTextBlock Classes="mono" Text="{Binding SelectedSubmission.OutputResult}" Foreground="#D4D9E1"
-                                                     TextWrapping="Wrap" LineHeight="20" Margin="12,10"/>
-                            </ScrollViewer>
+                        <TextBlock Grid.Column="1" Text="{Binding SelectedExamProblem.Title}" Classes="section-title"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <SelectableTextBlock Text="{Binding SelectedExamProblem.Description}" TextWrapping="Wrap" LineHeight="23" Margin="0,0,10,0"/>
+                    </ScrollViewer>
+                </Grid>
+            </dock:DockPane>
+
+            <!-- AI 聊天室 (以選取的提交為討論上下文) -->
+            <dock:DockPane Id="chat" Title="{loc:Loc AiAssistant}" MinPaneWidth="220" MinPaneHeight="260" Padding="0">
+                <dock:DockPane.Actions>
+                    <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Chat}">
+                        <Border Classes="tag accent" IsVisible="{Binding ContextText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{Binding ContextText}"/>
                         </Border>
-                    </Grid>
-                </Border>
-
-                <GridSplitter Grid.Row="1" ResizeDirection="Rows" HorizontalAlignment="Stretch"/>
-
-                <Border Classes="panel" Grid.Row="2">
-                    <Grid RowDefinitions="Auto,*" RowSpacing="10">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                            <Border Classes="tag accent"
-                                    IsVisible="{Binding SelectedExamProblem, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <TextBlock Text="{Binding SelectedExamProblem.ProblemCode}"/>
-                            </Border>
-                            <TextBlock Grid.Column="1" Text="{Binding SelectedExamProblem.Title}" Classes="section-title"
-                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        </Grid>
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                            <SelectableTextBlock Text="{Binding SelectedExamProblem.Description}" TextWrapping="Wrap" LineHeight="23" Margin="0,0,10,0"/>
-                        </ScrollViewer>
-                    </Grid>
-                </Border>
-            </Grid>
-
-            <!-- 右：AI 聊天室 (以選取的提交為討論上下文) -->
-            <views:AiChatView Grid.Column="4" DataContext="{Binding Chat}"/>
-        </Grid>
+                        <Button Classes="icon" VerticalAlignment="Center" Command="{Binding ClearCommand}" ToolTip.Tip="{loc:Loc ChatClear}">
+                            <Path Data="M6 2h4l1 1h3v2H2V3h3l1-1zM3 6h10l-1 8H4L3 6z"/>
+                        </Button>
+                    </StackPanel>
+                </dock:DockPane.Actions>
+                <views:AiChatView DataContext="{Binding Chat}"/>
+            </dock:DockPane>
+        </dock:DockHost>
     </Grid>
 
 </UserControl>

@@ -9,7 +9,7 @@ using B3.ViewModels;
 namespace B3.Views;
 
 /// <summary>
-/// Code Space 共用元件 - 檔案清單 + 語法著色編輯器
+/// Code Space 編輯器 (語法著色)；檔案清單與檔案對話框見 FileListView / FileDialogView
 /// 職責: 編輯器文字與 EditorWorkspace.Buffer 雙向同步；依目前檔案切換語法著色
 /// 連結: EditorWorkspace / CodeEditorHighlighting
 /// </summary>
@@ -75,7 +75,7 @@ public partial class CodeWorkspaceView : UserControl
                 Editor.IsReadOnly = _workspace?.HasFile != true;
                 break;
             case nameof(EditorWorkspace.IsDialogOpen):
-                FocusDialogOrEditor();
+                FocusEditor();
                 break;
         }
     }
@@ -106,30 +106,14 @@ public partial class CodeWorkspaceView : UserControl
         _workspace?.SetCaret(caret.Line, caret.Column);
     }
 
-    // 對話框開啟時聚焦輸入框 (刪除確認則聚焦取消鈕)；關閉後回到編輯器
-    private void FocusDialogOrEditor()
+    // 檔案對話框關閉後回到編輯器
+    private void FocusEditor()
     {
         Dispatcher.UIThread.Post(() =>
         {
-            if (_workspace == null)
-                return;
-
-            if (!_workspace.IsDialogOpen)
+            if (_workspace is { IsDialogOpen: false })
             {
                 Editor.TextArea.Focus();
-            }
-            else if (_workspace.IsNameDialog)
-            {
-                DialogNameBox.Focus();
-                // 改名時預先選取主檔名，方便直接覆寫
-                var name = DialogNameBox.Text ?? string.Empty;
-                var dot = name.LastIndexOf('.');
-                DialogNameBox.SelectionStart = 0;
-                DialogNameBox.SelectionEnd = dot > 0 ? dot : name.Length;
-            }
-            else
-            {
-                DialogCancelButton.Focus();
             }
         }, DispatcherPriority.Input);
     }

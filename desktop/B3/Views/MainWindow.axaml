@@ -48,12 +48,14 @@
                      HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-240,-300"/>
         </Grid>
 
-        <Grid ColumnDefinitions="Auto,*">
-            <!-- 側欄保留寬度：只在收合 / 展開切換時改變 -->
-            <Panel Width="{Binding SidebarReserveWidth}"/>
+        <Grid x:Name="RootGrid" ColumnDefinitions="Auto,*,Auto">
+            <!-- 側欄保留寬度：只在收合 / 展開切換、調整寬度與換邊時改變 -->
+            <Panel Width="{Binding SidebarReserveWidth}" IsVisible="{Binding !IsSidebarRight}"/>
+            <Panel Grid.Column="2" Width="{Binding SidebarReserveWidth}" IsVisible="{Binding IsSidebarRight}"/>
 
             <!-- 主內容區 - 使用 ViewLocator 自動映射 ViewModel 到 View；過渡效果見 ThemeService.PageTransition -->
-            <TransitioningContentControl Grid.Column="1" Content="{Binding CurrentView}" Margin="0,16,20,16"
+            <TransitioningContentControl x:Name="PageHost" Grid.Column="1" Content="{Binding CurrentView}"
+                                         Classes="page-host" Classes.sidebar-right="{Binding IsSidebarRight}"
                                          PageTransition="{Binding PageTransition}">
                 <TransitioningContentControl.ContentTemplate>
                     <local:ViewLocator/>
@@ -62,10 +64,10 @@
 
             <!-- 浮動側欄：收合時滑鼠移入會浮在內容上方展開，不推擠內容 -->
             <Border x:Name="SidebarHost"
-                    Grid.ColumnSpan="2"
+                    Grid.ColumnSpan="3"
                     Classes="sidebar"
                     Classes.overlay="{Binding IsSidebarOverlay}"
-                    HorizontalAlignment="Left"
+                    Classes.right="{Binding IsSidebarRight}"
                     Margin="12"
                     ZIndex="1"
                     Width="{Binding SidebarWidth}"
@@ -78,7 +80,11 @@
                                 ToolTip.Tip="{loc:Loc MainMenu}">
                             <Path Data="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/>
                         </Button>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="6,0,0,0"
+                        <!-- 拖拉這一塊可把側欄移到視窗另一側 -->
+                        <StackPanel x:Name="SidebarHandle" Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="6,0,0,0"
+                                    Background="Transparent" ToolTip.Tip="{loc:Loc SidebarDragTip}"
+                                    PointerPressed="OnSidebarHandlePressed" PointerMoved="OnSidebarHandleMoved"
+                                    PointerReleased="OnSidebarHandleReleased" PointerCaptureLost="OnSidebarHandleCaptureLost"
                                     Classes="sidebar-fade" IsVisible="{Binding IsSidebarExpanded}">
                             <Image Source="avares://EZCS/Assets/app-icon.png" Width="24" Height="24" VerticalAlignment="Center"/>
                             <StackPanel VerticalAlignment="Center">
@@ -96,6 +102,16 @@
                             <Path HorizontalAlignment="Left"
                                   Data="F0 M7 1h2l.3 1.9 1.5.6 1.6-1.1 1.4 1.4-1.1 1.6.6 1.5L15 7v2l-1.9.3-.6 1.5 1.1 1.6-1.4 1.4-1.6-1.1-1.5.6L9 15H7l-.3-1.9-1.5-.6-1.6 1.1-1.4-1.4 1.1-1.6-.6-1.5L1 9V7l1.9-.3.6-1.5-1.1-1.6 1.4-1.4 1.6 1.1 1.5-.6zM8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/>
                             <TextBlock Grid.Column="1" Text="{loc:Loc Settings}" FontWeight="Medium" TextWrapping="NoWrap"
+                                       Classes="sidebar-fade" IsVisible="{Binding IsSidebarExpanded}"/>
+                        </Grid>
+                    </Button>
+
+                    <!-- 版面選單：開關面板、還原預設版面；考試中也能使用，關掉的面板一定找得回來 -->
+                    <Button x:Name="LayoutButton" DockPanel.Dock="Bottom" Classes="nav-button" Margin="0,12,0,0"
+                            Click="OnLayoutButtonClick" ToolTip.Tip="{loc:Loc LayoutMenu}">
+                        <Grid ColumnDefinitions="24,*">
+                            <Path HorizontalAlignment="Left" Data="F0 M1 2h14v12H1zM2.6 3.6v8.8h3.6V3.6zM7.8 3.6v3.6h5.6V3.6zM7.8 8.8v3.6h5.6V8.8z"/>
+                            <TextBlock Grid.Column="1" Text="{loc:Loc LayoutMenu}" FontWeight="Medium" TextWrapping="NoWrap"
                                        Classes="sidebar-fade" IsVisible="{Binding IsSidebarExpanded}"/>
                         </Grid>
                     </Button>
@@ -135,6 +151,18 @@
                     <Panel/>
                 </DockPanel>
             </Border>
+
+            <!-- 側欄寬度調整線：疊在側欄與內容之間的空隙，收合時不提供 -->
+            <Border x:Name="SidebarGrip" ZIndex="2" Classes="dock-splitter column sidebar-grip"
+                    Classes.right="{Binding IsSidebarRight}" IsVisible="{Binding !IsSidebarCollapsed}" Cursor="SizeWestEast"
+                    PointerPressed="OnSidebarGripPressed" PointerMoved="OnSidebarGripMoved"
+                    PointerReleased="OnSidebarGripReleased" PointerCaptureLost="OnSidebarGripCaptureLost">
+                <Border/>
+            </Border>
+
+            <!-- 拖拉側欄時的落點預覽 -->
+            <Border x:Name="SidebarPreview" Grid.ColumnSpan="3" ZIndex="3" Classes="dock-preview" Margin="12"
+                    IsVisible="False" IsHitTestVisible="False"/>
         </Grid>
     </Panel>
 

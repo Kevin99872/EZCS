@@ -96,6 +96,11 @@ internal static class UiHost
             catalog.ExamCategories.ExecuteDelete();
         }
 
+        // 版面與視窗位置回到預設，前一個測試的調整不會影響下一個
+        LayoutStore.Current.Flush();
+        File.Delete(UiTestEnvironment.LayoutFile);
+        LayoutStore.ReloadCurrent();
+
         ApplySettings(_ => { });
         UiLogSink.Instance.Clear();
     }

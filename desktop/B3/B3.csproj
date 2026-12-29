@@ -27,6 +27,8 @@
 
   <ItemGroup>
     <Folder Include="Models\" />
+    <InternalsVisibleTo Include="B3.Tests" />
+    <InternalsVisibleTo Include="B3.UiTests" />
     <!-- app-icon.ico 由 ApplicationIcon 嵌入 exe，不需再打包成 Avalonia 資源 -->
     <AvaloniaResource Include="Assets\**" Exclude="Assets\app-icon.ico" />
   </ItemGroup>

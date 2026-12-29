@@ -265,6 +265,10 @@ public static class ThemeService
             }
         };
 
+        // 拖拉面板時的落點預覽：半透明主色；線條在深色主題調亮，墨綠、石墨等低飽和主色才看得清楚
+        r["DockPreviewBrush"] = new SolidColorBrush(Color.FromArgb(0x40, primary.R, primary.G, primary.B));
+        r["DockActiveBrush"] = new SolidColorBrush(p.IsDark ? Shade(primary, 0.3) : primary);
+
         // 毛玻璃主題不加陰影 (半透明面板下的陰影會讓畫面髒，也省去陰影繪製成本)
         r["CardShadow"] = p.IsGlass || p.Key == "contrast"
             ? new BoxShadows()

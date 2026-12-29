@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:B3.ViewModels"
              xmlns:views="using:B3.Views"
+             xmlns:dock="using:B3.Docking"
              xmlns:loc="using:B3.Localization"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
              x:Class="B3.Views.ExamView"
@@ -151,101 +152,93 @@
             </Grid>
         </Border>
 
-        <!-- 題目與程式區 (僅在正式考試開始後顯示)，中間分隔線可拖曳調整寬度 -->
-        <Grid Grid.Row="1" ColumnDefinitions="5*,12,7*" IsVisible="{Binding IsExamActive}">
-            <!-- 左：題目敘述 + 示例測資 -->
-            <Grid Grid.Column="0" RowDefinitions="3*,12,2*">
-                <Border Classes="panel" Grid.Row="0">
-                    <Grid RowDefinitions="Auto,*" RowSpacing="12">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                            <Border Classes="tag accent">
-                                <TextBlock Text="{Binding CurrentProblem.ProblemCode}"/>
-                            </Border>
-                            <TextBlock Grid.Column="1" Text="{Binding CurrentProblem.Title}" Classes="section-title" FontSize="16"
-                                       VerticalAlignment="Center" TextWrapping="Wrap"/>
-                        </Grid>
-
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                            <SelectableTextBlock Text="{Binding CurrentProblem.Description}" TextWrapping="Wrap" LineHeight="23" Margin="0,0,10,0"/>
-                        </ScrollViewer>
-                    </Grid>
-                </Border>
-
-                <GridSplitter Grid.Row="1" ResizeDirection="Rows" HorizontalAlignment="Stretch"/>
-
-                <Border Classes="panel" Grid.Row="2">
-                    <Grid RowDefinitions="Auto,*" RowSpacing="10">
-                        <TextBlock Text="{loc:Loc SampleTestCases}" Classes="section-title"/>
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding CurrentTestCases}" Margin="0,0,10,0">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Classes="subpanel" Margin="0,0,0,8">
-                                            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
-                                                <StackPanel Spacing="4">
-                                                    <TextBlock Text="Input" Classes="muted" FontSize="11" FontWeight="SemiBold"/>
-                                                    <SelectableTextBlock Classes="mono" Text="{Binding Input}" TextWrapping="Wrap"/>
-                                                </StackPanel>
-                                                <StackPanel Grid.Column="1" Spacing="4">
-                                                    <TextBlock Text="Output" Classes="muted" FontSize="11" FontWeight="SemiBold"/>
-                                                    <SelectableTextBlock Classes="mono" Text="{Binding ExpectedOutput}" TextWrapping="Wrap"/>
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </Grid>
-                </Border>
-            </Grid>
-
-            <GridSplitter Grid.Column="1" ResizeDirection="Columns" VerticalAlignment="Stretch"/>
-
-            <!-- 右：Code Space + 執行結果 -->
-            <Border Classes="panel" Grid.Column="2">
-                <Grid RowDefinitions="Auto,*,10,200">
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-                        <TextBlock Text="Code Space" Classes="section-title" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                            <ComboBox Width="120" Height="34" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"/>
-                            <Button Content="{loc:Loc RunCode}" Classes="ghost" Height="34" Command="{Binding RunCodeCommand}"
-                                    IsEnabled="{Binding IsNotJudging}" VerticalContentAlignment="Center"/>
-                        </StackPanel>
+        <!-- 題目與程式區 (僅在正式考試開始後顯示)。面板可自由拖拉、合併、收合；計時與提交固定在上方，不會被移走 -->
+        <dock:DockHost Grid.Row="1" LayoutKey="exam" IsVisible="{Binding IsExamActive}"
+                       DefaultLayout="h(5:v(3:problem,2:tests),7:v(5:h(4:files,8:editor),3:output))">
+            <dock:DockPane Id="problem" Title="{loc:Loc PaneDescription}" MinPaneWidth="200">
+                <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Border Classes="tag accent">
+                            <TextBlock Text="{Binding CurrentProblem.ProblemCode}"/>
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="{Binding CurrentProblem.Title}" Classes="section-title" FontSize="16"
+                                   VerticalAlignment="Center" TextWrapping="Wrap"/>
                     </Grid>
 
-                    <views:CodeWorkspaceView Grid.Row="1" DataContext="{Binding Workspace}"/>
-
-                    <GridSplitter Grid.Row="2" ResizeDirection="Rows" HorizontalAlignment="Stretch"/>
-
-                    <!-- 執行結果 / 判題狀態 -->
-                    <Border Grid.Row="3" Classes="code-well">
-                        <Grid RowDefinitions="Auto,Auto,*">
-                            <Border Background="#131A24" BorderBrush="#24334B" BorderThickness="0,0,0,1" Padding="12,7">
-                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                    <TextBlock Text="{loc:Loc ExecResult}" FontSize="13" FontWeight="SemiBold"/>
-                                    <TextBlock Grid.Column="1" Classes="judge" Classes.ok="{Binding IsJudgeOk}" Classes.fail="{Binding IsJudgeFail}"
-                                               Text="{Binding LastSubmissionStatusText}" FontSize="12"
-                                               HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
-                                </Grid>
-                            </Border>
-
-                            <!-- 上一題的判題細節 (換題後執行結果會清空，細節保留在此) -->
-                            <ScrollViewer Grid.Row="1" MaxHeight="130" VerticalScrollBarVisibility="Auto"
-                                          IsVisible="{Binding LastSubmissionDetailText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                <SelectableTextBlock Classes="mono" Text="{Binding LastSubmissionDetailText}" Foreground="#8B98A9"
-                                                     FontSize="12" TextWrapping="Wrap" Margin="12,8,12,0"/>
-                            </ScrollViewer>
-
-                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                                <SelectableTextBlock Classes="mono" Text="{Binding OutputResult}" Foreground="#D4D9E1"
-                                                     TextWrapping="Wrap" LineHeight="20" Margin="12,10"/>
-                            </ScrollViewer>
-                        </Grid>
-                    </Border>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <SelectableTextBlock Text="{Binding CurrentProblem.Description}" TextWrapping="Wrap" LineHeight="23" Margin="0,0,10,0"/>
+                    </ScrollViewer>
                 </Grid>
-            </Border>
-        </Grid>
+            </dock:DockPane>
+
+            <dock:DockPane Id="tests" Title="{loc:Loc SampleTestCases}" MinPaneWidth="200">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding CurrentTestCases}" Margin="0,0,10,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Classes="subpanel" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="Input" Classes="muted" FontSize="11" FontWeight="SemiBold"/>
+                                            <SelectableTextBlock Classes="mono" Text="{Binding Input}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="4">
+                                            <TextBlock Text="Output" Classes="muted" FontSize="11" FontWeight="SemiBold"/>
+                                            <SelectableTextBlock Classes="mono" Text="{Binding ExpectedOutput}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </dock:DockPane>
+
+            <dock:DockPane Id="files" Title="{loc:Loc FileMenu}" MinPaneWidth="200" Padding="8,0,8,8">
+                <dock:DockPane.Actions>
+                    <views:FileToolsView DataContext="{Binding Workspace}"/>
+                </dock:DockPane.Actions>
+                <views:FileListView DataContext="{Binding Workspace}"/>
+            </dock:DockPane>
+
+            <dock:DockPane Id="editor" Title="Code Space" MinPaneWidth="280" MinPaneHeight="140">
+                <dock:DockPane.Actions>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ComboBox Width="100" Height="30" MinHeight="30" Padding="10,0,0,0" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                                  VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+                        <Button Content="{loc:Loc RunCode}" Classes="ghost" Height="30" Padding="12,0" Command="{Binding RunCodeCommand}"
+                                IsEnabled="{Binding IsNotJudging}" VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                </dock:DockPane.Actions>
+                <views:CodeWorkspaceView DataContext="{Binding Workspace}"/>
+            </dock:DockPane>
+
+            <!-- 執行結果 / 判題狀態 -->
+            <dock:DockPane Id="output" Title="{loc:Loc ExecResult}" MinPaneWidth="200">
+                <dock:DockPane.Actions>
+                    <TextBlock Classes="judge" Classes.ok="{Binding IsJudgeOk}" Classes.fail="{Binding IsJudgeFail}"
+                               Text="{Binding LastSubmissionStatusText}" FontSize="12"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </dock:DockPane.Actions>
+                <Border Classes="code-well">
+                    <Grid RowDefinitions="Auto,*">
+                        <!-- 上一題的判題細節 (換題後執行結果會清空，細節保留在此) -->
+                        <ScrollViewer MaxHeight="130" VerticalScrollBarVisibility="Auto"
+                                      IsVisible="{Binding LastSubmissionDetailText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <SelectableTextBlock Classes="mono" Text="{Binding LastSubmissionDetailText}" Foreground="#8B98A9"
+                                                 FontSize="12" TextWrapping="Wrap" Margin="12,8,12,0"/>
+                        </ScrollViewer>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <SelectableTextBlock Classes="mono" Text="{Binding OutputResult}" Foreground="#D4D9E1"
+                                                 TextWrapping="Wrap" LineHeight="20" Margin="12,10"/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </dock:DockPane>
+        </dock:DockHost>
+
+        <views:FileDialogView Grid.Row="1" DataContext="{Binding Workspace}"/>
     </Grid>
 
 </UserControl>

@@ -44,6 +44,8 @@
         <SolidColorBrush x:Key="GlowABrush" Color="Transparent"/>
         <SolidColorBrush x:Key="GlowBBrush" Color="Transparent"/>
         <SolidColorBrush x:Key="HeroBrush" Color="{StaticResource SurfaceColor}"/>
+        <SolidColorBrush x:Key="DockPreviewBrush" Color="#404C7ED6"/>
+        <SolidColorBrush x:Key="DockActiveBrush" Color="{StaticResource PrimaryColor}"/>
         <sys:Boolean x:Key="ShowProgress">True</sys:Boolean>
         <x:Double x:Key="GlobalFontSize">14</x:Double>
         <FontFamily x:Key="GlobalFontFamily">Segoe UI Variable Text, Microsoft JhengHei UI, Noto Sans TC</FontFamily>
@@ -496,9 +498,112 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- 可拖曳分隔線 -->
-        <Style Selector="GridSplitter">
+        <!-- ==================== 可拖拉的面板 (DockHost) ==================== -->
+
+        <!-- 面板外框與 Border.panel 一致；內容由 DockPane 疊在上面 -->
+        <Style Selector="Border.dock-group">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+        </Style>
+
+        <!-- 分頁標籤：目前分頁以文字顏色與底線表示；群組只有一個面板時看起來就是標題 -->
+        <Style Selector="Border.dock-tab">
             <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="14,2,2,0"/>
+            <Setter Property="BorderThickness" Value="0,0,0,2"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+
+        <Style Selector="TextBlock.dock-title">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style Selector="Border.dock-group.tabbed Border.dock-tab TextBlock.dock-title">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+        </Style>
+
+        <Style Selector="Border.dock-group.tabbed Border.dock-tab.active">
+            <Setter Property="BorderBrush" Value="{DynamicResource DockActiveBrush}"/>
+        </Style>
+
+        <Style Selector="Border.dock-group.tabbed Border.dock-tab.active TextBlock.dock-title, Border.dock-group Border.dock-tab:pointerover TextBlock.dock-title">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        </Style>
+
+        <Style Selector="Border.dock-tab.dragging">
+            <Setter Property="Opacity" Value="0.5"/>
+        </Style>
+
+        <Style Selector="Button.dock-icon">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+        </Style>
+
+        <Style Selector="Button.dock-icon Path">
+            <Setter Property="Fill" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="Width" Value="9"/>
+            <Setter Property="Height" Value="9"/>
+        </Style>
+
+        <Style Selector="Button.dock-icon:pointerover Path">
+            <Setter Property="Fill" Value="{DynamicResource TextBrush}"/>
+        </Style>
+
+        <!-- 關閉按鈕平時隱藏但保留位置，滑鼠移入時分頁寬度不會跳動 -->
+        <Style Selector="Button.dock-close">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+
+        <Style Selector="Border.dock-tab:pointerover Button.dock-close, Border.dock-tab:focus Button.dock-close">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+
+        <!-- 分隔線：平時透明，滑鼠移入或拖拉時顯示中間的細線 -->
+        <Style Selector="Border.dock-splitter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <Style Selector="Border.dock-splitter > Border">
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+
+        <Style Selector="Border.dock-splitter.column > Border">
+            <Setter Property="Width" Value="4"/>
+            <Setter Property="Margin" Value="0,14"/>
+        </Style>
+
+        <Style Selector="Border.dock-splitter.row > Border">
+            <Setter Property="Height" Value="4"/>
+            <Setter Property="Margin" Value="14,0"/>
+        </Style>
+
+        <Style Selector="Border.dock-splitter:pointerover > Border, Border.dock-splitter:focus-visible > Border, Border.dock-splitter.dragging > Border">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+
+        <!-- 拖拉時的落點預覽與跟著滑鼠的名牌 -->
+        <Style Selector="Border.dock-preview">
+            <Setter Property="Background" Value="{DynamicResource DockPreviewBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DockActiveBrush}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="14"/>
+        </Style>
+
+        <Style Selector="Border.dock-ghost">
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,6"/>
+        </Style>
+
+        <Style Selector="Border.dock-ghost TextBlock.dock-title">
+            <Setter Property="Foreground" Value="White"/>
         </Style>
 
         <!-- 進度條使用主題主色 -->
@@ -529,6 +634,32 @@
             <Setter Property="CornerRadius" Value="16"/>
             <Setter Property="Padding" Value="10,14"/>
             <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+
+        <Style Selector="Border.sidebar.right">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+
+        <Style Selector="Border.sidebar-grip">
+            <Setter Property="Grid.Column" Value="0"/>
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Margin" Value="0,16"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+
+        <Style Selector="Border.sidebar-grip.right">
+            <Setter Property="Grid.Column" Value="2"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+
+        <!-- 頁面內容與視窗邊緣的距離，側欄那一側由側欄的間距提供 -->
+        <Style Selector="TransitioningContentControl.page-host">
+            <Setter Property="Margin" Value="0,16,20,16"/>
+        </Style>
+
+        <Style Selector="TransitioningContentControl.page-host.sidebar-right">
+            <Setter Property="Margin" Value="20,16,0,16"/>
         </Style>
 
         <!-- 收合狀態下滑鼠移入：側欄浮在內容上方，改用不透明底色與陰影避免與內容重疊難讀 -->

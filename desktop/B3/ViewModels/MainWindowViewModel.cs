@@ -23,8 +23,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// <summary>側欄顯示的版本號，例如 v2.1.0</summary>
     public string VersionText => AppInfo.VersionText;
 
-    /// <summary>側欄展開 / 收合寬度</summary>
-    private const double ExpandedWidth = 224;
+    /// <summary>側欄收合寬度；展開寬度可由使用者拖拉調整</summary>
     private const double CollapsedWidth = 64;
 
     /// <summary>側欄與視窗邊緣、內容之間的間距</summary>
@@ -64,14 +63,18 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     /// <summary>側欄寬度 (含滑鼠移入時的暫時展開)</summary>
     [ObservableProperty]
-    private double sidebarWidth = ExpandedWidth;
+    private double sidebarWidth = SidebarLayout.DefaultWidth;
 
     /// <summary>
     /// 內容區左側保留給側欄的寬度 - 只隨「收合 / 展開」切換改變，滑鼠移入暫時展開時不變，
     /// 讓側欄浮在內容上方，避免動畫的每一幀都讓整頁 (含程式編輯器) 重新排版
     /// </summary>
     [ObservableProperty]
-    private double sidebarReserveWidth = ExpandedWidth + SidebarGap * 2;
+    private double sidebarReserveWidth = SidebarLayout.DefaultWidth + SidebarGap * 2;
+
+    /// <summary>側欄是否放在視窗右側</summary>
+    [ObservableProperty]
+    private bool isSidebarRight;
 
     /// <summary>側欄是否以浮層方式覆蓋在內容上 (收合狀態下滑鼠移入)</summary>
     [ObservableProperty]
@@ -86,6 +89,10 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private bool canNavigate = true;
 
     private bool _isNarrowWindow;
+    private double _expandedWidth = SidebarLayout.DefaultWidth;
+
+    /// <summary>使用者自己選擇的收合狀態；視窗變窄時的自動收合不算，變寬後要回到這個狀態</summary>
+    private bool _prefersCollapsed;
     private ExamViewModel? _trackedExamViewModel;
     private ExamResultViewModel? _trackedExamResultViewModel;
     private IDisposable? _previousViewDisposable;
@@ -96,6 +103,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         LoggerService.LogDebug("MainWindowViewModel 初始化...");
         try
         {
+            RestoreSidebar(LayoutStore.Current.Sidebar);
             InitializeNavigation();
             LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
             NavigateTo("home");
@@ -133,12 +141,45 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     public void ToggleSidebar()
     {
-        
         IsSidebarCollapsed = !IsSidebarCollapsed;
-        
+        if (!_isNarrowWindow)
+        {
+            _prefersCollapsed = IsSidebarCollapsed;
+            SaveSidebar();
+        }
     }
 
-    
+    /// <summary>把側欄放到視窗的左側或右側</summary>
+    public void MoveSidebar(bool toRight)
+    {
+        IsSidebarRight = toRight;
+        SaveSidebar();
+    }
+
+    /// <summary>調整側欄展開寬度 (超出範圍時停在上下限)；拖拉過程不存檔，放開時再呼叫 SaveSidebar</summary>
+    public void ResizeSidebar(double width)
+    {
+        _expandedWidth = Math.Clamp(width, SidebarLayout.MinWidth, SidebarLayout.MaxWidth);
+        UpdateSidebarState();
+    }
+
+    public void SaveSidebar() => LayoutStore.Current.Sidebar = new SidebarLayout(IsSidebarRight, _expandedWidth, _prefersCollapsed);
+
+    /// <summary>側欄還原成預設的位置、寬度與展開狀態</summary>
+    public void ResetSidebar()
+    {
+        RestoreSidebar(new SidebarLayout());
+        SaveSidebar();
+    }
+
+    private void RestoreSidebar(SidebarLayout layout)
+    {
+        IsSidebarRight = layout.IsRight;
+        _expandedWidth = layout.Width;
+        _prefersCollapsed = layout.IsCollapsed;
+        IsSidebarCollapsed = _isNarrowWindow || layout.IsCollapsed;
+        UpdateSidebarState();
+    }
 
     /// <summary>視窗寬度改變時調整側欄</summary>
     public void UpdateResponsiveState(double width)
@@ -151,7 +192,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
         _isNarrowWindow = isNarrow;
-        IsSidebarCollapsed = isNarrow;
+        IsSidebarCollapsed = isNarrow || _prefersCollapsed;
     }
 
     /// <summary>初始化導航項目</summary>
@@ -272,8 +313,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void UpdateSidebarState()
     {
         IsSidebarExpanded = !IsSidebarCollapsed || IsSidebarHovering;
-        SidebarWidth = IsSidebarExpanded ? ExpandedWidth : CollapsedWidth;
-        SidebarReserveWidth = (IsSidebarCollapsed ? CollapsedWidth : ExpandedWidth) + SidebarGap * 2;
+        SidebarWidth = IsSidebarExpanded ? _expandedWidth : CollapsedWidth;
+        SidebarReserveWidth = (IsSidebarCollapsed ? CollapsedWidth : _expandedWidth) + SidebarGap * 2;
         IsSidebarOverlay = IsSidebarCollapsed && IsSidebarHovering;
     }
 
